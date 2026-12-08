@@ -3,8 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SoundVault | Reproductor & Armador de Listas (300GB+)</title>
-    <!-- Tailwind CSS -->
+    <title>SoundVault — 300GB+ Lossless Audio Engine</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
         tailwind.config = {
@@ -13,349 +12,351 @@
                 extend: {
                     fontFamily: { sans: ['Inter', 'sans-serif'] },
                     colors: {
-                        spotify: {
-                            base: '#0a0a0a',
-                            surface: '#121212',
-                            elevated: '#1e1e1e',
-                            hover: '#2a2a2a',
-                            border: '#282828',
-                            accent: '#1DB954',
-                            accentHover: '#1ed760',
-                            muted: '#a1a1aa'
+                        vault: {
+                            shell: '#141615',
+                            base: '#0d0f0e',
+                            panel: '#171a19',
+                            elevated: '#1f2422',
+                            hover: '#262c29',
+                            border: '#272c2a',
+                            accent: '#22c55e',
+                            accentBright: '#4ade80',
+                            muted: '#8e9692'
                         }
                     }
                 }
             }
         }
     </script>
-    <!-- Fuente Inter -->
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-    <!-- FontAwesome para íconos -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <!-- D3.js y TopoJSON para Mapa y Treemap estilo Power BI -->
     <script src="https://d3js.org/d3.v7.min.js"></script>
     <script src="https://unpkg.com/topojson-client@3"></script>
     <style>
         ::-webkit-scrollbar { width: 6px; height: 6px; }
         ::-webkit-scrollbar-track { background: transparent; }
-        ::-webkit-scrollbar-thumb { background: #333; border-radius: 9999px; }
-        ::-webkit-scrollbar-thumb:hover { background: #555; }
-        .drag-over { border-color: #1DB954 !important; background-color: rgba(29, 185, 84, 0.08) !important; }
+        ::-webkit-scrollbar-thumb { background: #2d3431; border-radius: 9999px; }
+        ::-webkit-scrollbar-thumb:hover { background: #3f4844; }
+        .drag-over { border-color: #22c55e !important; background-color: rgba(34, 197, 94, 0.08) !important; }
 
-        /* Ecualizador animado */
-        @keyframes eqPulse {
-            0%, 100% { transform: scaleY(0.25); }
+        @keyframes wavePulse {
+            0%, 100% { transform: scaleY(0.28); }
             50% { transform: scaleY(1); }
         }
-        .eq-bar {
-            transform-origin: bottom;
-            animation: eqPulse 0.9s ease-in-out infinite;
+        .wave-bar {
+            transform-origin: center;
+            animation: wavePulse 0.95s ease-in-out infinite;
         }
-        .eq-paused .eq-bar {
+        .wave-paused .wave-bar {
             animation-play-state: paused;
-            transform: scaleY(0.25);
+            transform: scaleY(0.28);
+        }
+
+        .stage-glow {
+            background:
+                radial-gradient(circle at 18% 35%, rgba(20, 110, 82, 0.42), transparent 55%),
+                radial-gradient(circle at 82% 45%, rgba(34, 197, 94, 0.16), transparent 50%),
+                linear-gradient(135deg, #162420 0%, #141918 55%, #151716 100%);
         }
     </style>
 </head>
-<body class="bg-spotify-base text-white font-sans h-screen w-screen overflow-hidden flex flex-col select-none">
+<body class="bg-vault-base text-white font-sans h-screen w-screen overflow-hidden flex flex-col select-none">
 
-    <!-- ==================== HEADER SUPERIOR COMPACTO ==================== -->
-    <header class="relative shrink-0 border-b border-spotify-border bg-spotify-surface overflow-hidden px-4 py-2.5 flex flex-wrap items-center justify-between gap-3">
-        <div id="header-bg-blur" class="absolute inset-0 bg-cover bg-center opacity-20 blur-2xl scale-110 transition-all duration-700 pointer-events-none"
-             style="background-image: url('https://placehold.co/600x200/181818/1DB954?text=SoundVault');"></div>
-        <div class="absolute inset-0 bg-gradient-to-b from-black/60 via-black/70 to-spotify-surface pointer-events-none"></div>
-
-        <!-- Logo -->
-        <div class="relative z-10 flex items-center gap-2.5">
-            <div class="w-8 h-8 rounded-lg bg-spotify-accent flex items-center justify-center text-black shadow-lg shadow-spotify-accent/20">
-                <i class="fa-solid fa-compact-disc text-lg animate-spin" style="animation-duration: 8s;"></i>
+    <!-- ==================== TOP BAR ==================== -->
+    <header class="shrink-0 h-12 bg-vault-shell border-b border-vault-border px-4 flex items-center justify-between gap-4">
+        <!-- Marca + Selector de vista -->
+        <div class="flex items-center gap-3 shrink-0">
+            <div class="flex items-center gap-2">
+                <span class="w-6 h-6 rounded-full bg-vault-elevated border border-white/15 flex items-center justify-center text-white/90">
+                    <i class="fa-solid fa-compact-disc text-xs"></i>
+                </span>
+                <span class="text-sm font-bold tracking-tight text-white">SoundVault</span>
             </div>
-            <div>
-                <h1 class="text-sm font-extrabold tracking-tight text-white leading-none">SoundVault</h1>
-                <span class="text-[10px] text-spotify-accent font-semibold tracking-wider uppercase">300GB+ Lossless Engine</span>
+
+            <div class="hidden md:flex items-center bg-vault-base/80 p-0.5 rounded-lg border border-vault-border text-[11px]">
+                <button id="tab-library" onclick="switchView('library')" class="px-2.5 py-1 rounded-md font-semibold bg-vault-elevated text-white transition-colors">
+                    Biblioteca y Listas
+                </button>
+                <button id="tab-builder" onclick="switchView('builder')" class="px-2.5 py-1 rounded-md font-medium text-vault-muted hover:text-white transition-colors">
+                    Armador
+                </button>
+                <button id="tab-stats" onclick="switchView('stats')" class="px-2.5 py-1 rounded-md font-medium text-vault-muted hover:text-white transition-colors">
+                    Estadísticas
+                </button>
             </div>
         </div>
 
-        <!-- Selector de Vistas Principales -->
-        <nav class="relative z-10 flex items-center bg-black/60 backdrop-blur-md p-1 rounded-full border border-white/10">
-            <button id="tab-library" onclick="switchView('library')" class="px-4 py-1.5 rounded-full text-xs font-semibold transition-all flex items-center gap-2 bg-spotify-elevated text-white shadow-sm">
-                <i class="fa-solid fa-music text-spotify-accent"></i>
-                Biblioteca y Listas
-            </button>
-            <button id="tab-builder" onclick="switchView('builder')" class="px-4 py-1.5 rounded-full text-xs font-semibold transition-all flex items-center gap-2 text-spotify-muted hover:text-white">
-                <i class="fa-solid fa-sliders"></i>
-                Armador de Listas
-            </button>
-            <button id="tab-stats" onclick="switchView('stats')" class="px-4 py-1.5 rounded-full text-xs font-semibold transition-all flex items-center gap-2 text-spotify-muted hover:text-white">
-                <i class="fa-solid fa-chart-pie"></i>
-                Estadísticas
-            </button>
-        </nav>
+        <!-- Buscador central estilo imagen -->
+        <div class="flex-1 max-w-md mx-auto relative">
+            <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-[11px] text-vault-muted"></i>
+            <input type="text" id="global-search" oninput="handleSearchInput(this.value)" placeholder="Search"
+                class="w-full bg-vault-panel border border-vault-border rounded-lg pl-8 pr-3 py-1 text-xs text-white placeholder-vault-muted focus:outline-none focus:border-vault-accent/70 transition-colors">
+        </div>
 
-        <!-- Buscador Global -->
-        <div class="relative z-10 hidden sm:block w-64">
-            <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-xs text-spotify-muted"></i>
-            <input type="text" id="global-search" oninput="handleGlobalSearch(this.value)" placeholder="Buscar canción, artista o género..."
-                class="w-full bg-black/60 backdrop-blur-md border border-white/15 rounded-full pl-8 pr-3 py-1.5 text-xs text-white placeholder-spotify-muted focus:outline-none focus:border-spotify-accent transition-colors">
+        <!-- Subtítulo técnico a la derecha -->
+        <div class="hidden xl:block text-[11px] text-vault-muted font-medium shrink-0">
+            SoundVault — 300GB+ Lossless Audio Engine
         </div>
     </header>
 
     <!-- ==================== CONTENIDO PRINCIPAL ==================== -->
-    <main class="flex-1 overflow-hidden relative">
+    <main class="flex-1 overflow-hidden relative bg-vault-shell">
 
         <!-- ============================================================ -->
-        <!-- VISTA 1 (MAIN): BIBLIOTECA Y LISTAS (3 COLUMNAS)             -->
+        <!-- VISTA PRINCIPAL: BIBLIOTECA, LISTAS Y REPRODUCCIÓN (3 COLS)  -->
         <!-- ============================================================ -->
-        <section id="view-library" class="w-full h-full flex flex-col lg:flex-row overflow-hidden p-2 gap-2">
+        <section id="view-library" class="w-full h-full flex flex-col lg:flex-row overflow-hidden">
 
-            <!-- COLUMNA IZQUIERDA: Tus Listas y Filtros Inteligentes -->
-            <aside class="w-full lg:w-64 bg-spotify-surface rounded-xl border border-spotify-border flex flex-col shrink-0 overflow-hidden max-h-52 lg:max-h-full">
-                <div class="p-3 border-b border-spotify-border flex items-center justify-between bg-spotify-elevated/30">
-                    <span class="text-xs font-bold uppercase tracking-wider text-spotify-muted">Tus Listas</span>
-                    <button onclick="createQuickPlaylist()" class="w-6 h-6 rounded-md bg-spotify-elevated hover:bg-spotify-accent hover:text-black text-white flex items-center justify-center transition-colors" title="Nueva lista rápida">
-                        <i class="fa-solid fa-plus text-[10px]"></i>
-                    </button>
-                </div>
-                <div id="saved-playlists-nav" class="p-2 space-y-1 overflow-y-auto max-h-48 border-b border-spotify-border">
-                    <!-- Dinámico -->
-                </div>
-
-                <div class="p-3 border-b border-spotify-border flex items-center justify-between bg-spotify-elevated/30">
-                    <span class="text-xs font-bold uppercase tracking-wider text-spotify-muted">Filtros Inteligentes</span>
-                    <i class="fa-solid fa-wand-magic-sparkles text-xs text-spotify-accent"></i>
-                </div>
-                <div id="smart-filters-nav" class="p-2 space-y-1 flex-1 overflow-y-auto">
-                    <!-- Dinámico -->
-                </div>
-
-                <!-- Resumen discreto de colección -->
-                <div class="p-3 border-t border-spotify-border bg-black/30 hidden lg:flex items-center justify-between text-[11px]">
-                    <div>
-                        <p class="font-bold text-white">312.4 GB</p>
-                        <p class="text-[10px] text-spotify-muted">Lossless • 42,180 tracks</p>
+            <!-- COLUMNA IZQUIERDA (Sidebar) -->
+            <aside class="w-full lg:w-56 bg-vault-panel border-b lg:border-b-0 lg:border-r border-vault-border flex flex-col shrink-0 overflow-y-auto">
+                <!-- Library -->
+                <div class="px-3 pt-3 pb-2">
+                    <p class="text-[11px] font-semibold text-vault-muted px-2 mb-1.5">Library</p>
+                    <div id="lib-sections-nav" class="space-y-0.5 text-xs">
+                        <button onclick="selectLibrarySection('tracks')" data-lib-sec="tracks" class="lib-sec-btn w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg bg-vault-elevated text-white font-medium transition-colors">
+                            <i class="fa-solid fa-music text-[11px] text-vault-accent w-3.5 text-center"></i>
+                            <span>Tracks</span>
+                        </button>
+                        <button onclick="selectLibrarySection('albums')" data-lib-sec="albums" class="lib-sec-btn w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg text-vault-muted hover:text-white hover:bg-vault-hover transition-colors">
+                            <span class="flex items-center gap-2.5">
+                                <i class="fa-regular fa-circle-dot text-[11px] w-3.5 text-center"></i>
+                                <span>Albums</span>
+                            </span>
+                        </button>
+                        <button onclick="selectLibrarySection('artists')" data-lib-sec="artists" class="lib-sec-btn w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg text-vault-muted hover:text-white hover:bg-vault-hover transition-colors">
+                            <i class="fa-solid fa-microphone text-[11px] w-3.5 text-center"></i>
+                            <span>Artists</span>
+                        </button>
+                        <button onclick="selectLibrarySection('drive')" data-lib-sec="drive" class="lib-sec-btn w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg text-vault-muted hover:text-white hover:bg-vault-hover transition-colors">
+                            <span class="flex items-center gap-2.5">
+                                <i class="fa-solid fa-hard-drive text-[11px] w-3.5 text-center"></i>
+                                <span>Local Drive</span>
+                            </span>
+                            <span class="text-[10px] text-vault-muted tabular-nums">312GB</span>
+                        </button>
                     </div>
-                    <i class="fa-solid fa-hard-drive text-spotify-accent/70"></i>
+                </div>
+
+                <!-- Your Playlists -->
+                <div class="px-3 pt-2 pb-2 border-t border-vault-border/60">
+                    <div class="flex items-center justify-between px-2 mb-1.5">
+                        <span class="text-[11px] font-semibold text-vault-muted">Your Playlists</span>
+                        <button onclick="createQuickPlaylist()" class="text-vault-muted hover:text-white text-xs p-0.5 transition-colors" title="Nueva lista">
+                            <i class="fa-solid fa-plus"></i>
+                        </button>
+                    </div>
+                    <div id="saved-playlists-nav" class="space-y-0.5 text-xs">
+                        <!-- Dinámico -->
+                    </div>
+                </div>
+
+                <!-- Smart Filters -->
+                <div class="px-3 pt-2 pb-3 border-t border-vault-border/60 flex-1">
+                    <p class="text-[11px] font-semibold text-vault-muted px-2 mb-2">Smart Filters</p>
+                    <div id="smart-filters-nav" class="space-y-1.5">
+                        <!-- Dinámico -->
+                    </div>
+                </div>
+
+                <!-- Pie de colección -->
+                <div class="px-4 py-3 border-t border-vault-border/70 bg-vault-base/40 shrink-0">
+                    <p class="text-xs font-bold text-white tabular-nums">312.4 GB</p>
+                    <p class="text-[10px] text-vault-muted tabular-nums">Lossless — 42,180 tracks</p>
                 </div>
             </aside>
 
-            <!-- COLUMNA CENTRAL: Stage de Reproducción + Tabla de Canciones -->
-            <div class="flex-1 bg-spotify-surface rounded-xl border border-spotify-border flex flex-col overflow-hidden min-w-0">
+            <!-- COLUMNA CENTRAL: Stage de Reproducción + Barra + Tabla -->
+            <div class="flex-1 flex flex-col overflow-hidden min-w-0 bg-vault-shell">
 
-                <!-- STAGE DE REPRODUCCIÓN PRINCIPAL -->
-                <div class="relative p-4 sm:p-5 border-b border-spotify-border overflow-hidden shrink-0">
-                    <!-- Halo ambiental dinámico -->
-                    <div id="library-stage-glow" class="absolute inset-0 bg-cover bg-center opacity-25 blur-3xl scale-125 transition-all duration-700 pointer-events-none"
-                         style="background-image: url('https://placehold.co/300x300/181818/1DB954?text=SV');"></div>
-                    <div class="absolute inset-0 bg-gradient-to-r from-black/80 via-black/65 to-spotify-surface/90 pointer-events-none"></div>
+                <!-- STAGE DE REPRODUCCIÓN + BARRA DE TRANSPORTE -->
+                <div class="px-4 pt-3 pb-2 shrink-0">
+                    <div class="stage-glow rounded-xl border border-white/10 p-4 flex items-center justify-between gap-4 relative overflow-hidden">
+                        <div class="flex items-center gap-4 min-w-0">
+                            <img id="player-cover" src="https://placehold.co/180x180/0f2922/4ade80?text=ECOS+DEL+HORIZONTE" alt="Cover"
+                                class="w-24 h-24 sm:w-28 sm:h-28 rounded-lg object-cover border border-white/15 shadow-2xl shrink-0">
 
-                    <div class="relative z-10 flex flex-col gap-4">
-                        <!-- Info + Portada + Ecualizador -->
-                        <div class="flex items-center gap-4 sm:gap-5">
-                            <img id="player-cover" src="https://placehold.co/150x150/181818/1DB954?text=SV" alt="Cover"
-                                class="w-20 h-20 sm:w-28 sm:h-28 rounded-xl object-cover bg-spotify-elevated border border-white/15 shadow-2xl shrink-0 transition-transform duration-500">
+                            <div class="min-w-0">
+                                <h1 id="player-title" class="text-lg sm:text-2xl font-bold text-white tracking-tight leading-snug">
+                                    Ecos del Horizonte<br class="hidden sm:inline"> (Remastered)
+                                </h1>
+                                <p id="player-artist" class="text-xs sm:text-sm text-white/75 mt-0.5 truncate">Charly García</p>
 
-                            <div class="flex-1 min-w-0">
-                                <div class="flex items-center gap-2 mb-1">
-                                    <span id="hero-type" class="text-[10px] font-bold uppercase tracking-widest text-spotify-accent">Lista Manual</span>
-                                    <span class="text-spotify-muted text-[10px]">•</span>
-                                    <span id="hero-title" class="text-[11px] font-semibold text-white/80 truncate">Clásicos Nacionales</span>
+                                <div class="mt-2.5 flex items-center gap-2">
+                                    <span id="player-format-badge" class="inline-flex items-center gap-1.5 text-[11px] font-medium px-2.5 py-0.5 rounded-md bg-black/45 text-emerald-300 border border-emerald-400/25">
+                                        <i class="fa-solid fa-music text-[10px]"></i>
+                                        <span id="player-format-text">FLAC 24-bit / 96kHz</span>
+                                    </span>
                                 </div>
-                                <h2 id="player-title" class="text-xl sm:text-2xl font-extrabold text-white tracking-tight truncate">Seleccioná un tema</h2>
-                                <p id="player-artist" class="text-xs sm:text-sm text-spotify-muted truncate mt-0.5">Hacé clic en cualquier canción de la lista</p>
-
-                                <div class="flex flex-wrap items-center gap-2 mt-2.5">
-                                    <span id="player-format" class="text-[10px] font-bold px-2 py-0.5 rounded bg-black/60 text-cyan-400 border border-cyan-400/30">FLAC</span>
-                                    <span id="player-bpm" class="text-[10px] font-semibold px-2 py-0.5 rounded bg-black/50 text-amber-400 border border-amber-400/20">-- BPM</span>
-                                    <span id="hero-meta" class="text-[10px] text-spotify-muted ml-1">0 canciones • 00:00</span>
-                                </div>
-                            </div>
-
-                            <!-- Ecualizador animado -->
-                            <div id="stage-equalizer" class="hidden sm:flex items-end gap-1 h-10 px-2 eq-paused shrink-0" title="Estado de audio">
-                                <span class="eq-bar w-1 bg-spotify-accent rounded-full h-4" style="animation-delay: 0.0s;"></span>
-                                <span class="eq-bar w-1 bg-spotify-accent rounded-full h-8" style="animation-delay: 0.2s;"></span>
-                                <span class="eq-bar w-1 bg-spotify-accent rounded-full h-6" style="animation-delay: 0.4s;"></span>
-                                <span class="eq-bar w-1 bg-spotify-accent rounded-full h-9" style="animation-delay: 0.1s;"></span>
-                                <span class="eq-bar w-1 bg-spotify-accent rounded-full h-5" style="animation-delay: 0.3s;"></span>
                             </div>
                         </div>
 
-                        <!-- Barra de progreso + Controles -->
-                        <div class="flex flex-col gap-2">
-                            <div class="w-full flex items-center gap-2.5 text-[11px] text-spotify-muted">
-                                <span id="player-current-time" class="w-9 text-right tabular-nums">0:00</span>
-                                <div onclick="seekTrack(event)" class="flex-1 h-1.5 bg-white/15 rounded-full cursor-pointer group relative overflow-hidden">
-                                    <div id="player-progress-bar" class="h-full bg-spotify-accent rounded-full w-0 transition-all"></div>
-                                </div>
-                                <span id="player-total-time" class="w-9 tabular-nums">0:00</span>
+                        <!-- Ecualizador de barras simétrico estilo imagen -->
+                        <div id="stage-waveform" class="hidden sm:flex items-center justify-center gap-[3px] h-14 pr-2 shrink-0">
+                            <span class="wave-bar w-[3px] h-3 rounded-full bg-emerald-400/75" style="animation-delay: 0.05s;"></span>
+                            <span class="wave-bar w-[3px] h-5 rounded-full bg-emerald-400/85" style="animation-delay: 0.15s;"></span>
+                            <span class="wave-bar w-[3px] h-8 rounded-full bg-emerald-400" style="animation-delay: 0.25s;"></span>
+                            <span class="wave-bar w-[3px] h-6 rounded-full bg-emerald-400/90" style="animation-delay: 0.35s;"></span>
+                            <span class="wave-bar w-[3px] h-10 rounded-full bg-emerald-400" style="animation-delay: 0.12s;"></span>
+                            <span class="wave-bar w-[3px] h-12 rounded-full bg-emerald-400" style="animation-delay: 0.22s;"></span>
+                            <span class="wave-bar w-[3px] h-7 rounded-full bg-emerald-400/90" style="animation-delay: 0.32s;"></span>
+                            <span class="wave-bar w-[3px] h-11 rounded-full bg-emerald-400" style="animation-delay: 0.18s;"></span>
+                            <span class="wave-bar w-[3px] h-8 rounded-full bg-emerald-400" style="animation-delay: 0.28s;"></span>
+                            <span class="wave-bar w-[3px] h-5 rounded-full bg-emerald-400/85" style="animation-delay: 0.08s;"></span>
+                            <span class="wave-bar w-[3px] h-3 rounded-full bg-emerald-400/75" style="animation-delay: 0.40s;"></span>
+                        </div>
+                    </div>
+
+                    <!-- Barra de progreso con thumb circular + Controles centrados + Volumen -->
+                    <div class="pt-3 pb-1 flex flex-col gap-2">
+                        <div onclick="seekTrack(event)" class="w-full h-1.5 bg-white/15 rounded-full cursor-pointer relative flex items-center group">
+                            <div id="player-progress-bar" class="h-full bg-vault-accent rounded-full relative" style="width: 38%;">
+                                <span class="w-3 h-3 rounded-full bg-vault-accentBright shadow ring-2 ring-black/40 absolute right-0 top-1/2 translate-x-1/2 -translate-y-1/2 transition-transform group-hover:scale-110"></span>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center justify-between gap-2 text-[11px] text-vault-muted tabular-nums">
+                            <span id="player-current-time">01:42</span>
+
+                            <!-- Controles centrales -->
+                            <div class="flex items-center gap-4">
+                                <button onclick="toggleShuffle()" id="btn-shuffle" class="text-vault-muted hover:text-white transition-colors" title="Aleatorio">
+                                    <i class="fa-solid fa-shuffle text-xs"></i>
+                                </button>
+                                <button onclick="prevTrack()" class="text-white/80 hover:text-white transition-colors" title="Anterior">
+                                    <i class="fa-solid fa-backward-step text-xs"></i>
+                                </button>
+                                <button onclick="togglePlay()" id="btn-play" class="w-8 h-8 rounded-full bg-vault-accent hover:bg-vault-accentBright text-black flex items-center justify-center transition-transform hover:scale-105 shadow-md shadow-vault-accent/25">
+                                    <i class="fa-solid fa-pause text-xs"></i>
+                                </button>
+                                <button onclick="nextTrack()" class="text-white/80 hover:text-white transition-colors" title="Siguiente">
+                                    <i class="fa-solid fa-forward-step text-xs"></i>
+                                </button>
+                                <button onclick="toggleRepeat()" id="btn-repeat" class="text-vault-muted hover:text-white transition-colors" title="Repetir">
+                                    <i class="fa-solid fa-repeat text-xs"></i>
+                                </button>
                             </div>
 
-                            <div class="flex items-center justify-between gap-3">
-                                <div class="flex items-center gap-2">
-                                    <button onclick="playCurrentLibraryList(true)" class="px-3 py-1.5 rounded-full bg-white/10 hover:bg-white/20 text-[11px] font-semibold text-white transition-colors flex items-center gap-1.5">
-                                        <i class="fa-solid fa-shuffle text-spotify-accent"></i>
-                                        Mezclar lista
+                            <div class="flex items-center gap-3">
+                                <span id="player-total-time">04:35</span>
+                                <div class="hidden sm:flex items-center gap-1.5">
+                                    <i id="volume-icon" class="fa-solid fa-volume-high text-[11px] text-vault-muted"></i>
+                                    <input id="volume-slider" type="range" min="0" max="100" value="75" oninput="setVolume(this.value)"
+                                        class="w-16 accent-vault-accent h-1 bg-white/20 rounded-lg cursor-pointer">
+                                    <button onclick="togglePlay()" class="text-vault-muted hover:text-white ml-0.5" title="Ecualizador">
+                                        <i class="fa-solid fa-bars-staggered text-[11px]"></i>
                                     </button>
-                                </div>
-
-                                <div class="flex items-center gap-4">
-                                    <button onclick="toggleShuffle()" id="btn-shuffle" class="text-spotify-muted hover:text-white text-xs transition-colors" title="Aleatorio">
-                                        <i class="fa-solid fa-shuffle"></i>
-                                    </button>
-                                    <button onclick="prevTrack()" class="text-spotify-muted hover:text-white text-sm transition-colors" title="Anterior">
-                                        <i class="fa-solid fa-backward-step"></i>
-                                    </button>
-                                    <button onclick="togglePlay()" id="btn-play" class="w-10 h-10 rounded-full bg-spotify-accent hover:bg-spotify-accentHover hover:scale-105 text-black flex items-center justify-center transition-transform shadow-lg shadow-spotify-accent/25">
-                                        <i class="fa-solid fa-play text-sm ml-0.5"></i>
-                                    </button>
-                                    <button onclick="nextTrack()" class="text-spotify-muted hover:text-white text-sm transition-colors" title="Siguiente">
-                                        <i class="fa-solid fa-forward-step"></i>
-                                    </button>
-                                    <button onclick="toggleRepeat()" id="btn-repeat" class="text-spotify-muted hover:text-white text-xs transition-colors" title="Repetir">
-                                        <i class="fa-solid fa-repeat"></i>
-                                    </button>
-                                </div>
-
-                                <div class="hidden sm:flex items-center gap-2 w-28 justify-end">
-                                    <i id="volume-icon" class="fa-solid fa-volume-high text-xs text-spotify-muted"></i>
-                                    <input id="volume-slider" type="range" min="0" max="100" value="80" oninput="setVolume(this.value)" class="w-20 accent-spotify-accent h-1 bg-white/20 rounded-lg cursor-pointer">
                                 </div>
                             </div>
                         </div>
                     </div>
                 </div>
 
-                <!-- TABLA DE CANCIONES DE LA LISTA ACTIVA -->
-                <div class="flex-1 overflow-y-auto px-3 pb-3">
+                <!-- TABLA DE CANCIONES -->
+                <div class="flex-1 overflow-y-auto px-4 pb-3">
                     <table class="w-full text-left border-collapse">
-                        <thead class="sticky top-0 bg-spotify-surface/95 backdrop-blur-sm border-b border-spotify-border text-[11px] uppercase text-spotify-muted z-10">
+                        <thead class="sticky top-0 bg-vault-shell/95 backdrop-blur-sm border-b border-vault-border text-[11px] font-medium text-vault-muted z-10">
                             <tr>
-                                <th class="py-2.5 px-2 w-8">#</th>
-                                <th class="py-2.5 px-2">Título</th>
-                                <th class="py-2.5 px-2 hidden sm:table-cell">Álbum</th>
-                                <th class="py-2.5 px-2 hidden md:table-cell">BPM</th>
-                                <th class="py-2.5 px-2 hidden sm:table-cell">Formato</th>
-                                <th class="py-2.5 px-2 text-right"><i class="fa-regular fa-clock"></i></th>
-                                <th class="py-2.5 px-2 w-16 text-right">Acciones</th>
+                                <th class="py-2 px-2 w-10">#</th>
+                                <th class="py-2 px-2">Title</th>
+                                <th class="py-2 px-2 hidden sm:table-cell">Album</th>
+                                <th class="py-2 px-2 hidden md:table-cell">Date Added</th>
+                                <th class="py-2 px-2 hidden md:table-cell">BPM</th>
+                                <th class="py-2 px-2 hidden sm:table-cell">Format (FLAC)</th>
+                                <th class="py-2 px-2 text-right"><i class="fa-regular fa-clock"></i></th>
                             </tr>
                         </thead>
-                        <tbody id="library-track-table" class="text-xs divide-y divide-spotify-border/40">
+                        <tbody id="library-track-table" class="text-xs divide-y divide-vault-border/40">
                             <!-- Dinámico -->
                         </tbody>
                     </table>
                 </div>
             </div>
 
-            <!-- COLUMNA DERECHA: Cola de Reproducción & Sugerencias Inteligentes -->
-            <aside class="w-full lg:w-72 bg-spotify-surface rounded-xl border border-spotify-border flex flex-col shrink-0 overflow-hidden max-h-64 lg:max-h-full">
-                <!-- Cola -->
-                <div class="flex flex-col border-b border-spotify-border max-h-1/2 overflow-hidden">
-                    <div class="p-3 border-b border-spotify-border bg-spotify-elevated/30 flex items-center justify-between shrink-0">
-                        <span class="text-xs font-bold uppercase tracking-wider text-white flex items-center gap-2">
-                            <i class="fa-solid fa-list-ul text-spotify-accent"></i>
-                            A continuación
-                        </span>
-                        <button onclick="clearQueue()" class="text-[10px] text-spotify-muted hover:text-white transition-colors">Limpiar</button>
+            <!-- COLUMNA DERECHA: Up Next (Queue) & Smart Recommendations -->
+            <aside class="w-full lg:w-72 bg-vault-panel border-t lg:border-t-0 lg:border-l border-vault-border flex flex-col shrink-0 overflow-y-auto p-3 gap-4">
+
+                <!-- Queue -->
+                <div>
+                    <div class="flex items-center justify-between mb-2">
+                        <h2 class="text-xs font-bold text-white flex items-center gap-2">
+                            <i class="fa-solid fa-bars-staggered text-[11px] text-vault-muted"></i>
+                            Queue
+                        </h2>
+                        <button onclick="clearQueue()" class="text-[10px] text-vault-muted hover:text-white">Clear</button>
                     </div>
-                    <div id="queue-list" class="p-2 space-y-1 overflow-y-auto max-h-44">
+                    <p class="text-[11px] text-vault-muted mb-2">Up Next:</p>
+                    <div id="queue-list" class="bg-vault-elevated/60 border border-vault-border rounded-xl p-2 space-y-1">
                         <!-- Dinámico -->
                     </div>
                 </div>
 
-                <!-- Sugerencias Inteligentes -->
-                <div class="flex-1 flex flex-col overflow-hidden">
-                    <div class="p-3 border-b border-spotify-border bg-spotify-elevated/30 flex items-center justify-between shrink-0">
-                        <div>
-                            <span class="text-xs font-bold uppercase tracking-wider text-white flex items-center gap-1.5">
-                                <i class="fa-solid fa-sparkles text-amber-400"></i>
-                                Sugerencias
-                            </span>
-                            <p id="suggestions-subtitle" class="text-[10px] text-spotify-muted">Basadas en lo que suena</p>
-                        </div>
-                        <button onclick="renderSuggestions()" class="text-spotify-muted hover:text-white text-xs" title="Refrescar sugerencias">
-                            <i class="fa-solid fa-rotate"></i>
-                        </button>
+                <!-- Smart Recommendations -->
+                <div class="flex-1 flex flex-col">
+                    <div class="mb-2.5">
+                        <h2 class="text-xs font-bold text-white flex items-center gap-1.5">
+                            <i class="fa-solid fa-wand-magic-sparkles text-[11px] text-vault-accent"></i>
+                            Smart Recommendations
+                        </h2>
+                        <p class="text-[11px] text-vault-muted">(Based on your Taste)</p>
                     </div>
-                    <div id="suggestions-list" class="flex-1 p-2 space-y-1.5 overflow-y-auto">
+                    <div id="suggestions-list" class="space-y-2">
                         <!-- Dinámico -->
                     </div>
                 </div>
             </aside>
-
         </section>
 
         <!-- ============================================================ -->
-        <!-- VISTA 2: ARMADOR DE LISTAS (4 PANELES)                       -->
+        <!-- VISTA 2: ARMADOR DE LISTAS                                   -->
         <!-- ============================================================ -->
         <section id="view-builder" class="w-full h-full hidden flex-col lg:flex-row overflow-hidden p-2 gap-2">
-
-            <!-- PANEL IZQUIERDO: Navegador de Géneros Principales -->
-            <aside class="w-full lg:w-56 bg-spotify-surface rounded-xl border border-spotify-border flex flex-col shrink-0 overflow-hidden max-h-40 lg:max-h-full">
-                <div class="p-3 border-b border-spotify-border bg-spotify-elevated/40 flex items-center justify-between shrink-0">
-                    <span class="text-xs font-bold uppercase tracking-wider text-spotify-muted">Géneros</span>
-                    <i class="fa-solid fa-folder-tree text-xs text-spotify-accent"></i>
+            <aside class="w-full lg:w-56 bg-vault-panel rounded-xl border border-vault-border flex flex-col shrink-0 overflow-hidden">
+                <div class="p-3 border-b border-vault-border flex items-center justify-between">
+                    <span class="text-xs font-bold uppercase tracking-wider text-vault-muted">Géneros</span>
+                    <i class="fa-solid fa-folder-tree text-xs text-vault-accent"></i>
                 </div>
                 <div id="genre-tree" class="flex-1 overflow-y-auto p-1.5 space-y-1"></div>
             </aside>
 
-            <!-- PANEL CENTRAL: 3 Cuadrantes + Visualizador Inferior -->
             <div class="flex-1 flex flex-col gap-2 overflow-hidden min-w-0">
-                <div class="h-1/2 min-h-[200px] flex flex-col md:flex-row gap-2 overflow-hidden">
-                    <div class="w-full md:w-1/3 bg-spotify-surface rounded-xl border border-spotify-border flex flex-col overflow-hidden">
-                        <div class="p-2.5 border-b border-spotify-border bg-spotify-elevated/40 flex items-center justify-between shrink-0">
-                            <h2 class="text-xs font-bold uppercase tracking-wider text-white flex items-center gap-2">
-                                <span class="w-1.5 h-1.5 rounded-full bg-spotify-accent"></span>
-                                Subgéneros
-                            </h2>
-                            <span id="subgenre-count" class="text-[10px] bg-spotify-elevated px-2 py-0.5 rounded-full text-spotify-muted">0</span>
+                <div class="h-1/2 min-h-[190px] flex flex-col md:flex-row gap-2 overflow-hidden">
+                    <div class="w-full md:w-1/3 bg-vault-panel rounded-xl border border-vault-border flex flex-col overflow-hidden">
+                        <div class="p-2.5 border-b border-vault-border flex items-center justify-between">
+                            <h2 class="text-xs font-bold uppercase tracking-wider text-white">Subgéneros</h2>
+                            <span id="subgenre-count" class="text-[10px] bg-vault-elevated px-2 py-0.5 rounded-full text-vault-muted">0</span>
                         </div>
                         <div id="subgenre-list" class="flex-1 overflow-y-auto p-1.5 space-y-1"></div>
                     </div>
-
-                    <div class="w-full md:w-1/3 bg-spotify-surface rounded-xl border border-spotify-border flex flex-col overflow-hidden">
-                        <div class="p-2.5 border-b border-spotify-border bg-spotify-elevated/40 flex items-center justify-between shrink-0">
-                            <h2 class="text-xs font-bold uppercase tracking-wider text-white flex items-center gap-2">
-                                <span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>
-                                Artistas
-                            </h2>
-                            <span id="artist-count" class="text-[10px] bg-spotify-elevated px-2 py-0.5 rounded-full text-spotify-muted">0</span>
+                    <div class="w-full md:w-1/3 bg-vault-panel rounded-xl border border-vault-border flex flex-col overflow-hidden">
+                        <div class="p-2.5 border-b border-vault-border flex items-center justify-between">
+                            <h2 class="text-xs font-bold uppercase tracking-wider text-white">Artistas</h2>
+                            <span id="artist-count" class="text-[10px] bg-vault-elevated px-2 py-0.5 rounded-full text-vault-muted">0</span>
                         </div>
                         <div id="artist-list" class="flex-1 overflow-y-auto p-1.5 space-y-1"></div>
                     </div>
-
-                    <div class="w-full md:w-1/3 bg-spotify-surface rounded-xl border border-spotify-border flex flex-col overflow-hidden">
-                        <div class="p-2.5 border-b border-spotify-border bg-spotify-elevated/40 flex items-center justify-between shrink-0">
-                            <h2 class="text-xs font-bold uppercase tracking-wider text-white flex items-center gap-2">
-                                <span class="w-1.5 h-1.5 rounded-full bg-cyan-400"></span>
-                                Discos
-                            </h2>
-                            <span id="album-count" class="text-[10px] bg-spotify-elevated px-2 py-0.5 rounded-full text-spotify-muted">0</span>
+                    <div class="w-full md:w-1/3 bg-vault-panel rounded-xl border border-vault-border flex flex-col overflow-hidden">
+                        <div class="p-2.5 border-b border-vault-border flex items-center justify-between">
+                            <h2 class="text-xs font-bold uppercase tracking-wider text-white">Discos</h2>
+                            <span id="album-count" class="text-[10px] bg-vault-elevated px-2 py-0.5 rounded-full text-vault-muted">0</span>
                         </div>
                         <div id="album-list" class="flex-1 overflow-y-auto p-1.5 space-y-1.5"></div>
                     </div>
                 </div>
 
-                <div class="flex-1 bg-spotify-surface rounded-xl border border-spotify-border flex flex-col overflow-hidden min-h-0">
-                    <div class="p-2.5 px-3 border-b border-spotify-border bg-spotify-elevated/40 flex flex-wrap items-center justify-between gap-2 shrink-0">
-                        <div class="flex items-center gap-3 min-w-0">
-                            <img id="visualizer-cover" src="https://placehold.co/48x48/181818/1DB954?text=SV" alt="Portada"
-                                class="w-10 h-10 rounded-md object-cover bg-black border border-white/10 shadow-sm shrink-0">
+                <div class="flex-1 bg-vault-panel rounded-xl border border-vault-border flex flex-col overflow-hidden min-h-0">
+                    <div class="p-2.5 px-3 border-b border-vault-border flex items-center justify-between gap-2">
+                        <div class="flex items-center gap-2.5 min-w-0">
+                            <img id="visualizer-cover" src="https://placehold.co/48x48/181818/22c55e?text=SV" class="w-9 h-9 rounded object-cover shrink-0">
                             <div class="min-w-0">
-                                <div class="flex items-center gap-2">
-                                    <h2 id="visualizer-title" class="text-xs font-bold text-white truncate">Rock • Todos los tracks</h2>
-                                    <span id="visualizer-count" class="text-[10px] font-semibold bg-spotify-accent/15 text-spotify-accent px-2 py-0.5 rounded-full shrink-0">0 tracks</span>
-                                </div>
-                                <p id="visualizer-subtitle" class="text-[10px] text-spotify-muted truncate">Usá Ctrl+Clic o las casillas para seleccionar múltiples temas</p>
+                                <h2 id="visualizer-title" class="text-xs font-bold text-white truncate">Rock • Todos los tracks</h2>
+                                <span id="visualizer-count" class="text-[10px] text-vault-accent font-semibold">0 tracks</span>
                             </div>
                         </div>
-
-                        <div class="flex items-center gap-2 shrink-0">
-                            <button onclick="toggleSelectAllTracks()" id="btn-select-all" class="px-2.5 py-1 rounded-md bg-spotify-elevated hover:bg-spotify-hover text-[11px] font-medium text-white border border-spotify-border transition-colors flex items-center gap-1.5">
-                                <i class="fa-regular fa-square-check text-spotify-accent"></i>
-                                <span>Seleccionar todas</span>
+                        <div class="flex items-center gap-2">
+                            <button onclick="toggleSelectAllTracks()" class="px-2.5 py-1 rounded-md bg-vault-elevated hover:bg-vault-hover text-[11px] text-white border border-vault-border">
+                                Seleccionar todas
                             </button>
-                            <button onclick="addSelectedToBuilder()" id="btn-add-selected" class="hidden px-2.5 py-1 rounded-md bg-spotify-accent hover:bg-spotify-accentHover text-[11px] font-bold text-black transition-colors flex items-center gap-1.5">
-                                <i class="fa-solid fa-plus"></i>
+                            <button onclick="addSelectedToBuilder()" id="btn-add-selected" class="hidden px-2.5 py-1 rounded-md bg-vault-accent text-[11px] font-bold text-black">
                                 <span id="btn-add-selected-text">Agregar (0)</span>
                             </button>
                         </div>
@@ -364,35 +365,25 @@
                 </div>
             </div>
 
-            <!-- PANEL DERECHO: Constructor de Lista -->
-            <aside class="w-full lg:w-72 bg-spotify-surface rounded-xl border border-spotify-border flex flex-col shrink-0 overflow-hidden">
-                <div class="p-3 border-b border-spotify-border bg-spotify-elevated/50">
-                    <label class="text-[10px] uppercase tracking-wider text-spotify-muted font-bold block mb-1">Nueva Lista a Medida</label>
+            <aside class="w-full lg:w-72 bg-vault-panel rounded-xl border border-vault-border flex flex-col shrink-0 overflow-hidden">
+                <div class="p-3 border-b border-vault-border">
+                    <label class="text-[10px] uppercase tracking-wider text-vault-muted font-bold block mb-1">Nueva Lista a Medida</label>
                     <input type="text" id="new-playlist-title" value="Mi Mix Personalizado"
-                        class="w-full bg-spotify-base border border-spotify-border rounded-lg px-2.5 py-1.5 text-sm font-bold text-white focus:outline-none focus:border-spotify-accent">
+                        class="w-full bg-vault-base border border-vault-border rounded-lg px-2.5 py-1.5 text-sm font-bold text-white focus:outline-none focus:border-vault-accent">
                 </div>
-
-                <div id="playlist-dropzone"
-                    ondragover="handleDragOver(event)"
-                    ondragleave="handleDragLeave(event)"
-                    ondrop="handleDrop(event)"
-                    class="flex-1 overflow-y-auto p-2 space-y-1.5 border-2 border-dashed border-transparent transition-all m-1 rounded-lg">
-                    <div id="dropzone-empty" class="h-full flex flex-col items-center justify-center text-center p-4 text-spotify-muted">
-                        <div class="w-12 h-12 rounded-full bg-spotify-elevated flex items-center justify-center mb-3">
-                            <i class="fa-solid fa-arrow-down-short-wide text-xl text-spotify-accent"></i>
-                        </div>
+                <div id="playlist-dropzone" ondragover="handleDragOver(event)" ondragleave="handleDragLeave(event)" ondrop="handleDrop(event)"
+                    class="flex-1 overflow-y-auto p-2 space-y-1.5 border-2 border-dashed border-transparent m-1 rounded-lg">
+                    <div id="dropzone-empty" class="h-full flex flex-col items-center justify-center text-center p-4 text-vault-muted">
                         <p class="text-xs font-medium text-white mb-1">Lista vacía</p>
-                        <p class="text-[11px] leading-relaxed">Arrastrá canciones o discos completos desde el centro, o hacé clic en <strong class="text-white">+</strong>.</p>
+                        <p class="text-[11px]">Arrastrá canciones o discos o usá <strong class="text-white">+</strong>.</p>
                     </div>
                 </div>
-
-                <div class="p-3 border-t border-spotify-border bg-black/30 space-y-2.5">
-                    <div class="flex justify-between items-center text-xs text-spotify-muted">
+                <div class="p-3 border-t border-vault-border space-y-2">
+                    <div class="flex justify-between text-xs text-vault-muted">
                         <span id="builder-count">0 canciones</span>
                         <span id="builder-duration">00:00</span>
                     </div>
-                    <button onclick="saveCustomPlaylist()" class="w-full py-2 rounded-full bg-spotify-accent hover:bg-spotify-accentHover text-black font-bold text-xs transition-all flex items-center justify-center gap-2 shadow-lg shadow-spotify-accent/20">
-                        <i class="fa-solid fa-floppy-disk"></i>
+                    <button onclick="saveCustomPlaylist()" class="w-full py-2 rounded-full bg-vault-accent hover:bg-vault-accentBright text-black font-bold text-xs transition-colors">
                         Guardar en Biblioteca
                     </button>
                 </div>
@@ -400,129 +391,49 @@
         </section>
 
         <!-- ============================================================ -->
-        <!-- VISTA 3: ESTADÍSTICAS (POWER BI STYLE)                       -->
+        <!-- VISTA 3: ESTADÍSTICAS                                        -->
         <!-- ============================================================ -->
         <section id="view-stats" class="w-full h-full hidden flex-col overflow-y-auto p-3 gap-3">
-            <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 shrink-0">
-                <div class="bg-spotify-surface border border-spotify-border rounded-xl p-3.5 flex items-center justify-between">
-                    <div>
-                        <p class="text-[11px] text-spotify-muted uppercase font-bold">Total Colección</p>
-                        <h3 class="text-xl font-extrabold text-white mt-0.5">42,180 <span class="text-xs font-normal text-spotify-accent">tracks</span></h3>
-                    </div>
-                    <div class="w-10 h-10 rounded-lg bg-spotify-accent/15 text-spotify-accent flex items-center justify-center">
-                        <i class="fa-solid fa-database"></i>
-                    </div>
-                </div>
-                <div class="bg-spotify-surface border border-spotify-border rounded-xl p-3.5 flex items-center justify-between">
-                    <div>
-                        <p class="text-[11px] text-spotify-muted uppercase font-bold">Peso Estimado</p>
-                        <h3 class="text-xl font-extrabold text-white mt-0.5">312.4 <span class="text-xs font-normal text-cyan-400">GB</span></h3>
-                    </div>
-                    <div class="w-10 h-10 rounded-lg bg-cyan-500/15 text-cyan-400 flex items-center justify-center">
-                        <i class="fa-solid fa-hard-drive"></i>
-                    </div>
-                </div>
-                <div class="bg-spotify-surface border border-spotify-border rounded-xl p-3.5 flex items-center justify-between">
-                    <div>
-                        <p class="text-[11px] text-spotify-muted uppercase font-bold">Países Detectados</p>
-                        <h3 class="text-xl font-extrabold text-white mt-0.5">14 <span class="text-xs font-normal text-amber-400">orígenes</span></h3>
-                    </div>
-                    <div class="w-10 h-10 rounded-lg bg-amber-400/15 text-amber-400 flex items-center justify-center">
-                        <i class="fa-solid fa-earth-americas"></i>
-                    </div>
-                </div>
-                <div class="bg-spotify-surface border border-spotify-border rounded-xl p-3.5 flex items-center justify-between">
-                    <div>
-                        <p class="text-[11px] text-spotify-muted uppercase font-bold">Listas Activas</p>
-                        <h3 id="stats-total-playlists" class="text-xl font-extrabold text-white mt-0.5">2 <span class="text-xs font-normal text-purple-400">listas</span></h3>
-                    </div>
-                    <div class="w-10 h-10 rounded-lg bg-purple-500/15 text-purple-400 flex items-center justify-center">
-                        <i class="fa-solid fa-list-check"></i>
-                    </div>
-                </div>
-            </div>
-
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-3 shrink-0">
-                <div class="lg:col-span-5 bg-spotify-surface border border-spotify-border rounded-xl p-4 flex flex-col gap-4">
+                <div class="lg:col-span-5 bg-vault-panel border border-vault-border rounded-xl p-4 flex flex-col gap-4">
                     <div>
-                        <div class="flex items-center justify-between mb-2.5">
-                            <h3 class="text-xs font-bold uppercase tracking-wider text-white flex items-center gap-2">
-                                <i class="fa-solid fa-fire text-spotify-accent"></i>
-                                Listas Más Escuchadas
-                            </h3>
-                            <span class="text-[10px] text-spotify-muted">Top Reproducciones</span>
-                        </div>
+                        <h3 class="text-xs font-bold uppercase tracking-wider text-white mb-2.5">Listas Más Escuchadas</h3>
                         <div id="stats-top-playlists" class="space-y-2"></div>
                     </div>
-                    <div class="border-t border-spotify-border pt-3">
-                        <div class="flex items-center justify-between mb-2.5">
-                            <h3 class="text-xs font-bold uppercase tracking-wider text-white flex items-center gap-2">
-                                <i class="fa-solid fa-snowflake text-cyan-400"></i>
-                                Listas Menos Escuchadas (Olvidadas)
-                            </h3>
-                            <span class="text-[10px] text-spotify-muted">Menor actividad</span>
-                        </div>
+                    <div class="border-t border-vault-border pt-3">
+                        <h3 class="text-xs font-bold uppercase tracking-wider text-white mb-2.5">Listas Menos Escuchadas</h3>
                         <div id="stats-least-playlists" class="space-y-2"></div>
                     </div>
                 </div>
-
-                <div class="lg:col-span-7 bg-spotify-surface border border-spotify-border rounded-xl p-4 flex flex-col">
-                    <div class="flex items-center justify-between mb-2">
-                        <div>
-                            <h3 class="text-xs font-bold uppercase tracking-wider text-white flex items-center gap-2">
-                                <i class="fa-solid fa-globe text-cyan-400"></i>
-                                Distribución Geográfica por País
-                            </h3>
-                            <p class="text-[11px] text-spotify-muted">Pasá el mouse por cada país para ver la cantidad de tracks</p>
-                        </div>
-                        <div class="flex items-center gap-2 text-[10px] text-spotify-muted">
-                            <span>Menos</span>
-                            <div class="w-16 h-2 rounded-full bg-gradient-to-r from-[#1e293b] via-[#059669] to-[#1DB954]"></div>
-                            <span>Más</span>
-                        </div>
-                    </div>
-                    <div id="stats-map-container" class="flex-1 min-h-[240px] w-full bg-black/30 rounded-lg border border-spotify-border/50 relative overflow-hidden flex items-center justify-center">
-                        <span class="text-xs text-spotify-muted">Cargando mapa...</span>
+                <div class="lg:col-span-7 bg-vault-panel border border-vault-border rounded-xl p-4 flex flex-col">
+                    <h3 class="text-xs font-bold uppercase tracking-wider text-white mb-2">Distribución Geográfica</h3>
+                    <div id="stats-map-container" class="flex-1 min-h-[220px] w-full bg-vault-base/50 rounded-lg border border-vault-border/50 flex items-center justify-center">
+                        <span class="text-xs text-vault-muted">Cargando mapa...</span>
                     </div>
                 </div>
             </div>
-
-            <div class="bg-spotify-surface border border-spotify-border rounded-xl p-4 flex flex-col shrink-0">
-                <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-                    <div>
-                        <h3 class="text-xs font-bold uppercase tracking-wider text-white flex items-center gap-2">
-                            <i class="fa-solid fa-table-cells-large text-amber-400"></i>
-                            Distribución de Música por Tags (Treemap)
-                        </h3>
-                        <p class="text-[11px] text-spotify-muted">Proporción visual de tu biblioteca según el tag seleccionado</p>
-                    </div>
-                    <div class="flex items-center gap-2">
-                        <span class="text-[11px] text-spotify-muted">Agrupar por:</span>
-                        <select id="treemap-tag-select" onchange="renderTreemap()" class="bg-spotify-elevated border border-spotify-border rounded-lg px-2.5 py-1 text-xs text-white focus:outline-none focus:border-spotify-accent">
-                            <option value="genre">Género Principal</option>
-                            <option value="format">Formato de Audio (FLAC / MP3)</option>
-                            <option value="decade">Década de Lanzamiento</option>
-                        </select>
-                    </div>
+            <div class="bg-vault-panel border border-vault-border rounded-xl p-4 flex flex-col shrink-0">
+                <div class="flex items-center justify-between gap-2 mb-3">
+                    <h3 class="text-xs font-bold uppercase tracking-wider text-white">Treemap por Tags</h3>
+                    <select id="treemap-tag-select" onchange="renderTreemap()" class="bg-vault-elevated border border-vault-border rounded-lg px-2.5 py-1 text-xs text-white">
+                        <option value="genre">Género Principal</option>
+                        <option value="format">Formato de Audio</option>
+                        <option value="decade">Década</option>
+                    </select>
                 </div>
-                <div id="stats-treemap-container" class="w-full h-64 bg-black/20 rounded-lg overflow-hidden relative"></div>
+                <div id="stats-treemap-container" class="w-full h-60 bg-vault-base/40 rounded-lg overflow-hidden"></div>
             </div>
         </section>
 
     </main>
 
-    <!-- Tooltip flotante -->
-    <div id="bi-tooltip" class="fixed pointer-events-none bg-black/90 border border-spotify-border text-white text-xs px-3 py-2 rounded-lg shadow-2xl opacity-0 transition-opacity duration-150 z-50"></div>
-
-    <!-- Notificación Toast -->
-    <div id="toast" class="fixed bottom-6 right-4 bg-spotify-accent text-black font-bold text-xs px-4 py-2.5 rounded-lg shadow-2xl transform translate-y-10 opacity-0 transition-all duration-300 z-50 flex items-center gap-2">
-        <i class="fa-solid fa-circle-check"></i>
-        <span id="toast-msg">Acción completada</span>
+    <!-- Tooltip y Toast -->
+    <div id="bi-tooltip" class="fixed pointer-events-none bg-black/95 border border-vault-border text-white text-xs px-3 py-2 rounded-lg shadow-2xl opacity-0 transition-opacity duration-150 z-50"></div>
+    <div id="toast" class="fixed bottom-5 right-5 bg-vault-accent text-black font-bold text-xs px-4 py-2 rounded-lg shadow-xl transform translate-y-10 opacity-0 transition-all duration-300 z-50">
+        <span id="toast-msg">Listo</span>
     </div>
 
-    <!-- ==================== LÓGICA JAVASCRIPT ==================== -->
     <script>
-        // 1. BASE DE DATOS SIMULADA
         const genresData = [
             { id: 'rock', name: 'Rock', icon: 'fa-guitar', count: '14,210', subgenres: ['Rock Nacional', 'Hard Rock', 'Indie', 'Progresivo', 'Grunge'] },
             { id: 'metal', name: 'Metal', icon: 'fa-bolt', count: '8,450', subgenres: ['Heavy Metal', 'Thrash', 'Nu Metal', 'Sinfónico', 'Power Metal'] },
@@ -532,77 +443,99 @@
         ];
 
         const mockArtistsByGenre = {
-            rock: ['Charly García', 'Patricio Rey', 'Soda Stereo', 'AC/DC', 'Pink Floyd', 'Arctic Monkeys', 'Nirvana'],
+            rock: ['Charly García', 'Patricio Rey', 'Soda Stereo', 'Fito Páez', 'Pink Floyd', 'Arctic Monkeys'],
             metal: ['Metallica', 'Black Sabbath', 'Iron Maiden', 'Megadeth', 'Nightwish', 'System of a Down'],
             cumbia: ['Los Palmeras', 'Damas Gratis', 'Gilda', 'Ráfaga', 'Amar Azul', 'Ke Personajes'],
-            electronica: ['Daft Punk', 'Hernán Cattáneo', 'Charlotte de Witte', 'Deadmau5', 'Solomun', 'Kavinsky'],
+            electronica: ['Daft Punk', 'Hernán Cattáneo', 'Charlotte de Witte', 'Deadmau5', 'Solomun'],
             jazz: ['Miles Davis', 'John Coltrane', 'B.B. King', 'Stevie Ray Vaughan', 'Herbie Hancock']
         };
 
-        const mockColors = ['1e293b/38bdf8', '7f1d1d/f87171', '09090b/ffffff', '451a03/fbbf24', '3b0764/c084fc', '064e3b/34d399', '1e3a8a/93c5fd', '312e81/a5b4fc'];
-        const mockFormats = ['FLAC', 'FLAC', '320k', 'WAV', 'M4A'];
-        const mockWords = ['Noche', 'Fuego', 'Ciudad', 'Sombra', 'Eco', 'Horizonte', 'Pulso', 'Viento', 'Camino', 'Estrella', 'Ritmo', 'Alma', 'Silencio', 'Trueno', 'Luz'];
+        const mockColors = ['0f2922/4ade80', '7f1d1d/fca5a5', '18181b/f4f4f5', '3b0764/e9d5ff', '1e3a8a/bfdbfe', '451a03/fde68a'];
+        const mockFormats = ['FLAC', 'FLAC', '320k', 'WAV', 'FLAC'];
+        const mockAdded = ['22 days ago', '22 days ago', '22 days ago', '22 days ago', '22 days ago', '27 days ago'];
 
         const albumsData = [];
         const tracksData = [];
 
         (function generateMockLibrary() {
+            const curated = [
+                { id: 't1', title: 'Ecos del Horizonte (Remastered)', artist: 'Charly García', album: 'Charly García', dateAdded: '22 days ago', bpm: 125, format: 'FLAC', duration: '04:35', sec: 275, genre: 'Rock', subgenre: 'Rock Nacional', year: 1983, cover: 'https://placehold.co/180x180/0f2922/4ade80?text=ECOS+DEL+HORIZONTE' },
+                { id: 't2', title: 'Promesas Sobre el Bidet', artist: 'Charly García', album: 'Charly García', dateAdded: '22 days ago', bpm: 120, format: 'FLAC', duration: '03:52', sec: 232, genre: 'Rock', subgenre: 'Rock Nacional', year: 1983, cover: 'https://placehold.co/180x180/0f2922/4ade80?text=CHARLY+GARCIA' },
+                { id: 't3', title: 'No Soy Un Extraño', artist: 'Charly García', album: 'Charly García', dateAdded: '22 days ago', bpm: 125, format: 'FLAC', duration: '03:30', sec: 210, genre: 'Rock', subgenre: 'Rock Nacional', year: 1982, cover: 'https://placehold.co/180x180/0f2922/4ade80?text=Yendo+de+la+Cama' },
+                { id: 't4', title: 'Cerca de la Revolución', artist: 'Charly García', album: 'Charly García', dateAdded: '22 days ago', bpm: 120, format: 'FLAC', duration: '03:15', sec: 195, genre: 'Rock', subgenre: 'Rock Nacional', year: 1984, cover: 'https://placehold.co/180x180/0f2922/4ade80?text=Piano+Bar' },
+                { id: 't5', title: 'Chipi Chipi', artist: 'Charly García', album: 'Charly García', dateAdded: '22 days ago', bpm: 125, format: 'FLAC', duration: '03:15', sec: 195, genre: 'Rock', subgenre: 'Rock Nacional', year: 1994, cover: 'https://placehold.co/180x180/0f2922/4ade80?text=La+Hija+de+la+Lagrima' },
+                { id: 't6', title: 'Cumbia Santafesina', artist: 'Los Palmeras', album: 'Charly García', dateAdded: '27 days ago', bpm: 124, format: 'FLAC', duration: '04:52', sec: 292, genre: 'Cumbia', subgenre: 'Cumbia Santafesina', year: 1999, cover: 'https://placehold.co/180x180/451a03/fde68a?text=LOS+PALMERAS' },
+                { id: 't7', title: 'Demoliendo Hoteles (Live)', artist: 'Charly García', album: 'Charly García', dateAdded: '18 days ago', bpm: 128, format: 'FLAC', duration: '03:52', sec: 232, genre: 'Rock', subgenre: 'Rock Nacional', year: 1984, cover: 'https://placehold.co/180x180/0f2922/4ade80?text=LIVE+84' },
+                { id: 't8', title: 'Nos Siguen Pegando Abajo', artist: 'Charly García', album: 'Charly García', dateAdded: '18 days ago', bpm: 122, format: 'FLAC', duration: '03:30', sec: 210, genre: 'Rock', subgenre: 'Rock Nacional', year: 1983, cover: 'https://placehold.co/180x180/0f2922/4ade80?text=CLICS+MODERNOS' },
+                { id: 't9', title: 'Signos', artist: 'Soda Stereo', album: 'Signos', dateAdded: '14 days ago', bpm: 124, format: 'FLAC', duration: '05:14', sec: 314, genre: 'Rock', subgenre: 'Rock Nacional', year: 1986, cover: 'https://placehold.co/180x180/7f1d1d/fca5a5?text=SIGNOS' },
+                { id: 't10', title: 'Ji Ji Ji', artist: 'Patricio Rey', album: 'Oktubre', dateAdded: '12 days ago', bpm: 132, format: 'FLAC', duration: '05:25', sec: 325, genre: 'Rock', subgenre: 'Rock Nacional', year: 1986, cover: 'https://placehold.co/180x180/18181b/f4f4f5?text=OKTUBRE' },
+                { id: 't11', title: '11 y 6', artist: 'Fito Páez', album: 'Giros', dateAdded: '10 days ago', bpm: 118, format: 'FLAC', duration: '04:12', sec: 252, genre: 'Rock', subgenre: 'Rock Nacional', year: 1985, cover: 'https://placehold.co/180x180/1e3a8a/bfdbfe?text=GIROS' }
+            ];
+
+            curated.forEach((c, idx) => {
+                const albId = `alb_c_${idx + 1}`;
+                albumsData.push({
+                    id: albId,
+                    title: c.album,
+                    artist: c.artist,
+                    year: c.year,
+                    genre: c.genre.toLowerCase(),
+                    subgenre: c.subgenre,
+                    cover: c.cover
+                });
+                tracksData.push({ ...c, albumId: albId });
+            });
+
             let albCounter = 1;
-            let trackCounter = 1;
+            let trackCounter = curated.length + 1;
+            const words = ['Pulso', 'Horizonte', 'Noche', 'Vértigo', 'Eco', 'Frecuencia'];
 
             genresData.forEach(g => {
-                const artists = mockArtistsByGenre[g.id];
-                artists.forEach((artist, aIdx) => {
-                    const numAlbums = (aIdx % 2 === 0) ? 2 : 1;
-                    for (let i = 0; i < numAlbums; i++) {
-                        const subgenre = g.subgenres[(aIdx + i) % g.subgenres.length];
-                        const year = 1970 + ((albCounter * 7) % 54);
-                        const color = mockColors[albCounter % mockColors.length];
-                        const albTitle = `${mockWords[(albCounter + 2) % mockWords.length]} ${mockWords[(albCounter + 5) % mockWords.length]}`;
-                        const albId = `alb${albCounter++}`;
+                mockArtistsByGenre[g.id].forEach((artist, aIdx) => {
+                    const subgenre = g.subgenres[aIdx % g.subgenres.length];
+                    const year = 1978 + ((albCounter * 5) % 45);
+                    const color = mockColors[albCounter % mockColors.length];
+                    const albTitle = `${words[albCounter % words.length]} ${year}`;
+                    const albId = `alb_${albCounter++}`;
+                    const cover = `https://placehold.co/180x180/${color}?text=${encodeURIComponent(albTitle)}`;
 
-                        albumsData.push({
-                            id: albId,
-                            title: albTitle,
-                            artist: artist,
-                            year: year,
-                            genre: g.id,
-                            subgenre: subgenre,
-                            cover: `https://placehold.co/150x150/${color}?text=${encodeURIComponent(albTitle)}`
+                    albumsData.push({ id: albId, title: albTitle, artist, year, genre: g.id, subgenre, cover });
+
+                    for (let t = 1; t <= 4; t++) {
+                        const sec = 185 + ((trackCounter * 19) % 210);
+                        tracksData.push({
+                            id: `t${trackCounter}`,
+                            title: `${words[(trackCounter + t) % words.length]} Vol. ${t}`,
+                            artist,
+                            album: albTitle,
+                            albumId: albId,
+                            dateAdded: mockAdded[trackCounter % mockAdded.length],
+                            bpm: 95 + ((trackCounter * 7) % 55),
+                            format: mockFormats[trackCounter % mockFormats.length],
+                            duration: formatTime(sec),
+                            sec,
+                            genre: g.name,
+                            subgenre,
+                            year,
+                            cover
                         });
-
-                        for (let t = 1; t <= 6; t++) {
-                            const sec = 160 + ((trackCounter * 23) % 260);
-                            const m = Math.floor(sec / 60);
-                            const s = sec % 60;
-                            tracksData.push({
-                                id: `t${trackCounter}`,
-                                title: `${mockWords[(trackCounter + t) % mockWords.length]} Parte ${t}`,
-                                artist: artist,
-                                albumId: albId,
-                                genre: g.name,
-                                subgenre: subgenre,
-                                bpm: 80 + ((trackCounter * 11) % 105),
-                                year: year,
-                                format: mockFormats[trackCounter % mockFormats.length],
-                                duration: `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`,
-                                sec: sec
-                            });
-                            trackCounter++;
-                        }
+                        trackCounter++;
                     }
                 });
             });
         })();
 
         const defaultPlaylists = [
-            { id: 'pl1', title: 'Clásicos Nacionales', trackIds: ['t1', 't2', 't3', 't7', 't13', 't19'], type: 'Lista Manual' },
-            { id: 'pl2', title: 'Previas & Cumbia', trackIds: ['t80', 't81', 't85', 't90'], type: 'Lista Manual' }
+            { id: 'pl1', title: 'Clásicos Nacionales', trackIds: ['t1', 't2', 't3', 't4', 't5', 't6', 't9', 't10', 't11'] },
+            { id: 'pl2', title: 'Techno 90s', trackIds: ['t16', 't17', 't18', 't19'] },
+            { id: 'pl3', title: 'Metal', trackIds: ['t12', 't13', 't14', 't15'] },
+            { id: 'pl4', title: 'Late Night Mix', trackIds: ['t7', 't8', 't20', 't21'] },
+            { id: 'pl5', title: 'Cumbia Santafesina', trackIds: ['t6', 't22', 't23'] }
         ];
 
         function loadPlaylists() {
             try {
-                const raw = localStorage.getItem('soundvault_playlists');
+                const raw = localStorage.getItem('soundvault_playlists_v2');
                 return raw ? JSON.parse(raw) : defaultPlaylists;
             } catch {
                 return defaultPlaylists;
@@ -611,212 +544,238 @@
 
         function persistPlaylists() {
             try {
-                localStorage.setItem('soundvault_playlists', JSON.stringify(state.savedPlaylists));
+                localStorage.setItem('soundvault_playlists_v2', JSON.stringify(state.savedPlaylists));
             } catch {}
         }
 
+        const smartFilterDefs = [
+            { id: 'sf1', title: 'FLAC Lossless', icon: 'fa-music', badgeClass: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/30', filter: t => t.format === 'FLAC' },
+            { id: 'sf2', title: 'High BPM > 125', icon: 'fa-arrow-trend-up', badgeClass: 'bg-sky-500/20 text-sky-300 border-sky-500/30', filter: t => t.bpm > 125 },
+            { id: 'sf3', title: '80s Gems', icon: 'fa-star', badgeClass: 'bg-purple-500/20 text-purple-300 border-purple-500/30', filter: t => t.year >= 1980 && t.year < 1990 },
+            { id: 'sf4', title: 'Unplayed', icon: 'fa-circle-play', badgeClass: 'bg-orange-500/20 text-orange-300 border-orange-500/30', filter: (_, idx) => idx % 3 === 0 }
+        ];
+
+        const recommendationsData = [
+            { id: 't9', title: 'Signos', subtitle: 'Soda Stereo — Signos', cover: 'https://placehold.co/80x80/7f1d1d/fca5a5?text=SIGNOS' },
+            { id: 't10', title: 'Patricio Rey — Oktubre', subtitle: 'Patricio Rey — Oktubre', cover: 'https://placehold.co/80x80/18181b/f4f4f5?text=OKTUBRE' },
+            { id: 't11', title: 'Fito Páez — Giros', subtitle: 'Fito Páez — Giros', cover: 'https://placehold.co/80x80/1e3a8a/bfdbfe?text=GIROS' }
+        ];
+
         let state = {
             currentView: 'library',
+            activeNavType: 'playlist',
+            activeNavId: 'pl1',
+            searchQuery: '',
+            queue: ['t7', 't8', 't5'],
+            savedPlaylists: loadPlaylists(),
             selectedGenreId: 'rock',
             selectedSubgenre: null,
             selectedArtist: null,
             selectedAlbumId: null,
             selectedTrackIds: [],
-            searchQuery: '',
             builderTracks: [],
-            savedPlaylists: loadPlaylists(),
-            smartFilters: [
-                { id: 'sf1', title: 'Solo FLAC Lossless', filter: t => t.format === 'FLAC' },
-                { id: 'sf2', title: 'Alta Energía (BPM > 125)', filter: t => t.bpm > 125 },
-                { id: 'sf3', title: 'Joyas de los 80s', filter: t => t.year >= 1980 && t.year < 1990 }
-            ],
-            activeLibraryId: 'pl1',
-            activeLibraryIsSmart: false,
-            queue: [],
             player: {
                 currentTrack: null,
-                isPlaying: false,
+                isPlaying: true,
                 shuffle: false,
                 repeat: false,
-                volume: 80,
-                progressSec: 0,
+                progressSec: 102,
                 interval: null
             }
         };
 
-        // 2. INICIALIZACIÓN
         window.onload = () => {
+            const initialTrack = tracksData.find(t => t.id === 't1') || tracksData[0];
+            state.player.currentTrack = initialTrack;
+            updateStageUI(initialTrack, false);
+            startProgressTimer();
+
+            renderLibraryNav();
+            renderCurrentLibraryTable();
+            renderQueue();
+            renderSuggestions();
+
             renderGenreTree();
             renderSubgenres();
             renderArtists();
             renderAlbums();
             renderTracks();
-            renderLibraryNav();
-            selectLibraryItem(state.savedPlaylists[0]?.id || 'sf1', !state.savedPlaylists[0]);
-            renderQueue();
-            renderSuggestions();
         };
 
-        // 3. CAMBIO DE VISTAS
         function switchView(view) {
             state.currentView = view;
-            const views = {
-                library: document.getElementById('view-library'),
-                builder: document.getElementById('view-builder'),
-                stats: document.getElementById('view-stats')
-            };
-            const tabs = {
-                library: document.getElementById('tab-library'),
-                builder: document.getElementById('tab-builder'),
-                stats: document.getElementById('tab-stats')
-            };
-
-            Object.values(views).forEach(el => { el.classList.add('hidden'); el.classList.remove('flex'); });
-            Object.values(tabs).forEach(tab => {
-                tab.classList.remove('bg-spotify-elevated', 'text-white', 'shadow-sm');
-                tab.classList.add('text-spotify-muted');
+            ['library', 'builder', 'stats'].forEach(v => {
+                const sec = document.getElementById(`view-${v}`);
+                const tab = document.getElementById(`tab-${v}`);
+                if (v === view) {
+                    sec.classList.remove('hidden');
+                    sec.classList.add('flex');
+                    if (tab) {
+                        tab.classList.add('bg-vault-elevated', 'text-white');
+                        tab.classList.remove('text-vault-muted');
+                    }
+                } else {
+                    sec.classList.add('hidden');
+                    sec.classList.remove('flex');
+                    if (tab) {
+                        tab.classList.remove('bg-vault-elevated', 'text-white');
+                        tab.classList.add('text-vault-muted');
+                    }
+                }
             });
-
-            views[view].classList.remove('hidden');
-            views[view].classList.add('flex');
-            tabs[view].classList.add('bg-spotify-elevated', 'text-white', 'shadow-sm');
-            tabs[view].classList.remove('text-spotify-muted');
-
             if (view === 'stats') renderStatsView();
         }
 
-        // 4. VISTA PRINCIPAL: BIBLIOTECA Y LISTAS
         function renderLibraryNav() {
             const plNav = document.getElementById('saved-playlists-nav');
-            plNav.innerHTML = state.savedPlaylists.map(pl => `
-                <button onclick="selectLibraryItem('${pl.id}', false)" class="w-full text-left px-3 py-2 rounded-lg text-xs font-medium transition-colors flex items-center justify-between ${state.activeLibraryId === pl.id ? 'bg-spotify-elevated text-spotify-accent' : 'text-spotify-muted hover:bg-spotify-hover hover:text-white'}">
-                    <span class="truncate">${pl.title}</span>
-                    <span class="text-[10px] opacity-60">${pl.trackIds.length}</span>
-                </button>
-            `).join('');
+            plNav.innerHTML = state.savedPlaylists.map(pl => {
+                const active = state.activeNavType === 'playlist' && state.activeNavId === pl.id;
+                return `
+                    <button onclick="selectPlaylist('${pl.id}')" class="w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg text-left transition-colors ${active ? 'bg-vault-elevated text-white font-medium' : 'text-vault-muted hover:text-white hover:bg-vault-hover'}">
+                        <i class="fa-solid fa-bars-staggered text-[11px] w-3.5 text-center ${active ? 'text-vault-accent' : ''}"></i>
+                        <span class="truncate">${pl.title}</span>
+                    </button>
+                `;
+            }).join('');
 
             const sfNav = document.getElementById('smart-filters-nav');
-            sfNav.innerHTML = state.smartFilters.map(sf => `
-                <button onclick="selectLibraryItem('${sf.id}', true)" class="w-full text-left px-3 py-2 rounded-lg text-xs font-medium transition-colors flex items-center gap-2 ${state.activeLibraryId === sf.id ? 'bg-spotify-elevated text-spotify-accent' : 'text-spotify-muted hover:bg-spotify-hover hover:text-white'}">
-                    <i class="fa-solid fa-bolt text-[10px] text-amber-400"></i>
-                    <span class="truncate">${sf.title}</span>
-                </button>
-            `).join('');
+            sfNav.innerHTML = smartFilterDefs.map(sf => {
+                const active = state.activeNavType === 'smart' && state.activeNavId === sf.id;
+                return `
+                    <button onclick="selectSmartFilter('${sf.id}')" class="w-full flex items-center gap-2 px-2.5 py-1 rounded-lg text-xs font-medium border transition-colors ${sf.badgeClass} ${active ? 'ring-1 ring-white/40' : 'opacity-90 hover:opacity-100'}">
+                        <i class="fa-solid ${sf.icon} text-[10px]"></i>
+                        <span class="truncate">${sf.title}</span>
+                    </button>
+                `;
+            }).join('');
         }
 
-        function getActiveLibraryTracks() {
-            if (state.activeLibraryIsSmart) {
-                const sf = state.smartFilters.find(x => x.id === state.activeLibraryId);
-                return sf ? tracksData.filter(sf.filter) : [];
-            }
-            const pl = state.savedPlaylists.find(x => x.id === state.activeLibraryId);
-            return pl ? pl.trackIds.map(tid => tracksData.find(t => t.id === tid)).filter(Boolean) : [];
+        function setLibSecActive(secKey) {
+            document.querySelectorAll('.lib-sec-btn').forEach(btn => {
+                const isMatch = btn.dataset.libSec === secKey;
+                btn.classList.toggle('bg-vault-elevated', isMatch);
+                btn.classList.toggle('text-white', isMatch);
+                btn.classList.toggle('font-medium', isMatch);
+                btn.classList.toggle('text-vault-muted', !isMatch);
+            });
         }
 
-        function selectLibraryItem(id, isSmart) {
-            state.activeLibraryId = id;
-            state.activeLibraryIsSmart = isSmart;
+        function selectLibrarySection(secKey) {
+            state.activeNavType = 'section';
+            state.activeNavId = secKey;
+            setLibSecActive(secKey);
             renderLibraryNav();
-
-            let title = '';
-            let type = '';
-            if (isSmart) {
-                const sf = state.smartFilters.find(x => x.id === id);
-                if (!sf) return;
-                title = sf.title;
-                type = 'Filtro Inteligente';
-            } else {
-                const pl = state.savedPlaylists.find(x => x.id === id);
-                if (!pl) return;
-                title = pl.title;
-                type = pl.type;
-            }
-
-            const tracks = getActiveLibraryTracks();
-            const totalSec = tracks.reduce((acc, t) => acc + t.sec, 0);
-            document.getElementById('hero-type').innerText = type;
-            document.getElementById('hero-title').innerText = title;
-            document.getElementById('hero-meta').innerText = `${tracks.length} canciones • ${formatTime(totalSec)}`;
-
-            renderLibraryTable(tracks);
-            renderSuggestions();
+            renderCurrentLibraryTable();
         }
 
-        function renderLibraryTable(tracks) {
+        function selectPlaylist(plId) {
+            state.activeNavType = 'playlist';
+            state.activeNavId = plId;
+            setLibSecActive(null);
+            renderLibraryNav();
+            renderCurrentLibraryTable();
+        }
+
+        function selectSmartFilter(sfId) {
+            state.activeNavType = 'smart';
+            state.activeNavId = sfId;
+            setLibSecActive(null);
+            renderLibraryNav();
+            renderCurrentLibraryTable();
+        }
+
+        function getVisibleLibraryTracks() {
+            let base = [];
+            if (state.activeNavType === 'playlist') {
+                const pl = state.savedPlaylists.find(p => p.id === state.activeNavId);
+                base = pl ? pl.trackIds.map(id => tracksData.find(t => t.id === id)).filter(Boolean) : [];
+            } else if (state.activeNavType === 'smart') {
+                const sf = smartFilterDefs.find(f => f.id === state.activeNavId);
+                base = sf ? tracksData.filter(sf.filter) : tracksData;
+            } else if (state.activeNavType === 'section') {
+                if (state.activeNavId === 'drive') base = tracksData.filter(t => t.format === 'FLAC');
+                else base = tracksData;
+            }
+
+            if (state.searchQuery) {
+                const q = state.searchQuery.toLowerCase();
+                return tracksData.filter(t =>
+                    t.title.toLowerCase().includes(q) ||
+                    t.artist.toLowerCase().includes(q) ||
+                    t.album.toLowerCase().includes(q) ||
+                    t.genre.toLowerCase().includes(q)
+                );
+            }
+            return base;
+        }
+
+        function renderCurrentLibraryTable() {
+            const tracks = getVisibleLibraryTracks();
             const tbody = document.getElementById('library-track-table');
+
             if (tracks.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="7" class="py-10 text-center text-spotify-muted text-xs">Esta lista todavía no tiene canciones.</td></tr>`;
+                tbody.innerHTML = `<tr><td colspan="7" class="py-10 text-center text-vault-muted text-xs">No tracks found.</td></tr>`;
                 return;
             }
 
-            tbody.innerHTML = tracks.map((t, i) => {
-                const alb = albumsData.find(a => a.id === t.albumId);
+            tbody.innerHTML = tracks.map((t, idx) => {
                 const isCurrent = state.player.currentTrack && state.player.currentTrack.id === t.id;
                 const isPlaying = isCurrent && state.player.isPlaying;
                 return `
-                    <tr onclick="playTrack('${t.id}')" class="hover:bg-spotify-hover cursor-pointer transition-colors group ${isCurrent ? 'bg-spotify-accent/10' : ''}">
-                        <td class="py-2.5 px-2 ${isCurrent ? 'text-spotify-accent font-bold' : 'text-spotify-muted'}">
+                    <tr onclick="playTrack('${t.id}')" class="cursor-pointer transition-colors ${isCurrent ? 'bg-emerald-500/15 text-emerald-300' : 'hover:bg-vault-hover text-white/90'}">
+                        <td class="py-2.5 px-2 tabular-nums ${isCurrent ? 'text-emerald-400 font-bold' : 'text-vault-muted'}">
                             ${isPlaying
-                                ? `<div class="flex items-end gap-0.5 h-3"><span class="eq-bar w-0.5 bg-spotify-accent h-2"></span><span class="eq-bar w-0.5 bg-spotify-accent h-3" style="animation-delay:.2s"></span><span class="eq-bar w-0.5 bg-spotify-accent h-2" style="animation-delay:.4s"></span></div>`
-                                : (i + 1)
+                                ? `<span class="inline-flex items-center gap-0.5 h-3.5 align-middle"><span class="wave-bar w-0.5 h-2.5 bg-emerald-400 rounded-full"></span><span class="wave-bar w-0.5 h-3.5 bg-emerald-400 rounded-full" style="animation-delay:.2s"></span><span class="wave-bar w-0.5 h-2 bg-emerald-400 rounded-full" style="animation-delay:.35s"></span></span>`
+                                : (idx + 1)
                             }
                         </td>
-                        <td class="py-2.5 px-2">
-                            <p class="font-semibold ${isCurrent ? 'text-spotify-accent' : 'text-white group-hover:text-spotify-accent'}">${t.title}</p>
-                            <p class="text-[10px] text-spotify-muted">${t.artist}</p>
-                        </td>
-                        <td class="py-2.5 px-2 hidden sm:table-cell text-spotify-muted">${alb ? alb.title : '-'}</td>
-                        <td class="py-2.5 px-2 hidden md:table-cell text-spotify-muted">${t.bpm}</td>
-                        <td class="py-2.5 px-2 hidden sm:table-cell"><span class="px-1.5 py-0.5 rounded bg-black/50 text-cyan-400 text-[10px] border border-cyan-400/20">${t.format}</span></td>
-                        <td class="py-2.5 px-2 text-right text-spotify-muted tabular-nums">${t.duration}</td>
-                        <td class="py-2.5 px-2 text-right">
-                            <button onclick="event.stopPropagation(); addToQueue('${t.id}')" class="opacity-0 group-hover:opacity-100 px-2 py-1 rounded bg-spotify-elevated hover:bg-spotify-accent hover:text-black text-[10px] font-semibold transition-all" title="Agregar a la cola">
-                                + Cola
-                            </button>
-                        </td>
+                        <td class="py-2.5 px-2 font-medium ${isCurrent ? 'text-emerald-300' : 'text-white'}">${t.title}</td>
+                        <td class="py-2.5 px-2 hidden sm:table-cell ${isCurrent ? 'text-emerald-200/80' : 'text-vault-muted'}">${t.album}</td>
+                        <td class="py-2.5 px-2 hidden md:table-cell ${isCurrent ? 'text-emerald-200/80' : 'text-vault-muted'}">${t.dateAdded}</td>
+                        <td class="py-2.5 px-2 hidden md:table-cell tabular-nums ${isCurrent ? 'text-emerald-200/80' : 'text-vault-muted'}">${t.bpm}</td>
+                        <td class="py-2.5 px-2 hidden sm:table-cell ${isCurrent ? 'text-emerald-200/80' : 'text-vault-muted'}">${t.format}</td>
+                        <td class="py-2.5 px-2 text-right tabular-nums ${isCurrent ? 'text-emerald-200/80' : 'text-vault-muted'}">${t.duration}</td>
                     </tr>
                 `;
             }).join('');
         }
 
         function createQuickPlaylist() {
-            const name = prompt('Nombre de la nueva lista:');
+            const name = prompt('Nombre de la lista:');
             if (!name || !name.trim()) return;
-            const newId = 'pl_' + Date.now();
-            state.savedPlaylists.push({ id: newId, title: name.trim(), trackIds: [], type: 'Lista Manual' });
+            const id = 'pl_' + Date.now();
+            state.savedPlaylists.push({ id, title: name.trim(), trackIds: ['t1', 't2'] });
             persistPlaylists();
             renderLibraryNav();
-            selectLibraryItem(newId, false);
+            selectPlaylist(id);
             showToast(`Lista "${name.trim()}" creada`);
         }
 
-        function playCurrentLibraryList(shuffle = false) {
-            const tracks = getActiveLibraryTracks();
-            if (tracks.length === 0) {
-                showToast('La lista está vacía');
+        function renderQueue() {
+            const container = document.getElementById('queue-list');
+            if (state.queue.length === 0) {
+                container.innerHTML = `<p class="text-[11px] text-vault-muted py-2 text-center">No upcoming tracks</p>`;
                 return;
             }
-            let list = [...tracks];
-            if (shuffle) {
-                list.sort(() => Math.random() - 0.5);
-                state.player.shuffle = true;
-                document.getElementById('btn-shuffle').classList.add('text-spotify-accent');
-            }
-            state.queue = list.slice(1).map(t => t.id);
-            playTrack(list[0].id);
-            renderQueue();
+            container.innerHTML = state.queue.map((id, idx) => {
+                const t = tracksData.find(x => x.id === id);
+                if (!t) return '';
+                return `
+                    <div onclick="playFromQueue(${idx})" class="flex items-center justify-between gap-2 px-2 py-1.5 rounded-lg hover:bg-vault-hover cursor-pointer transition-colors">
+                        <div class="flex items-center gap-2 min-w-0">
+                            <span class="text-[11px] text-vault-muted tabular-nums w-3">${idx + 1}.</span>
+                            <span class="text-xs text-white/90 truncate">${t.title}</span>
+                        </div>
+                        <span class="text-[11px] text-vault-muted tabular-nums shrink-0">${t.duration}</span>
+                    </div>
+                `;
+            }).join('');
         }
 
-        // COLA DE REPRODUCCIÓN
-        function addToQueue(trackId) {
-            state.queue.push(trackId);
+        function playFromQueue(idx) {
+            const [id] = state.queue.splice(idx, 1);
             renderQueue();
-            showToast('Agregado a la cola');
-        }
-
-        function removeFromQueue(index) {
-            state.queue.splice(index, 1);
-            renderQueue();
+            if (id) playTrack(id);
         }
 
         function clearQueue() {
@@ -824,142 +783,88 @@
             renderQueue();
         }
 
-        function renderQueue() {
-            const container = document.getElementById('queue-list');
-            if (state.queue.length === 0) {
-                container.innerHTML = `<p class="text-[11px] text-spotify-muted text-center py-4">La cola está vacía</p>`;
-                return;
-            }
-            container.innerHTML = state.queue.map((id, idx) => {
-                const t = tracksData.find(x => x.id === id);
-                if (!t) return '';
-                return `
-                    <div onclick="playFromQueue(${idx})" class="flex items-center justify-between p-1.5 rounded-lg hover:bg-spotify-hover cursor-pointer group">
-                        <div class="min-w-0">
-                            <p class="text-xs font-medium text-white truncate">${t.title}</p>
-                            <p class="text-[10px] text-spotify-muted truncate">${t.artist}</p>
-                        </div>
-                        <button onclick="event.stopPropagation(); removeFromQueue(${idx})" class="text-spotify-muted hover:text-red-400 opacity-0 group-hover:opacity-100 p-1">
-                            <i class="fa-solid fa-xmark text-[10px]"></i>
-                        </button>
-                    </div>
-                `;
-            }).join('');
-        }
-
-        function playFromQueue(index) {
-            const trackId = state.queue.splice(index, 1)[0];
-            renderQueue();
-            if (trackId) playTrack(trackId);
-        }
-
-        // SUGERENCIAS INTELIGENTES
         function renderSuggestions() {
             const container = document.getElementById('suggestions-list');
-            const refTrack = state.player.currentTrack || getActiveLibraryTracks()[0];
-            if (!refTrack) {
-                container.innerHTML = `<p class="text-[11px] text-spotify-muted text-center py-4">Reproducí un tema para ver sugerencias</p>`;
-                return;
-            }
-
-            const activeIds = new Set(getActiveLibraryTracks().map(t => t.id));
-            const candidates = tracksData.filter(t =>
-                t.id !== refTrack.id &&
-                !activeIds.has(t.id) &&
-                (t.subgenre === refTrack.subgenre || t.genre === refTrack.genre || Math.abs(t.bpm - refTrack.bpm) <= 12)
-            );
-
-            const picks = candidates.sort(() => Math.random() - 0.5).slice(0, 5);
-            document.getElementById('suggestions-subtitle').innerText = `Afines a ${refTrack.artist} (${refTrack.subgenre})`;
-
-            container.innerHTML = picks.map(t => {
-                const alb = albumsData.find(a => a.id === t.albumId);
-                return `
-                    <div class="flex items-center justify-between gap-2 p-2 rounded-lg bg-spotify-elevated/50 border border-spotify-border/60 hover:border-spotify-accent/40 transition-colors">
-                        <div onclick="playTrack('${t.id}')" class="flex items-center gap-2 min-w-0 cursor-pointer">
-                            <img src="${alb ? alb.cover : ''}" class="w-8 h-8 rounded object-cover shrink-0">
-                            <div class="min-w-0">
-                                <p class="text-xs font-semibold text-white truncate">${t.title}</p>
-                                <p class="text-[10px] text-spotify-muted truncate">${t.artist} • ${t.bpm} BPM</p>
-                            </div>
-                        </div>
-                        <div class="flex items-center gap-1 shrink-0">
-                            <button onclick="addToQueue('${t.id}')" class="px-1.5 py-1 rounded bg-black/50 hover:bg-spotify-hover text-[10px] text-white" title="A la cola">
-                                <i class="fa-solid fa-list-ul"></i>
-                            </button>
-                            ${!state.activeLibraryIsSmart ? `
-                            <button onclick="addSuggestionToActivePlaylist('${t.id}')" class="px-1.5 py-1 rounded bg-spotify-accent/20 hover:bg-spotify-accent hover:text-black text-[10px] text-spotify-accent font-bold transition-colors" title="Sumar a esta lista">
-                                +
-                            </button>` : ''}
-                        </div>
+            container.innerHTML = recommendationsData.map(item => `
+                <div class="flex items-center gap-2.5 p-2 rounded-xl bg-vault-elevated/60 border border-vault-border hover:border-white/15 transition-colors">
+                    <img src="${item.cover}" alt="${item.title}" class="w-11 h-11 rounded-md object-cover shrink-0">
+                    <div class="min-w-0 flex-1">
+                        <p class="text-xs font-semibold text-white truncate">${item.title}</p>
+                        <p class="text-[10px] text-vault-muted truncate mb-1.5">${item.subtitle}</p>
+                        <button onclick="addRecommendationToMix('${item.id}')" class="px-2.5 py-0.5 rounded-md bg-vault-panel hover:bg-vault-hover border border-white/10 text-[10px] font-medium text-white transition-colors">
+                            + Add to Mix
+                        </button>
                     </div>
-                `;
-            }).join('');
+                </div>
+            `).join('');
         }
 
-        function addSuggestionToActivePlaylist(trackId) {
-            const pl = state.savedPlaylists.find(x => x.id === state.activeLibraryId);
-            if (!pl) return;
-            if (!pl.trackIds.includes(trackId)) {
-                pl.trackIds.push(trackId);
-                persistPlaylists();
-                selectLibraryItem(pl.id, false);
-                showToast(`Agregado a "${pl.title}"`);
+        function addRecommendationToMix(trackId) {
+            if (state.activeNavType === 'playlist') {
+                const pl = state.savedPlaylists.find(p => p.id === state.activeNavId);
+                if (pl && !pl.trackIds.includes(trackId)) {
+                    pl.trackIds.push(trackId);
+                    persistPlaylists();
+                    renderCurrentLibraryTable();
+                }
             }
+            if (!state.queue.includes(trackId)) {
+                state.queue.push(trackId);
+                renderQueue();
+            }
+            showToast('Added to Mix & Queue');
         }
 
-        // 5. REPRODUCTOR CENTRAL
-        function playTrack(trackId) {
-            const track = tracksData.find(t => t.id === trackId);
+        function updateStageUI(track, resetProgress = true) {
             if (!track) return;
-            const alb = albumsData.find(a => a.id === track.albumId);
-            const coverUrl = alb ? alb.cover : 'https://placehold.co/150x150/181818/1DB954?text=SV';
+            if (resetProgress) state.player.progressSec = 0;
 
-            state.player.currentTrack = track;
-            state.player.isPlaying = true;
-            state.player.progressSec = 0;
+            document.getElementById('player-title').textContent = track.title;
+            document.getElementById('player-artist').textContent = track.artist;
+            document.getElementById('player-format-text').textContent = track.format === 'FLAC' ? 'FLAC 24-bit / 96kHz' : track.format;
+            document.getElementById('player-cover').src = track.cover;
+            document.getElementById('player-total-time').textContent = track.duration;
+            document.getElementById('player-current-time').textContent = formatTime(state.player.progressSec);
 
-            document.getElementById('player-title').innerText = track.title;
-            document.getElementById('player-artist').innerText = `${track.artist} • ${alb ? alb.title : ''}`;
-            document.getElementById('player-format').innerText = track.format;
-            document.getElementById('player-bpm').innerText = `${track.bpm} BPM`;
-            document.getElementById('player-cover').src = coverUrl;
-            document.getElementById('header-bg-blur').style.backgroundImage = `url('${coverUrl}')`;
-            document.getElementById('library-stage-glow').style.backgroundImage = `url('${coverUrl}')`;
-            document.getElementById('player-total-time').innerText = track.duration;
-            document.getElementById('btn-play').innerHTML = '<i class="fa-solid fa-pause text-sm"></i>';
-            document.getElementById('stage-equalizer').classList.remove('eq-paused');
+            const pct = Math.min(100, Math.max(0, (state.player.progressSec / track.sec) * 100));
+            document.getElementById('player-progress-bar').style.width = `${pct}%`;
 
+            document.getElementById('btn-play').innerHTML = state.player.isPlaying
+                ? '<i class="fa-solid fa-pause text-xs"></i>'
+                : '<i class="fa-solid fa-play text-xs ml-0.5"></i>';
+            document.getElementById('stage-waveform').classList.toggle('wave-paused', !state.player.isPlaying);
+        }
+
+        function startProgressTimer() {
             clearInterval(state.player.interval);
             state.player.interval = setInterval(() => {
-                if (!state.player.isPlaying) return;
+                const track = state.player.currentTrack;
+                if (!state.player.isPlaying || !track) return;
                 state.player.progressSec++;
                 if (state.player.progressSec >= track.sec) {
                     nextTrack();
                     return;
                 }
                 const pct = (state.player.progressSec / track.sec) * 100;
-                document.getElementById('player-progress-bar').style.width = pct + '%';
-                document.getElementById('player-current-time').innerText = formatTime(state.player.progressSec);
+                document.getElementById('player-progress-bar').style.width = `${pct}%`;
+                document.getElementById('player-current-time').textContent = formatTime(state.player.progressSec);
             }, 1000);
+        }
 
-            renderLibraryTable(getActiveLibraryTracks());
+        function playTrack(trackId) {
+            const track = tracksData.find(t => t.id === trackId);
+            if (!track) return;
+            state.player.currentTrack = track;
+            state.player.isPlaying = true;
+            updateStageUI(track, true);
+            renderCurrentLibraryTable();
             renderTracks();
-            renderSuggestions();
         }
 
         function togglePlay() {
-            if (!state.player.currentTrack) {
-                const first = getActiveLibraryTracks()[0] || tracksData[0];
-                if (first) playTrack(first.id);
-                return;
-            }
             state.player.isPlaying = !state.player.isPlaying;
-            document.getElementById('btn-play').innerHTML = state.player.isPlaying
-                ? '<i class="fa-solid fa-pause text-sm"></i>'
-                : '<i class="fa-solid fa-play text-sm ml-0.5"></i>';
-            document.getElementById('stage-equalizer').classList.toggle('eq-paused', !state.player.isPlaying);
-            renderLibraryTable(getActiveLibraryTracks());
+            updateStageUI(state.player.currentTrack, false);
+            renderCurrentLibraryTable();
             renderTracks();
         }
 
@@ -974,385 +879,175 @@
                 playTrack(nextId);
                 return;
             }
-            const pool = getActiveLibraryTracks().length > 0 ? getActiveLibraryTracks() : tracksData;
+            const list = getVisibleLibraryTracks();
+            const pool = list.length > 0 ? list : tracksData;
             if (state.player.shuffle) {
-                const rand = pool[Math.floor(Math.random() * pool.length)];
-                if (rand) playTrack(rand.id);
+                playTrack(pool[Math.floor(Math.random() * pool.length)].id);
                 return;
             }
-            if (!state.player.currentTrack) return;
-            const idx = pool.findIndex(t => t.id === state.player.currentTrack.id);
-            const next = pool[(idx + 1) % pool.length];
-            if (next) playTrack(next.id);
+            const idx = pool.findIndex(t => t.id === state.player.currentTrack?.id);
+            playTrack(pool[(idx + 1) % pool.length].id);
         }
 
         function prevTrack() {
-            if (!state.player.currentTrack) return;
-            const pool = getActiveLibraryTracks().length > 0 ? getActiveLibraryTracks() : tracksData;
-            const idx = pool.findIndex(t => t.id === state.player.currentTrack.id);
-            const prev = pool[(idx - 1 + pool.length) % pool.length];
-            if (prev) playTrack(prev.id);
+            const list = getVisibleLibraryTracks();
+            const pool = list.length > 0 ? list : tracksData;
+            const idx = pool.findIndex(t => t.id === state.player.currentTrack?.id);
+            playTrack(pool[(idx - 1 + pool.length) % pool.length].id);
         }
 
         function seekTrack(event) {
-            if (!state.player.currentTrack) return;
+            const track = state.player.currentTrack;
+            if (!track) return;
             const rect = event.currentTarget.getBoundingClientRect();
             const pct = Math.max(0, Math.min(1, (event.clientX - rect.left) / rect.width));
-            state.player.progressSec = Math.floor(pct * state.player.currentTrack.sec);
-            document.getElementById('player-progress-bar').style.width = (pct * 100) + '%';
-            document.getElementById('player-current-time').innerText = formatTime(state.player.progressSec);
+            state.player.progressSec = Math.floor(pct * track.sec);
+            document.getElementById('player-progress-bar').style.width = `${pct * 100}%`;
+            document.getElementById('player-current-time').textContent = formatTime(state.player.progressSec);
         }
 
         function setVolume(val) {
-            state.player.volume = Number(val);
+            const v = Number(val);
             const icon = document.getElementById('volume-icon');
-            if (state.player.volume === 0) icon.className = 'fa-solid fa-volume-xmark text-xs text-spotify-muted';
-            else if (state.player.volume < 50) icon.className = 'fa-solid fa-volume-low text-xs text-spotify-muted';
-            else icon.className = 'fa-solid fa-volume-high text-xs text-spotify-muted';
+            if (v === 0) icon.className = 'fa-solid fa-volume-xmark text-[11px] text-vault-muted';
+            else if (v < 50) icon.className = 'fa-solid fa-volume-low text-[11px] text-vault-muted';
+            else icon.className = 'fa-solid fa-volume-high text-[11px] text-vault-muted';
         }
 
         function toggleShuffle() {
             state.player.shuffle = !state.player.shuffle;
-            document.getElementById('btn-shuffle').classList.toggle('text-spotify-accent', state.player.shuffle);
-            showToast(state.player.shuffle ? 'Aleatorio activado' : 'Aleatorio desactivado');
+            document.getElementById('btn-shuffle').classList.toggle('text-vault-accent', state.player.shuffle);
+            showToast(state.player.shuffle ? 'Shuffle on' : 'Shuffle off');
         }
 
         function toggleRepeat() {
             state.player.repeat = !state.player.repeat;
-            document.getElementById('btn-repeat').classList.toggle('text-spotify-accent', state.player.repeat);
-            showToast(state.player.repeat ? 'Repetir tema activado' : 'Repetir desactivado');
+            document.getElementById('btn-repeat').classList.toggle('text-vault-accent', state.player.repeat);
+            showToast(state.player.repeat ? 'Repeat on' : 'Repeat off');
         }
 
-        // 6. VISTA ARMADOR DE LISTAS (Mantenida)
+        function handleSearchInput(val) {
+            state.searchQuery = val.trim();
+            if (state.currentView === 'library') renderCurrentLibraryTable();
+            else renderTracks();
+        }
+
+        // Vista Armador
         function renderGenreTree() {
-            const container = document.getElementById('genre-tree');
-            container.innerHTML = genresData.map(g => {
-                const isSelected = state.selectedGenreId === g.id;
-                return `
-                    <div class="group flex items-center justify-between px-2.5 py-2 rounded-lg cursor-pointer transition-colors ${isSelected ? 'bg-spotify-elevated text-white' : 'text-spotify-muted hover:bg-spotify-hover hover:text-white'}"
-                         onclick="selectGenre('${g.id}')">
-                        <div class="flex items-center gap-2.5 min-w-0">
-                            <i class="fa-solid ${g.icon} text-xs ${isSelected ? 'text-spotify-accent' : ''}"></i>
-                            <span class="text-xs font-medium truncate">${g.name}</span>
-                        </div>
-                        <div class="flex items-center gap-1.5 shrink-0">
-                            <span class="text-[10px] opacity-60">${g.count}</span>
-                            <button onclick="event.stopPropagation(); playGroup('genre', '${g.id}')"
-                                class="w-5 h-5 rounded-full bg-spotify-accent text-black flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity hover:scale-110" title="Reproducir género">
-                                <i class="fa-solid fa-play text-[9px] ml-0.5"></i>
-                            </button>
-                        </div>
-                    </div>
-                `;
+            document.getElementById('genre-tree').innerHTML = genresData.map(g => {
+                const active = state.selectedGenreId === g.id;
+                return `<div onclick="selectGenre('${g.id}')" class="flex items-center justify-between px-2.5 py-2 rounded-lg cursor-pointer text-xs ${active ? 'bg-vault-elevated text-white font-semibold' : 'text-vault-muted hover:bg-vault-hover hover:text-white'}">
+                    <span><i class="fa-solid ${g.icon} mr-2 ${active ? 'text-vault-accent' : ''}"></i>${g.name}</span>
+                    <span class="text-[10px] opacity-60">${g.count}</span>
+                </div>`;
             }).join('');
         }
-
-        function selectGenre(genreId) {
-            state.selectedGenreId = genreId;
-            state.selectedSubgenre = null;
-            state.selectedArtist = null;
-            state.selectedAlbumId = null;
-            state.selectedTrackIds = [];
-            renderGenreTree(); renderSubgenres(); renderArtists(); renderAlbums(); renderTracks();
-        }
-
+        function selectGenre(id) { state.selectedGenreId = id; state.selectedSubgenre = null; state.selectedArtist = null; state.selectedAlbumId = null; renderGenreTree(); renderSubgenres(); renderArtists(); renderAlbums(); renderTracks(); }
         function renderSubgenres() {
-            const genre = genresData.find(g => g.id === state.selectedGenreId);
-            const container = document.getElementById('subgenre-list');
-            if (!genre) return;
-            document.getElementById('subgenre-count').innerText = genre.subgenres.length;
-            container.innerHTML = genre.subgenres.map(sub => {
-                const isSelected = state.selectedSubgenre === sub;
-                return `
-                    <div class="group flex items-center justify-between px-2.5 py-1.5 rounded-lg cursor-pointer transition-colors ${isSelected ? 'bg-spotify-elevated text-spotify-accent font-semibold' : 'text-spotify-muted hover:bg-spotify-hover hover:text-white'}"
-                         onclick="selectSubgenre('${sub}')">
-                        <span class="text-xs truncate">${sub}</span>
-                        <button onclick="event.stopPropagation(); playGroup('subgenre', '${sub}')"
-                            class="w-5 h-5 rounded-full bg-spotify-accent text-black flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity hover:scale-110">
-                            <i class="fa-solid fa-play text-[9px] ml-0.5"></i>
-                        </button>
-                    </div>
-                `;
-            }).join('');
+            const g = genresData.find(x => x.id === state.selectedGenreId);
+            document.getElementById('subgenre-count').textContent = g ? g.subgenres.length : 0;
+            document.getElementById('subgenre-list').innerHTML = (g?.subgenres || []).map(s => `<div onclick="selectSubgenre('${s}')" class="px-2.5 py-1.5 rounded-lg cursor-pointer text-xs ${state.selectedSubgenre === s ? 'bg-vault-elevated text-vault-accent font-semibold' : 'text-vault-muted hover:bg-vault-hover hover:text-white'}">${s}</div>`).join('');
         }
-
-        function selectSubgenre(sub) {
-            state.selectedSubgenre = state.selectedSubgenre === sub ? null : sub;
-            state.selectedArtist = null; state.selectedAlbumId = null; state.selectedTrackIds = [];
-            renderSubgenres(); renderArtists(); renderAlbums(); renderTracks();
-        }
-
+        function selectSubgenre(s) { state.selectedSubgenre = state.selectedSubgenre === s ? null : s; state.selectedArtist = null; state.selectedAlbumId = null; renderSubgenres(); renderArtists(); renderAlbums(); renderTracks(); }
         function renderArtists() {
-            const genre = genresData.find(g => g.id === state.selectedGenreId);
-            const filteredTracks = tracksData.filter(t => {
-                if (genre && t.genre.toLowerCase() !== genre.name.toLowerCase()) return false;
-                if (state.selectedSubgenre && t.subgenre !== state.selectedSubgenre) return false;
-                return true;
-            });
-            const artists = [...new Set(filteredTracks.map(t => t.artist))];
-            document.getElementById('artist-count').innerText = artists.length;
-            document.getElementById('artist-list').innerHTML = artists.map(artist => {
-                const isSelected = state.selectedArtist === artist;
-                return `
-                    <div class="group flex items-center justify-between px-2.5 py-1.5 rounded-lg cursor-pointer transition-colors ${isSelected ? 'bg-spotify-elevated text-amber-400 font-semibold' : 'text-spotify-muted hover:bg-spotify-hover hover:text-white'}"
-                         onclick="selectArtist('${artist}')">
-                        <span class="text-xs truncate">${artist}</span>
-                        <button onclick="event.stopPropagation(); playGroup('artist', '${artist}')"
-                            class="w-5 h-5 rounded-full bg-spotify-accent text-black flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity hover:scale-110">
-                            <i class="fa-solid fa-play text-[9px] ml-0.5"></i>
-                        </button>
-                    </div>
-                `;
-            }).join('');
+            const g = genresData.find(x => x.id === state.selectedGenreId);
+            const artists = [...new Set(tracksData.filter(t => (!g || t.genre.toLowerCase() === g.name.toLowerCase()) && (!state.selectedSubgenre || t.subgenre === state.selectedSubgenre)).map(t => t.artist))];
+            document.getElementById('artist-count').textContent = artists.length;
+            document.getElementById('artist-list').innerHTML = artists.map(a => `<div onclick="selectArtist('${a}')" class="px-2.5 py-1.5 rounded-lg cursor-pointer text-xs ${state.selectedArtist === a ? 'bg-vault-elevated text-amber-400 font-semibold' : 'text-vault-muted hover:bg-vault-hover hover:text-white'}">${a}</div>`).join('');
         }
-
-        function selectArtist(artist) {
-            state.selectedArtist = state.selectedArtist === artist ? null : artist;
-            state.selectedAlbumId = null; state.selectedTrackIds = [];
-            renderArtists(); renderAlbums(); renderTracks();
-        }
-
+        function selectArtist(a) { state.selectedArtist = state.selectedArtist === a ? null : a; state.selectedAlbumId = null; renderArtists(); renderAlbums(); renderTracks(); }
         function renderAlbums() {
-            const filteredAlbums = albumsData.filter(a => {
-                if (state.selectedGenreId && a.genre !== state.selectedGenreId) return false;
-                if (state.selectedSubgenre && a.subgenre !== state.selectedSubgenre) return false;
-                if (state.selectedArtist && a.artist !== state.selectedArtist) return false;
-                return true;
-            });
-            document.getElementById('album-count').innerText = filteredAlbums.length;
-            document.getElementById('album-list').innerHTML = filteredAlbums.map(alb => {
-                const isSelected = state.selectedAlbumId === alb.id;
-                return `
-                    <div draggable="true" ondragstart="handleAlbumDragStart(event, '${alb.id}')"
-                         onclick="selectAlbum('${alb.id}')"
-                         class="group flex items-center justify-between p-1.5 rounded-lg cursor-pointer transition-colors ${isSelected ? 'bg-spotify-elevated border border-cyan-400/40' : 'hover:bg-spotify-hover border border-transparent'}">
-                        <div class="flex items-center gap-2.5 min-w-0">
-                            <img src="${alb.cover}" alt="${alb.title}" class="w-8 h-8 rounded object-cover shrink-0">
-                            <div class="min-w-0">
-                                <p class="text-xs font-semibold text-white truncate">${alb.title}</p>
-                                <p class="text-[10px] text-spotify-muted truncate">${alb.artist} • ${alb.year}</p>
-                            </div>
-                        </div>
-                        <button onclick="event.stopPropagation(); playGroup('album', '${alb.id}')"
-                            class="w-6 h-6 rounded-full bg-spotify-accent text-black flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity hover:scale-110 shrink-0">
-                            <i class="fa-solid fa-play text-[10px] ml-0.5"></i>
-                        </button>
-                    </div>
-                `;
-            }).join('');
+            const albs = albumsData.filter(a => (!state.selectedGenreId || a.genre === state.selectedGenreId) && (!state.selectedSubgenre || a.subgenre === state.selectedSubgenre) && (!state.selectedArtist || a.artist === state.selectedArtist));
+            document.getElementById('album-count').textContent = albs.length;
+            document.getElementById('album-list').innerHTML = albs.map(a => `<div draggable="true" ondragstart="handleAlbumDragStart(event,'${a.id}')" onclick="selectAlbum('${a.id}')" class="flex items-center gap-2 p-1.5 rounded-lg cursor-pointer ${state.selectedAlbumId === a.id ? 'bg-vault-elevated' : 'hover:bg-vault-hover'}"><img src="${a.cover}" class="w-8 h-8 rounded object-cover"><div class="min-w-0"><p class="text-xs font-semibold truncate">${a.title}</p><p class="text-[10px] text-vault-muted truncate">${a.artist}</p></div></div>`).join('');
         }
-
-        function selectAlbum(albumId) {
-            state.selectedAlbumId = state.selectedAlbumId === albumId ? null : albumId;
-            state.selectedTrackIds = [];
-            renderAlbums(); renderTracks();
+        function selectAlbum(id) { state.selectedAlbumId = state.selectedAlbumId === id ? null : id; renderAlbums(); renderTracks(); }
+        function getFilteredBuilderTracks() {
+            const g = genresData.find(x => x.id === state.selectedGenreId);
+            return tracksData.filter(t => (!g || t.genre.toLowerCase() === g.name.toLowerCase()) && (!state.selectedSubgenre || t.subgenre === state.selectedSubgenre) && (!state.selectedArtist || t.artist === state.selectedArtist) && (!state.selectedAlbumId || t.albumId === state.selectedAlbumId));
         }
-
-        function getFilteredTracks() {
-            const genre = genresData.find(g => g.id === state.selectedGenreId);
-            return tracksData.filter(t => {
-                if (state.searchQuery) {
-                    const q = state.searchQuery.toLowerCase();
-                    return t.title.toLowerCase().includes(q) || t.artist.toLowerCase().includes(q) || t.genre.toLowerCase().includes(q);
-                }
-                if (genre && t.genre.toLowerCase() !== genre.name.toLowerCase()) return false;
-                if (state.selectedSubgenre && t.subgenre !== state.selectedSubgenre) return false;
-                if (state.selectedArtist && t.artist !== state.selectedArtist) return false;
-                if (state.selectedAlbumId && t.albumId !== state.selectedAlbumId) return false;
-                return true;
-            });
-        }
-
         function renderTracks() {
-            const tracks = getFilteredTracks();
-            const container = document.getElementById('track-list');
-            const genre = genresData.find(g => g.id === state.selectedGenreId);
-            let titleParts = [genre ? genre.name : 'Todos'];
-            if (state.selectedSubgenre) titleParts.push(state.selectedSubgenre);
-            if (state.selectedArtist) titleParts.push(state.selectedArtist);
-            if (state.selectedAlbumId) {
-                const alb = albumsData.find(a => a.id === state.selectedAlbumId);
-                if (alb) titleParts.push(alb.title);
-            }
-            document.getElementById('visualizer-title').innerText = state.searchQuery ? `Búsqueda: "${state.searchQuery}"` : titleParts.join(' • ');
-            document.getElementById('visualizer-count').innerText = `${tracks.length} tracks`;
-
-            const firstTrack = tracks[0];
-            const alb = firstTrack ? albumsData.find(a => a.id === firstTrack.albumId) : null;
-            document.getElementById('visualizer-cover').src = alb ? alb.cover : 'https://placehold.co/48x48/181818/1DB954?text=SV';
-
-            const btnAdd = document.getElementById('btn-add-selected');
-            if (state.selectedTrackIds.length > 0) {
-                btnAdd.classList.remove('hidden'); btnAdd.classList.add('flex');
-                document.getElementById('btn-add-selected-text').innerText = `Agregar (${state.selectedTrackIds.length})`;
-            } else {
-                btnAdd.classList.add('hidden'); btnAdd.classList.remove('flex');
-            }
-
-            if (tracks.length === 0) {
-                container.innerHTML = `<p class="text-xs text-spotify-muted text-center py-8">No hay canciones que coincidan con el filtro.</p>`;
-                return;
-            }
-
-            container.innerHTML = tracks.map(t => {
-                const isSelected = state.selectedTrackIds.includes(t.id);
-                const isPlaying = state.player.currentTrack && state.player.currentTrack.id === t.id;
-                return `
-                    <div draggable="true" ondragstart="handleTrackDragStart(event, '${t.id}')"
-                         onclick="handleTrackRowClick(event, '${t.id}')"
-                         class="group flex items-center justify-between px-2.5 py-1.5 rounded-lg cursor-pointer transition-colors ${isSelected ? 'bg-spotify-accent/15 border border-spotify-accent/40' : 'hover:bg-spotify-hover border border-transparent'}">
-                        <div class="flex items-center gap-2.5 min-w-0">
-                            <input type="checkbox" ${isSelected ? 'checked' : ''} onclick="event.stopPropagation(); toggleTrackSelection('${t.id}')" class="accent-spotify-accent rounded cursor-pointer shrink-0">
-                            <button onclick="event.stopPropagation(); playTrack('${t.id}')" class="w-6 h-6 rounded-full bg-spotify-elevated group-hover:bg-spotify-accent group-hover:text-black flex items-center justify-center transition-colors shrink-0">
-                                <i class="fa-solid ${isPlaying && state.player.isPlaying ? 'fa-pause' : 'fa-play'} text-[10px] ${isPlaying ? 'text-spotify-accent group-hover:text-black' : ''}"></i>
-                            </button>
-                            <div class="min-w-0">
-                                <p class="text-xs font-semibold truncate ${isPlaying ? 'text-spotify-accent' : 'text-white'}">${t.title}</p>
-                                <p class="text-[10px] text-spotify-muted truncate">${t.artist} • ${t.subgenre} • <span class="text-cyan-400">${t.format}</span></p>
-                            </div>
-                        </div>
-                        <div class="flex items-center gap-2 shrink-0">
-                            <span class="text-[10px] text-spotify-muted hidden sm:inline">${t.duration}</span>
-                            <button onclick="event.stopPropagation(); addTrackToBuilder('${t.id}')" class="w-6 h-6 rounded-md bg-spotify-elevated hover:bg-spotify-accent hover:text-black text-white flex items-center justify-center transition-colors">
-                                <i class="fa-solid fa-plus text-[10px]"></i>
-                            </button>
-                        </div>
-                    </div>
-                `;
+            const tracks = getFilteredBuilderTracks();
+            document.getElementById('visualizer-count').textContent = `${tracks.length} tracks`;
+            document.getElementById('track-list').innerHTML = tracks.map(t => {
+                const sel = state.selectedTrackIds.includes(t.id);
+                return `<div draggable="true" ondragstart="handleTrackDragStart(event,'${t.id}')" onclick="playTrack('${t.id}')" class="flex items-center justify-between px-2.5 py-1.5 rounded-lg cursor-pointer ${sel ? 'bg-vault-accent/15' : 'hover:bg-vault-hover'}"><div class="flex items-center gap-2 min-w-0"><input type="checkbox" ${sel ? 'checked' : ''} onclick="event.stopPropagation();toggleSel('${t.id}')" class="accent-vault-accent"><div class="min-w-0"><p class="text-xs font-semibold truncate">${t.title}</p><p class="text-[10px] text-vault-muted truncate">${t.artist} • ${t.format}</p></div></div><button onclick="event.stopPropagation();addTrackToBuilder('${t.id}')" class="px-2 py-0.5 rounded bg-vault-elevated hover:bg-vault-accent hover:text-black text-[10px]">+</button></div>`;
             }).join('');
         }
-
-        function handleTrackRowClick(event, trackId) {
-            if (event.ctrlKey || event.metaKey) toggleTrackSelection(trackId);
-            else playTrack(trackId);
+        function toggleSel(id) { const i = state.selectedTrackIds.indexOf(id); if (i > -1) state.selectedTrackIds.splice(i, 1); else state.selectedTrackIds.push(id); renderTracks(); updateSelBtn(); }
+        function toggleSelectAllTracks() { const all = getFilteredBuilderTracks().map(t => t.id); state.selectedTrackIds = state.selectedTrackIds.length === all.length ? [] : all; renderTracks(); updateSelBtn(); }
+        function updateSelBtn() { const b = document.getElementById('btn-add-selected'); if (state.selectedTrackIds.length) { b.classList.remove('hidden'); document.getElementById('btn-add-selected-text').textContent = `Agregar (${state.selectedTrackIds.length})`; } else b.classList.add('hidden'); }
+        function addSelectedToBuilder() { state.selectedTrackIds.forEach(id => addTrackToBuilder(id, false)); state.selectedTrackIds = []; renderTracks(); updateSelBtn(); showToast('Agregadas'); }
+        function handleTrackDragStart(e, id) { e.dataTransfer.setData('text/plain', JSON.stringify({ type: 'tracks', ids: state.selectedTrackIds.includes(id) ? state.selectedTrackIds : [id] })); }
+        function handleAlbumDragStart(e, id) { e.dataTransfer.setData('text/plain', JSON.stringify({ type: 'album', albumId: id })); }
+        function handleDragOver(e) { e.preventDefault(); document.getElementById('playlist-dropzone').classList.add('drag-over'); }
+        function handleDragLeave() { document.getElementById('playlist-dropzone').classList.remove('drag-over'); }
+        function handleDrop(e) {
+            e.preventDefault(); handleDragLeave();
+            const d = JSON.parse(e.dataTransfer.getData('text/plain'));
+            if (d.type === 'tracks') d.ids.forEach(id => addTrackToBuilder(id, false));
+            else if (d.type === 'album') tracksData.filter(t => t.albumId === d.albumId).forEach(t => addTrackToBuilder(t.id, false));
+            showToast('Agregado a la lista');
         }
-
-        function toggleTrackSelection(trackId) {
-            const idx = state.selectedTrackIds.indexOf(trackId);
-            if (idx > -1) state.selectedTrackIds.splice(idx, 1);
-            else state.selectedTrackIds.push(trackId);
-            renderTracks();
-        }
-
-        function toggleSelectAllTracks() {
-            const tracks = getFilteredTracks();
-            state.selectedTrackIds = state.selectedTrackIds.length === tracks.length ? [] : tracks.map(t => t.id);
-            renderTracks();
-        }
-
-        function addSelectedToBuilder() {
-            state.selectedTrackIds.forEach(id => addTrackToBuilder(id, false));
-            showToast(`${state.selectedTrackIds.length} canciones agregadas`);
-            state.selectedTrackIds = [];
-            renderTracks();
-        }
-
-        function handleTrackDragStart(event, trackId) {
-            const ids = state.selectedTrackIds.includes(trackId) ? state.selectedTrackIds : [trackId];
-            event.dataTransfer.setData('text/plain', JSON.stringify({ type: 'tracks', ids }));
-        }
-
-        function handleAlbumDragStart(event, albumId) {
-            event.dataTransfer.setData('text/plain', JSON.stringify({ type: 'album', albumId }));
-        }
-
-        function handleDragOver(event) { event.preventDefault(); document.getElementById('playlist-dropzone').classList.add('drag-over'); }
-        function handleDragLeave(event) { document.getElementById('playlist-dropzone').classList.remove('drag-over'); }
-
-        function handleDrop(event) {
-            event.preventDefault();
-            document.getElementById('playlist-dropzone').classList.remove('drag-over');
-            try {
-                const data = JSON.parse(event.dataTransfer.getData('text/plain'));
-                if (data.type === 'tracks') {
-                    data.ids.forEach(id => addTrackToBuilder(id, false));
-                    showToast(`${data.ids.length} track(s) agregados`);
-                } else if (data.type === 'album') {
-                    const albTracks = tracksData.filter(t => t.albumId === data.albumId);
-                    albTracks.forEach(t => addTrackToBuilder(t.id, false));
-                    showToast(`Disco completo agregado (${albTracks.length} tracks)`);
-                }
-            } catch (e) { console.error(e); }
-        }
-
-        function addTrackToBuilder(trackId, notify = true) {
-            if (!state.builderTracks.includes(trackId)) {
-                state.builderTracks.push(trackId);
-                renderBuilder();
-                if (notify) showToast('Canción agregada a la lista');
-            }
-        }
-
-        function removeTrackFromBuilder(trackId) {
-            state.builderTracks = state.builderTracks.filter(id => id !== trackId);
-            renderBuilder();
-        }
-
+        function addTrackToBuilder(id, notify = true) { if (!state.builderTracks.includes(id)) { state.builderTracks.push(id); renderBuilder(); if (notify) showToast('Agregado'); } }
+        function removeTrackFromBuilder(id) { state.builderTracks = state.builderTracks.filter(x => x !== id); renderBuilder(); }
         function renderBuilder() {
-            const container = document.getElementById('playlist-dropzone');
-            const emptyState = document.getElementById('dropzone-empty');
-            if (state.builderTracks.length === 0) {
-                container.innerHTML = '';
-                container.appendChild(emptyState);
-                emptyState.classList.remove('hidden');
-                document.getElementById('builder-count').innerText = '0 canciones';
-                document.getElementById('builder-duration').innerText = '00:00';
-                return;
-            }
-            let totalSec = 0;
-            container.innerHTML = state.builderTracks.map((id, idx) => {
-                const t = tracksData.find(x => x.id === id);
-                if (!t) return '';
-                totalSec += t.sec;
-                return `
-                    <div class="flex items-center justify-between p-2 rounded-lg bg-spotify-elevated/70 border border-spotify-border/60 group">
-                        <div class="flex items-center gap-2 min-w-0">
-                            <span class="text-[10px] text-spotify-muted w-4">${idx + 1}</span>
-                            <div class="min-w-0">
-                                <p class="text-xs font-semibold text-white truncate">${t.title}</p>
-                                <p class="text-[10px] text-spotify-muted truncate">${t.artist}</p>
-                            </div>
-                        </div>
-                        <button onclick="removeTrackFromBuilder('${t.id}')" class="text-spotify-muted hover:text-red-400 p-1 opacity-0 group-hover:opacity-100 transition-opacity">
-                            <i class="fa-solid fa-xmark text-xs"></i>
-                        </button>
-                    </div>
-                `;
-            }).join('');
-            document.getElementById('builder-count').innerText = `${state.builderTracks.length} canciones`;
-            document.getElementById('builder-duration').innerText = formatTime(totalSec);
+            const c = document.getElementById('playlist-dropzone');
+            const empty = document.getElementById('dropzone-empty');
+            if (!state.builderTracks.length) { c.innerHTML = ''; c.appendChild(empty); document.getElementById('builder-count').textContent = '0 canciones'; document.getElementById('builder-duration').textContent = '00:00'; return; }
+            let sec = 0;
+            c.innerHTML = state.builderTracks.map((id, i) => { const t = tracksData.find(x => x.id === id); if (!t) return ''; sec += t.sec; return `<div class="flex items-center justify-between p-2 rounded-lg bg-vault-elevated"><span class="text-xs truncate">${i + 1}. ${t.title}</span><button onclick="removeTrackFromBuilder('${id}')" class="text-vault-muted hover:text-red-400 text-xs">✕</button></div>`; }).join('');
+            document.getElementById('builder-count').textContent = `${state.builderTracks.length} canciones`;
+            document.getElementById('builder-duration').textContent = formatTime(sec);
         }
-
         function saveCustomPlaylist() {
-            const title = document.getElementById('new-playlist-title').value.trim() || 'Lista Sin Título';
-            if (state.builderTracks.length === 0) {
-                showToast('Agregá al menos una canción primero');
-                return;
-            }
-            const newId = 'pl_' + Date.now();
-            state.savedPlaylists.push({ id: newId, title, trackIds: [...state.builderTracks], type: 'Lista Manual' });
+            if (!state.builderTracks.length) return showToast('Lista vacía');
+            const title = document.getElementById('new-playlist-title').value.trim() || 'Nueva Lista';
+            const id = 'pl_' + Date.now();
+            state.savedPlaylists.push({ id, title, trackIds: [...state.builderTracks] });
             persistPlaylists();
             state.builderTracks = [];
             renderBuilder();
             renderLibraryNav();
-            showToast(`Lista "${title}" guardada en Biblioteca`);
+            showToast(`Guardada "${title}"`);
         }
 
-        function playGroup(type, value) {
-            let match = null;
-            if (type === 'genre') {
-                const g = genresData.find(x => x.id === value);
-                match = tracksData.find(t => t.genre.toLowerCase() === g.name.toLowerCase());
-            } else if (type === 'subgenre') match = tracksData.find(t => t.subgenre === value);
-            else if (type === 'artist') match = tracksData.find(t => t.artist === value);
-            else if (type === 'album') match = tracksData.find(t => t.albumId === value);
-            if (match) { playTrack(match.id); showToast(`Reproduciendo: ${match.title}`); }
+        // Vista Estadísticas
+        let mapRendered = false;
+        function renderStatsView() {
+            document.getElementById('stats-top-playlists').innerHTML = [{ name: 'Clásicos Nacionales', plays: 342, pct: 100 }, { name: 'Techno 90s', plays: 218, pct: 64 }].map(p => `<div class="text-xs"><div class="flex justify-between mb-1"><span>${p.name}</span><span class="text-vault-muted">${p.plays}</span></div><div class="h-1.5 bg-vault-elevated rounded-full overflow-hidden"><div class="h-full bg-vault-accent" style="width:${p.pct}%"></div></div></div>`).join('');
+            document.getElementById('stats-least-playlists').innerHTML = [{ name: 'Cumbia Santafesina', plays: 12, pct: 15 }, { name: 'Late Night Mix', plays: 5, pct: 6 }].map(p => `<div class="text-xs"><div class="flex justify-between mb-1"><span>${p.name}</span><span class="text-vault-muted">${p.plays}</span></div><div class="h-1.5 bg-vault-elevated rounded-full overflow-hidden"><div class="h-full bg-sky-500/70" style="width:${p.pct}%"></div></div></div>`).join('');
+            renderTreemap();
+            if (!mapRendered) { renderWorldMap(); mapRendered = true; }
         }
-
-        function handleGlobalSearch(query) {
-            state.searchQuery = query.trim();
-            if (state.currentView !== 'builder') switchView('builder');
-            renderTracks();
+        function renderTreemap() {
+            const c = document.getElementById('stats-treemap-container'); c.innerHTML = '';
+            const data = [{ name: 'Rock', value: 14210, color: '#27272a' }, { name: 'Electrónica', value: 9800, color: '#06b6d4' }, { name: 'Metal', value: 8450, color: '#eab308' }, { name: 'Cumbia', value: 5120, color: '#71717a' }];
+            const w = c.clientWidth || 600, h = c.clientHeight || 220;
+            const root = d3.hierarchy({ children: data }).sum(d => d.value);
+            d3.treemap().size([w, h]).paddingInner(3)(root);
+            const svg = d3.select(c).append('svg').attr('width', '100%').attr('height', '100%').attr('viewBox', `0 0 ${w} ${h}`);
+            const g = svg.selectAll('g').data(root.leaves()).enter().append('g').attr('transform', d => `translate(${d.x0},${d.y0})`);
+            g.append('rect').attr('width', d => Math.max(0, d.x1 - d.x0)).attr('height', d => Math.max(0, d.y1 - d.y0)).attr('fill', d => d.data.color).attr('rx', 4);
+            g.append('text').attr('x', 8).attr('y', 18).text(d => (d.x1 - d.x0) > 50 ? d.data.name : '').attr('fill', '#fff').attr('font-size', '11px').attr('font-weight', '700');
+        }
+        function renderWorldMap() {
+            const c = document.getElementById('stats-map-container');
+            const counts = { 'Argentina': 12450, 'United States of America': 11200, 'United Kingdom': 7840, 'Germany': 3210 };
+            const w = c.clientWidth || 500, h = 220;
+            fetch('https://cdn.jsdelivr.net/npm/world-atlas@2/countries-110m.json').then(r => r.json()).then(world => {
+                c.innerHTML = '';
+                const countries = topojson.feature(world, world.objects.countries);
+                const path = d3.geoPath().projection(d3.geoNaturalEarth1().fitSize([w, h], countries));
+                const scale = d3.scaleLinear().domain([0, 12500]).range(['#1e293b', '#22c55e']);
+                const tip = document.getElementById('bi-tooltip');
+                d3.select(c).append('svg').attr('width', '100%').attr('height', '100%').attr('viewBox', `0 0 ${w} ${h}`)
+                    .selectAll('path').data(countries.features).enter().append('path')
+                    .attr('d', path).attr('fill', d => counts[d.properties.name] ? scale(counts[d.properties.name]) : '#1e293b')
+                    .attr('stroke', '#141615').attr('stroke-width', 0.5)
+                    .on('mousemove', (e, d) => { tip.innerHTML = `<strong>${d.properties.name}</strong><br>${(counts[d.properties.name] || 0).toLocaleString('es-AR')} tracks`; tip.style.left = (e.clientX + 10) + 'px'; tip.style.top = (e.clientY - 26) + 'px'; tip.style.opacity = 1; })
+                    .on('mouseleave', () => { tip.style.opacity = 0; });
+            }).catch(() => { c.innerHTML = '<span class="text-xs text-vault-muted">Mapa no disponible</span>'; });
         }
 
         function formatTime(sec) {
@@ -1362,130 +1057,10 @@
         }
 
         function showToast(msg) {
-            const toast = document.getElementById('toast');
-            document.getElementById('toast-msg').innerText = msg;
-            toast.classList.remove('translate-y-10', 'opacity-0');
-            setTimeout(() => toast.classList.add('translate-y-10', 'opacity-0'), 3000);
-        }
-
-        // 7. VISTA ESTADÍSTICAS
-        let mapRendered = false;
-        function renderStatsView() {
-            document.getElementById('stats-total-playlists').innerHTML = `${state.savedPlaylists.length} <span class="text-xs font-normal text-purple-400">listas</span>`;
-            renderPlaylistRankings();
-            renderTreemap();
-            if (!mapRendered) { renderWorldMap(); mapRendered = true; }
-        }
-
-        function renderPlaylistRankings() {
-            const topPlaylists = [
-                { name: 'Clásicos Nacionales', plays: 342, pct: 100 },
-                { name: 'Techno 90s & Rave', plays: 218, pct: 64 },
-                { name: 'Metal para Entrenar', plays: 154, pct: 45 }
-            ];
-            const leastPlaylists = [
-                { name: 'Previas & Cumbia', plays: 12, pct: 15 },
-                { name: 'Jazz Nocturno', plays: 5, pct: 6 },
-                { name: 'B-Sides & Demos', plays: 2, pct: 3 }
-            ];
-
-            document.getElementById('stats-top-playlists').innerHTML = topPlaylists.map((p, i) => `
-                <div class="space-y-1">
-                    <div class="flex justify-between text-xs">
-                        <span class="text-white font-medium"><span class="text-spotify-accent font-bold mr-1.5">#${i + 1}</span>${p.name}</span>
-                        <span class="text-spotify-muted text-[11px]">${p.plays} reprod.</span>
-                    </div>
-                    <div class="w-full h-1.5 bg-spotify-elevated rounded-full overflow-hidden">
-                        <div class="h-full bg-spotify-accent rounded-full" style="width: ${p.pct}%"></div>
-                    </div>
-                </div>
-            `).join('');
-
-            document.getElementById('stats-least-playlists').innerHTML = leastPlaylists.map(p => `
-                <div class="space-y-1">
-                    <div class="flex justify-between text-xs">
-                        <span class="text-white font-medium">${p.name}</span>
-                        <span class="text-spotify-muted text-[11px]">${p.plays} reprod.</span>
-                    </div>
-                    <div class="w-full h-1.5 bg-spotify-elevated rounded-full overflow-hidden">
-                        <div class="h-full bg-cyan-500/60 rounded-full" style="width: ${p.pct}%"></div>
-                    </div>
-                </div>
-            `).join('');
-        }
-
-        function renderTreemap() {
-            const container = document.getElementById('stats-treemap-container');
-            container.innerHTML = '';
-            const tagType = document.getElementById('treemap-tag-select').value;
-            const datasets = {
-                genre: [
-                    { name: 'Rock', value: 14210, color: '#27272a' },
-                    { name: 'Electrónica', value: 9800, color: '#06b6d4' },
-                    { name: 'Metal', value: 8450, color: '#eab308' },
-                    { name: 'Cumbia', value: 5120, color: '#71717a' },
-                    { name: 'Jazz & Blues', value: 4600, color: '#ea580c' }
-                ],
-                format: [
-                    { name: 'FLAC Lossless', value: 24500, color: '#06b6d4' },
-                    { name: 'MP3 320kbps', value: 12800, color: '#27272a' },
-                    { name: 'WAV / AIFF', value: 3100, color: '#eab308' },
-                    { name: 'OGG / M4A', value: 1780, color: '#ea580c' }
-                ],
-                decade: [
-                    { name: '2000s', value: 13400, color: '#27272a' },
-                    { name: '1990s', value: 11200, color: '#06b6d4' },
-                    { name: '1980s', value: 8900, color: '#eab308' },
-                    { name: '2010s', value: 5800, color: '#71717a' },
-                    { name: '1970s o antes', value: 2880, color: '#ea580c' }
-                ]
-            };
-
-            const width = container.clientWidth || 600;
-            const height = container.clientHeight || 256;
-            const root = d3.hierarchy({ children: datasets[tagType] }).sum(d => d.value).sort((a, b) => b.value - a.value);
-            d3.treemap().size([width, height]).paddingInner(3)(root);
-
-            const svg = d3.select(container).append('svg').attr('width', '100%').attr('height', '100%').attr('viewBox', `0 0 ${width} ${height}`);
-            const nodes = svg.selectAll('g').data(root.leaves()).enter().append('g').attr('transform', d => `translate(${d.x0},${d.y0})`);
-            nodes.append('rect').attr('width', d => Math.max(0, d.x1 - d.x0)).attr('height', d => Math.max(0, d.y1 - d.y0)).attr('fill', d => d.data.color).attr('rx', 4).attr('class', 'transition-opacity hover:opacity-85 cursor-pointer');
-            nodes.append('text').attr('x', 8).attr('y', 20).text(d => (d.x1 - d.x0) > 60 ? d.data.name : '').attr('fill', '#ffffff').attr('font-size', '12px').attr('font-weight', '700');
-            nodes.append('text').attr('x', 8).attr('y', d => Math.max(36, (d.y1 - d.y0) - 10)).text(d => (d.x1 - d.x0) > 60 && (d.y1 - d.y0) > 45 ? d.data.value.toLocaleString('es-AR') : '').attr('fill', 'rgba(255,255,255,0.85)').attr('font-size', '11px').attr('font-weight', '600');
-        }
-
-        function renderWorldMap() {
-            const container = document.getElementById('stats-map-container');
-            const countryMusicCount = { 'Argentina': 12450, 'United States of America': 11200, 'United Kingdom': 7840, 'Germany': 3210, 'France': 2450, 'Brazil': 1890, 'Japan': 1420, 'Spain': 980, 'Italy': 740 };
-            const width = container.clientWidth || 500;
-            const height = 240;
-
-            fetch('https://cdn.jsdelivr.net/npm/world-atlas@2/countries-110m.json')
-                .then(res => res.json())
-                .then(world => {
-                    container.innerHTML = '';
-                    const countries = topojson.feature(world, world.objects.countries);
-                    const projection = d3.geoNaturalEarth1().fitSize([width, height], countries);
-                    const path = d3.geoPath().projection(projection);
-                    const colorScale = d3.scaleLinear().domain([0, 12500]).range(['#1e293b', '#1DB954']);
-                    const svg = d3.select(container).append('svg').attr('width', '100%').attr('height', '100%').attr('viewBox', `0 0 ${width} ${height}`);
-                    const tooltip = document.getElementById('bi-tooltip');
-
-                    svg.selectAll('path').data(countries.features).enter().append('path')
-                        .attr('d', path)
-                        .attr('fill', d => (countryMusicCount[d.properties.name] || 0) > 0 ? colorScale(countryMusicCount[d.properties.name]) : '#1e293b')
-                        .attr('stroke', '#121212').attr('stroke-width', 0.5)
-                        .attr('class', 'transition-opacity hover:opacity-80 cursor-pointer')
-                        .on('mousemove', (event, d) => {
-                            const name = d.properties.name;
-                            const count = countryMusicCount[name] || 0;
-                            tooltip.innerHTML = `<strong>${name}</strong><br><span class="text-spotify-accent">${count.toLocaleString('es-AR')} tracks</span>`;
-                            tooltip.style.left = (event.clientX + 12) + 'px';
-                            tooltip.style.top = (event.clientY - 28) + 'px';
-                            tooltip.style.opacity = 1;
-                        })
-                        .on('mouseleave', () => { tooltip.style.opacity = 0; });
-                })
-                .catch(() => { container.innerHTML = `<p class="text-xs text-spotify-muted">No se pudo cargar el mapa mundial.</p>`; });
+            const t = document.getElementById('toast');
+            document.getElementById('toast-msg').textContent = msg;
+            t.classList.remove('translate-y-10', 'opacity-0');
+            setTimeout(() => t.classList.add('translate-y-10', 'opacity-0'), 2200);
         }
     </script>
 </body>
