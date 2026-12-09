@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SoundVault — 300GB+ Lossless Audio Engine</title>
+    <title>moenamp — 300GB+ Lossless Audio Engine</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
         tailwind.config = {
@@ -63,53 +63,51 @@
 <body class="bg-vault-base text-white font-sans h-screen w-screen overflow-hidden flex flex-col select-none">
 
     <!-- ==================== TOP BAR ==================== -->
-    <header class="shrink-0 h-12 bg-vault-shell border-b border-vault-border px-4 flex items-center justify-between gap-4">
-        <!-- Marca + Selector de vista -->
-        <div class="flex items-center gap-3 shrink-0">
-            <div class="flex items-center gap-2">
-                <span class="w-6 h-6 rounded-full bg-vault-elevated border border-white/15 flex items-center justify-center text-white/90">
-                    <i class="fa-solid fa-compact-disc text-xs"></i>
-                </span>
-                <span class="text-sm font-bold tracking-tight text-white">SoundVault</span>
-            </div>
+    <header class="shrink-0 bg-vault-shell border-b border-vault-border px-4 py-2 flex items-start justify-between gap-4">
+        <div class="flex items-center gap-2 pt-1 shrink-0">
+            <span class="w-7 h-7 rounded-full bg-vault-elevated border border-white/15 flex items-center justify-center text-vault-accent">
+                <i class="fa-solid fa-compact-disc text-sm"></i>
+            </span>
+            <span class="text-sm font-extrabold tracking-tight text-white">moenamp</span>
+        </div>
 
-            <div class="hidden md:flex items-center bg-vault-base/80 p-0.5 rounded-lg border border-vault-border text-[11px]">
-                <button id="tab-library" onclick="switchView('library')" class="px-2.5 py-1 rounded-md font-semibold bg-vault-elevated text-white transition-colors">
-                    Biblioteca y Listas
+        <!-- Centro: Selector de solapas + Buscador abajo con mismo ancho y solo lupita -->
+        <div class="flex flex-col items-center gap-1.5">
+            <div id="tabs-container" class="flex items-center bg-vault-base/80 p-0.5 rounded-lg border border-vault-border text-[11px]">
+                <button id="tab-library" onclick="switchView('library')" class="px-3 py-1 rounded-md font-semibold bg-vault-elevated text-white transition-colors">
+                    Player
                 </button>
-                <button id="tab-builder" onclick="switchView('builder')" class="px-2.5 py-1 rounded-md font-medium text-vault-muted hover:text-white transition-colors">
+                <button id="tab-builder" onclick="switchView('builder')" class="px-3 py-1 rounded-md font-medium text-vault-muted hover:text-white transition-colors">
                     Armador
                 </button>
-                <button id="tab-stats" onclick="switchView('stats')" class="px-2.5 py-1 rounded-md font-medium text-vault-muted hover:text-white transition-colors">
+                <button id="tab-stats" onclick="switchView('stats')" class="px-3 py-1 rounded-md font-medium text-vault-muted hover:text-white transition-colors">
                     Estadísticas
                 </button>
+                <button id="tab-edit" onclick="switchView('edit')" class="px-3 py-1 rounded-md font-medium text-vault-muted hover:text-white transition-colors">
+                    Edit
+                </button>
+            </div>
+
+            <div class="w-full relative">
+                <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-[11px] text-vault-muted pointer-events-none"></i>
+                <input type="text" id="global-search" oninput="handleSearchInput(this.value)" aria-label="Buscar"
+                    class="w-full bg-vault-panel border border-vault-border rounded-lg pl-8 pr-3 py-1 text-xs text-white focus:outline-none focus:border-vault-accent/70 transition-colors">
             </div>
         </div>
 
-        <!-- Buscador central estilo imagen -->
-        <div class="flex-1 max-w-md mx-auto relative">
-            <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-[11px] text-vault-muted"></i>
-            <input type="text" id="global-search" oninput="handleSearchInput(this.value)" placeholder="Search"
-                class="w-full bg-vault-panel border border-vault-border rounded-lg pl-8 pr-3 py-1 text-xs text-white placeholder-vault-muted focus:outline-none focus:border-vault-accent/70 transition-colors">
-        </div>
-
-        <!-- Subtítulo técnico a la derecha -->
-        <div class="hidden xl:block text-[11px] text-vault-muted font-medium shrink-0">
-            SoundVault — 300GB+ Lossless Audio Engine
+        <div class="hidden xl:block text-[11px] text-vault-muted font-medium pt-1.5 shrink-0">
+            moenamp — 300GB+ Lossless Audio Engine
         </div>
     </header>
 
     <!-- ==================== CONTENIDO PRINCIPAL ==================== -->
     <main class="flex-1 overflow-hidden relative bg-vault-shell">
 
-        <!-- ============================================================ -->
-        <!-- VISTA PRINCIPAL: BIBLIOTECA, LISTAS Y REPRODUCCIÓN (3 COLS)  -->
-        <!-- ============================================================ -->
+        <!-- VISTA 1: PLAYER (BIBLIOTECA, LISTAS Y REPRODUCCIÓN) -->
         <section id="view-library" class="w-full h-full flex flex-col lg:flex-row overflow-hidden">
 
-            <!-- COLUMNA IZQUIERDA (Sidebar) -->
+            <!-- COLUMNA IZQUIERDA -->
             <aside class="w-full lg:w-56 bg-vault-panel border-b lg:border-b-0 lg:border-r border-vault-border flex flex-col shrink-0 overflow-y-auto">
-                <!-- Library -->
                 <div class="px-3 pt-3 pb-2">
                     <p class="text-[11px] font-semibold text-vault-muted px-2 mb-1.5">Library</p>
                     <div id="lib-sections-nav" class="space-y-0.5 text-xs">
@@ -137,7 +135,6 @@
                     </div>
                 </div>
 
-                <!-- Your Playlists -->
                 <div class="px-3 pt-2 pb-2 border-t border-vault-border/60">
                     <div class="flex items-center justify-between px-2 mb-1.5">
                         <span class="text-[11px] font-semibold text-vault-muted">Your Playlists</span>
@@ -145,43 +142,37 @@
                             <i class="fa-solid fa-plus"></i>
                         </button>
                     </div>
-                    <div id="saved-playlists-nav" class="space-y-0.5 text-xs">
-                        <!-- Dinámico -->
-                    </div>
+                    <div id="saved-playlists-nav" class="space-y-0.5 text-xs"></div>
                 </div>
 
-                <!-- Smart Filters -->
                 <div class="px-3 pt-2 pb-3 border-t border-vault-border/60 flex-1">
                     <p class="text-[11px] font-semibold text-vault-muted px-2 mb-2">Smart Filters</p>
-                    <div id="smart-filters-nav" class="space-y-1.5">
-                        <!-- Dinámico -->
-                    </div>
+                    <div id="smart-filters-nav" class="space-y-1.5"></div>
                 </div>
 
-                <!-- Pie de colección -->
                 <div class="px-4 py-3 border-t border-vault-border/70 bg-vault-base/40 shrink-0">
                     <p class="text-xs font-bold text-white tabular-nums">312.4 GB</p>
                     <p class="text-[10px] text-vault-muted tabular-nums">Lossless — 42,180 tracks</p>
                 </div>
             </aside>
 
-            <!-- COLUMNA CENTRAL: Stage de Reproducción + Barra + Tabla -->
+            <!-- COLUMNA CENTRAL: Stage de Reproducción con portada protagonista + Barra + Tabla -->
             <div class="flex-1 flex flex-col overflow-hidden min-w-0 bg-vault-shell">
-
-                <!-- STAGE DE REPRODUCCIÓN + BARRA DE TRANSPORTE -->
                 <div class="px-4 pt-3 pb-2 shrink-0">
-                    <div class="stage-glow rounded-xl border border-white/10 p-4 flex items-center justify-between gap-4 relative overflow-hidden">
-                        <div class="flex items-center gap-4 min-w-0">
-                            <img id="player-cover" src="https://placehold.co/180x180/0f2922/4ade80?text=ECOS+DEL+HORIZONTE" alt="Cover"
-                                class="w-24 h-24 sm:w-28 sm:h-28 rounded-lg object-cover border border-white/15 shadow-2xl shrink-0">
+                    <div class="stage-glow rounded-xl border border-white/10 p-5 flex items-center justify-between gap-5 relative overflow-hidden">
+                        <div class="flex items-center gap-5 min-w-0">
+                            <!-- Portada ampliada -->
+                            <img id="player-cover" src="https://placehold.co/240x240/0f2922/4ade80?text=ECOS+DEL+HORIZONTE" alt="Cover"
+                                class="w-32 h-32 sm:w-40 sm:h-40 rounded-xl object-cover border border-white/20 shadow-2xl shrink-0 transition-all duration-300">
 
                             <div class="min-w-0">
-                                <h1 id="player-title" class="text-lg sm:text-2xl font-bold text-white tracking-tight leading-snug">
-                                    Ecos del Horizonte<br class="hidden sm:inline"> (Remastered)
+                                <h1 id="player-title" class="text-xl sm:text-3xl font-bold text-white tracking-tight leading-snug">
+                                    Ecos del Horizonte (Remastered)
                                 </h1>
-                                <p id="player-artist" class="text-xs sm:text-sm text-white/75 mt-0.5 truncate">Charly García</p>
+                                <p id="player-artist" class="text-sm sm:text-base text-white/75 mt-1 truncate">Charly García</p>
+                                <p id="player-album-sub" class="text-xs text-vault-muted mt-0.5 truncate">Charly García • 1983</p>
 
-                                <div class="mt-2.5 flex items-center gap-2">
+                                <div class="mt-3 flex items-center gap-2">
                                     <span id="player-format-badge" class="inline-flex items-center gap-1.5 text-[11px] font-medium px-2.5 py-0.5 rounded-md bg-black/45 text-emerald-300 border border-emerald-400/25">
                                         <i class="fa-solid fa-music text-[10px]"></i>
                                         <span id="player-format-text">FLAC 24-bit / 96kHz</span>
@@ -190,23 +181,21 @@
                             </div>
                         </div>
 
-                        <!-- Ecualizador de barras simétrico estilo imagen -->
-                        <div id="stage-waveform" class="hidden sm:flex items-center justify-center gap-[3px] h-14 pr-2 shrink-0">
-                            <span class="wave-bar w-[3px] h-3 rounded-full bg-emerald-400/75" style="animation-delay: 0.05s;"></span>
-                            <span class="wave-bar w-[3px] h-5 rounded-full bg-emerald-400/85" style="animation-delay: 0.15s;"></span>
-                            <span class="wave-bar w-[3px] h-8 rounded-full bg-emerald-400" style="animation-delay: 0.25s;"></span>
-                            <span class="wave-bar w-[3px] h-6 rounded-full bg-emerald-400/90" style="animation-delay: 0.35s;"></span>
-                            <span class="wave-bar w-[3px] h-10 rounded-full bg-emerald-400" style="animation-delay: 0.12s;"></span>
-                            <span class="wave-bar w-[3px] h-12 rounded-full bg-emerald-400" style="animation-delay: 0.22s;"></span>
-                            <span class="wave-bar w-[3px] h-7 rounded-full bg-emerald-400/90" style="animation-delay: 0.32s;"></span>
-                            <span class="wave-bar w-[3px] h-11 rounded-full bg-emerald-400" style="animation-delay: 0.18s;"></span>
-                            <span class="wave-bar w-[3px] h-8 rounded-full bg-emerald-400" style="animation-delay: 0.28s;"></span>
-                            <span class="wave-bar w-[3px] h-5 rounded-full bg-emerald-400/85" style="animation-delay: 0.08s;"></span>
-                            <span class="wave-bar w-[3px] h-3 rounded-full bg-emerald-400/75" style="animation-delay: 0.40s;"></span>
+                        <div id="stage-waveform" class="hidden md:flex items-center justify-center gap-[3px] h-16 pr-2 shrink-0">
+                            <span class="wave-bar w-[3px] h-4 rounded-full bg-emerald-400/75" style="animation-delay: 0.05s;"></span>
+                            <span class="wave-bar w-[3px] h-6 rounded-full bg-emerald-400/85" style="animation-delay: 0.15s;"></span>
+                            <span class="wave-bar w-[3px] h-10 rounded-full bg-emerald-400" style="animation-delay: 0.25s;"></span>
+                            <span class="wave-bar w-[3px] h-7 rounded-full bg-emerald-400/90" style="animation-delay: 0.35s;"></span>
+                            <span class="wave-bar w-[3px] h-12 rounded-full bg-emerald-400" style="animation-delay: 0.12s;"></span>
+                            <span class="wave-bar w-[3px] h-14 rounded-full bg-emerald-400" style="animation-delay: 0.22s;"></span>
+                            <span class="wave-bar w-[3px] h-8 rounded-full bg-emerald-400/90" style="animation-delay: 0.32s;"></span>
+                            <span class="wave-bar w-[3px] h-12 rounded-full bg-emerald-400" style="animation-delay: 0.18s;"></span>
+                            <span class="wave-bar w-[3px] h-9 rounded-full bg-emerald-400" style="animation-delay: 0.28s;"></span>
+                            <span class="wave-bar w-[3px] h-6 rounded-full bg-emerald-400/85" style="animation-delay: 0.08s;"></span>
+                            <span class="wave-bar w-[3px] h-4 rounded-full bg-emerald-400/75" style="animation-delay: 0.40s;"></span>
                         </div>
                     </div>
 
-                    <!-- Barra de progreso con thumb circular + Controles centrados + Volumen -->
                     <div class="pt-3 pb-1 flex flex-col gap-2">
                         <div onclick="seekTrack(event)" class="w-full h-1.5 bg-white/15 rounded-full cursor-pointer relative flex items-center group">
                             <div id="player-progress-bar" class="h-full bg-vault-accent rounded-full relative" style="width: 38%;">
@@ -217,7 +206,6 @@
                         <div class="flex items-center justify-between gap-2 text-[11px] text-vault-muted tabular-nums">
                             <span id="player-current-time">01:42</span>
 
-                            <!-- Controles centrales -->
                             <div class="flex items-center gap-4">
                                 <button onclick="toggleShuffle()" id="btn-shuffle" class="text-vault-muted hover:text-white transition-colors" title="Aleatorio">
                                     <i class="fa-solid fa-shuffle text-xs"></i>
@@ -251,7 +239,6 @@
                     </div>
                 </div>
 
-                <!-- TABLA DE CANCIONES -->
                 <div class="flex-1 overflow-y-auto px-4 pb-3">
                     <table class="w-full text-left border-collapse">
                         <thead class="sticky top-0 bg-vault-shell/95 backdrop-blur-sm border-b border-vault-border text-[11px] font-medium text-vault-muted z-10">
@@ -265,17 +252,13 @@
                                 <th class="py-2 px-2 text-right"><i class="fa-regular fa-clock"></i></th>
                             </tr>
                         </thead>
-                        <tbody id="library-track-table" class="text-xs divide-y divide-vault-border/40">
-                            <!-- Dinámico -->
-                        </tbody>
+                        <tbody id="library-track-table" class="text-xs divide-y divide-vault-border/40"></tbody>
                     </table>
                 </div>
             </div>
 
-            <!-- COLUMNA DERECHA: Up Next (Queue) & Smart Recommendations -->
+            <!-- COLUMNA DERECHA -->
             <aside class="w-full lg:w-72 bg-vault-panel border-t lg:border-t-0 lg:border-l border-vault-border flex flex-col shrink-0 overflow-y-auto p-3 gap-4">
-
-                <!-- Queue -->
                 <div>
                     <div class="flex items-center justify-between mb-2">
                         <h2 class="text-xs font-bold text-white flex items-center gap-2">
@@ -285,12 +268,9 @@
                         <button onclick="clearQueue()" class="text-[10px] text-vault-muted hover:text-white">Clear</button>
                     </div>
                     <p class="text-[11px] text-vault-muted mb-2">Up Next:</p>
-                    <div id="queue-list" class="bg-vault-elevated/60 border border-vault-border rounded-xl p-2 space-y-1">
-                        <!-- Dinámico -->
-                    </div>
+                    <div id="queue-list" class="bg-vault-elevated/60 border border-vault-border rounded-xl p-2 space-y-1"></div>
                 </div>
 
-                <!-- Smart Recommendations -->
                 <div class="flex-1 flex flex-col">
                     <div class="mb-2.5">
                         <h2 class="text-xs font-bold text-white flex items-center gap-1.5">
@@ -299,16 +279,12 @@
                         </h2>
                         <p class="text-[11px] text-vault-muted">(Based on your Taste)</p>
                     </div>
-                    <div id="suggestions-list" class="space-y-2">
-                        <!-- Dinámico -->
-                    </div>
+                    <div id="suggestions-list" class="space-y-2"></div>
                 </div>
             </aside>
         </section>
 
-        <!-- ============================================================ -->
-        <!-- VISTA 2: ARMADOR DE LISTAS                                   -->
-        <!-- ============================================================ -->
+        <!-- VISTA 2: ARMADOR DE LISTAS -->
         <section id="view-builder" class="w-full h-full hidden flex-col lg:flex-row overflow-hidden p-2 gap-2">
             <aside class="w-full lg:w-56 bg-vault-panel rounded-xl border border-vault-border flex flex-col shrink-0 overflow-hidden">
                 <div class="p-3 border-b border-vault-border flex items-center justify-between">
@@ -390,10 +366,17 @@
             </aside>
         </section>
 
-        <!-- ============================================================ -->
-        <!-- VISTA 3: ESTADÍSTICAS                                        -->
-        <!-- ============================================================ -->
+        <!-- VISTA 3: ESTADÍSTICAS -->
         <section id="view-stats" class="w-full h-full hidden flex-col overflow-y-auto p-3 gap-3">
+            <!-- Filtros Interactivos de Mapa + Estadísticas -->
+            <div class="bg-vault-panel border border-vault-border rounded-xl p-3 flex flex-wrap items-center justify-between gap-3 shrink-0">
+                <div class="flex flex-wrap items-center gap-2">
+                    <span class="text-[11px] font-bold uppercase tracking-wider text-vault-muted mr-1">Filtrar Mapa:</span>
+                    <div id="stats-map-filters" class="flex flex-wrap items-center gap-1.5"></div>
+                </div>
+                <span id="stats-map-summary" class="text-[11px] text-vault-muted">Mostrando todos los países</span>
+            </div>
+
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-3 shrink-0">
                 <div class="lg:col-span-5 bg-vault-panel border border-vault-border rounded-xl p-4 flex flex-col gap-4">
                     <div>
@@ -406,28 +389,143 @@
                     </div>
                 </div>
                 <div class="lg:col-span-7 bg-vault-panel border border-vault-border rounded-xl p-4 flex flex-col">
-                    <h3 class="text-xs font-bold uppercase tracking-wider text-white mb-2">Distribución Geográfica</h3>
-                    <div id="stats-map-container" class="flex-1 min-h-[220px] w-full bg-vault-base/50 rounded-lg border border-vault-border/50 flex items-center justify-center">
+                    <h3 class="text-xs font-bold uppercase tracking-wider text-white mb-2">Distribución Geográfica por Artistas</h3>
+                    <div id="stats-map-container" class="flex-1 min-h-[240px] w-full bg-vault-base/50 rounded-lg border border-vault-border/50 flex items-center justify-center">
                         <span class="text-xs text-vault-muted">Cargando mapa...</span>
                     </div>
                 </div>
             </div>
-            <div class="bg-vault-panel border border-vault-border rounded-xl p-4 flex flex-col shrink-0">
-                <div class="flex items-center justify-between gap-2 mb-3">
-                    <h3 class="text-xs font-bold uppercase tracking-wider text-white">Treemap por Tags</h3>
-                    <select id="treemap-tag-select" onchange="renderTreemap()" class="bg-vault-elevated border border-vault-border rounded-lg px-2.5 py-1 text-xs text-white">
-                        <option value="genre">Género Principal</option>
-                        <option value="format">Formato de Audio</option>
-                        <option value="decade">Década</option>
-                    </select>
+
+            <!-- Treemap con 3 listas de filtros acumulables + botón reset solo con ícono -->
+            <div class="bg-vault-panel border border-vault-border rounded-xl p-4 flex flex-col gap-3 shrink-0">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                        <h3 class="text-xs font-bold uppercase tracking-wider text-white">Treemap Interactivo (Filtros Acumulables)</h3>
+                        <p class="text-[11px] text-vault-muted">Tocá para activar o desactivar filtros en cada grupo</p>
+                    </div>
+                    <button onclick="resetTreemapFilters()" title="Resetear filtros" aria-label="Resetear filtros"
+                        class="w-8 h-8 rounded-lg bg-vault-elevated hover:bg-vault-hover border border-vault-border text-vault-muted hover:text-white flex items-center justify-center transition-colors">
+                        <i class="fa-solid fa-rotate-left text-xs"></i>
+                    </button>
                 </div>
-                <div id="stats-treemap-container" class="w-full h-60 bg-vault-base/40 rounded-lg overflow-hidden"></div>
+
+                <!-- 3 listas de filtros -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-2.5">
+                    <div class="bg-vault-base/60 border border-vault-border rounded-lg p-2.5">
+                        <p class="text-[10px] font-bold uppercase tracking-wider text-vault-muted mb-2">1. Género</p>
+                        <div id="tm-filter-genre" class="flex flex-wrap gap-1.5"></div>
+                    </div>
+                    <div class="bg-vault-base/60 border border-vault-border rounded-lg p-2.5">
+                        <p class="text-[10px] font-bold uppercase tracking-wider text-vault-muted mb-2">2. Formato</p>
+                        <div id="tm-filter-format" class="flex flex-wrap gap-1.5"></div>
+                    </div>
+                    <div class="bg-vault-base/60 border border-vault-border rounded-lg p-2.5">
+                        <p class="text-[10px] font-bold uppercase tracking-wider text-vault-muted mb-2">3. Década</p>
+                        <div id="tm-filter-decade" class="flex flex-wrap gap-1.5"></div>
+                    </div>
+                </div>
+
+                <div id="stats-treemap-container" class="w-full h-64 bg-vault-base/40 rounded-lg overflow-hidden"></div>
+            </div>
+        </section>
+
+        <!-- VISTA 4: EDIT (EDICIÓN DE METADATA + ÁRBOL DE CARPETAS) -->
+        <section id="view-edit" class="w-full h-full hidden flex-col lg:flex-row overflow-hidden p-2 gap-2">
+            <!-- Panel Izquierdo: Selector de Carpeta Local y Árbol de Directorios -->
+            <aside class="w-full lg:w-72 bg-vault-panel rounded-xl border border-vault-border flex flex-col shrink-0 overflow-hidden">
+                <div class="p-3 border-b border-vault-border flex items-center justify-between gap-2">
+                    <span class="text-xs font-bold uppercase tracking-wider text-white">Directorio Local</span>
+                    <label class="px-2.5 py-1 rounded-md bg-vault-accent hover:bg-vault-accentBright text-black text-[11px] font-bold cursor-pointer transition-colors">
+                        <i class="fa-solid fa-folder-open mr-1"></i>Abrir
+                        <input type="file" id="folder-picker" webkitdirectory directory multiple class="hidden" onchange="handleFolderSelect(event)">
+                    </label>
+                </div>
+                <div id="folder-tree" class="flex-1 overflow-y-auto p-2 text-xs space-y-1">
+                    <div class="text-vault-muted text-center py-8 px-3">
+                        <i class="fa-regular fa-folder-open text-2xl mb-2 block opacity-60"></i>
+                        <p>Seleccioná una carpeta de música para ver el árbol de archivos o elegí un tema de la biblioteca.</p>
+                    </div>
+                </div>
+            </aside>
+
+            <!-- Panel Central: Lista rápida de tracks para editar -->
+            <div class="w-full lg:w-72 bg-vault-panel rounded-xl border border-vault-border flex flex-col shrink-0 overflow-hidden">
+                <div class="p-3 border-b border-vault-border flex items-center justify-between">
+                    <span class="text-xs font-bold uppercase tracking-wider text-white">Canciones</span>
+                    <span id="edit-tracks-count" class="text-[10px] text-vault-muted">0</span>
+                </div>
+                <div id="edit-track-selector" class="flex-1 overflow-y-auto p-1.5 space-y-1"></div>
+            </div>
+
+            <!-- Panel Derecho: Ficha (Scheda) de Canción y Álbum -->
+            <div class="flex-1 bg-vault-panel rounded-xl border border-vault-border flex flex-col overflow-y-auto p-5">
+                <div class="flex items-center justify-between border-b border-vault-border pb-3 mb-4">
+                    <div>
+                        <h2 class="text-base font-bold text-white">Ficha de Metadata (Scheda)</h2>
+                        <p id="edit-file-path" class="text-[11px] text-vault-muted mt-0.5">/Biblioteca/Rock/Charly_Garcia/track.flac</p>
+                    </div>
+                    <button onclick="saveTrackMetadata()" class="px-4 py-1.5 rounded-full bg-vault-accent hover:bg-vault-accentBright text-black font-bold text-xs transition-colors">
+                        Guardar Cambios
+                    </button>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-12 gap-5">
+                    <!-- Portada del álbum/canción -->
+                    <div class="md:col-span-4 flex flex-col items-center gap-3">
+                        <img id="edit-cover-preview" src="https://placehold.co/240x240/0f2922/4ade80?text=COVER" alt="Portada"
+                            class="w-48 h-48 rounded-xl object-cover border border-white/15 shadow-xl">
+                        <div class="w-full">
+                            <label class="text-[10px] uppercase tracking-wider text-vault-muted font-bold block mb-1">URL de Portada</label>
+                            <input type="text" id="edit-cover-url" oninput="document.getElementById('edit-cover-preview').src = this.value"
+                                class="w-full bg-vault-base border border-vault-border rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-vault-accent">
+                        </div>
+                    </div>
+
+                    <!-- Campos de Canción y Álbum -->
+                    <div class="md:col-span-8 grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div class="sm:col-span-2">
+                            <label class="text-[10px] uppercase tracking-wider text-vault-muted font-bold block mb-1">Título de la Canción</label>
+                            <input type="text" id="edit-title" class="w-full bg-vault-base border border-vault-border rounded-lg px-3 py-1.5 text-xs text-white focus:outline-none focus:border-vault-accent">
+                        </div>
+                        <div>
+                            <label class="text-[10px] uppercase tracking-wider text-vault-muted font-bold block mb-1">Artista</label>
+                            <input type="text" id="edit-artist" class="w-full bg-vault-base border border-vault-border rounded-lg px-3 py-1.5 text-xs text-white focus:outline-none focus:border-vault-accent">
+                        </div>
+                        <div>
+                            <label class="text-[10px] uppercase tracking-wider text-vault-muted font-bold block mb-1">Álbum</label>
+                            <input type="text" id="edit-album" class="w-full bg-vault-base border border-vault-border rounded-lg px-3 py-1.5 text-xs text-white focus:outline-none focus:border-vault-accent">
+                        </div>
+                        <div>
+                            <label class="text-[10px] uppercase tracking-wider text-vault-muted font-bold block mb-1">Género</label>
+                            <input type="text" id="edit-genre" class="w-full bg-vault-base border border-vault-border rounded-lg px-3 py-1.5 text-xs text-white focus:outline-none focus:border-vault-accent">
+                        </div>
+                        <div>
+                            <label class="text-[10px] uppercase tracking-wider text-vault-muted font-bold block mb-1">Subgénero</label>
+                            <input type="text" id="edit-subgenre" class="w-full bg-vault-base border border-vault-border rounded-lg px-3 py-1.5 text-xs text-white focus:outline-none focus:border-vault-accent">
+                        </div>
+                        <div>
+                            <label class="text-[10px] uppercase tracking-wider text-vault-muted font-bold block mb-1">Año</label>
+                            <input type="number" id="edit-year" class="w-full bg-vault-base border border-vault-border rounded-lg px-3 py-1.5 text-xs text-white focus:outline-none focus:border-vault-accent">
+                        </div>
+                        <div>
+                            <label class="text-[10px] uppercase tracking-wider text-vault-muted font-bold block mb-1">BPM</label>
+                            <input type="number" id="edit-bpm" class="w-full bg-vault-base border border-vault-border rounded-lg px-3 py-1.5 text-xs text-white focus:outline-none focus:border-vault-accent">
+                        </div>
+                        <div>
+                            <label class="text-[10px] uppercase tracking-wider text-vault-muted font-bold block mb-1">País de Origen</label>
+                            <input type="text" id="edit-country" class="w-full bg-vault-base border border-vault-border rounded-lg px-3 py-1.5 text-xs text-white focus:outline-none focus:border-vault-accent">
+                        </div>
+                        <div>
+                            <label class="text-[10px] uppercase tracking-wider text-vault-muted font-bold block mb-1">Formato</label>
+                            <input type="text" id="edit-format" class="w-full bg-vault-base border border-vault-border rounded-lg px-3 py-1.5 text-xs text-white focus:outline-none focus:border-vault-accent">
+                        </div>
+                    </div>
+                </div>
             </div>
         </section>
 
     </main>
 
-    <!-- Tooltip y Toast -->
     <div id="bi-tooltip" class="fixed pointer-events-none bg-black/95 border border-vault-border text-white text-xs px-3 py-2 rounded-lg shadow-2xl opacity-0 transition-opacity duration-150 z-50"></div>
     <div id="toast" class="fixed bottom-5 right-5 bg-vault-accent text-black font-bold text-xs px-4 py-2 rounded-lg shadow-xl transform translate-y-10 opacity-0 transition-all duration-300 z-50">
         <span id="toast-msg">Listo</span>
@@ -441,6 +539,37 @@
             { id: 'electronica', name: 'Electrónica', icon: 'fa-wave-square', count: '9,800', subgenres: ['Techno', 'House', 'Progressive', 'Synthwave', 'Drum & Bass'] },
             { id: 'jazz', name: 'Jazz & Blues', icon: 'fa-music', count: '4,600', subgenres: ['Bebop', 'Smooth Jazz', 'Blues Eléctrico', 'Fusion'] }
         ];
+
+        const artistCountries = {
+            'Charly García': 'Argentina',
+            'Patricio Rey': 'Argentina',
+            'Soda Stereo': 'Argentina',
+            'Fito Páez': 'Argentina',
+            'Pink Floyd': 'United Kingdom',
+            'Arctic Monkeys': 'United Kingdom',
+            'Metallica': 'United States of America',
+            'Black Sabbath': 'United Kingdom',
+            'Iron Maiden': 'United Kingdom',
+            'Megadeth': 'United States of America',
+            'Nightwish': 'Finland',
+            'System of a Down': 'United States of America',
+            'Los Palmeras': 'Argentina',
+            'Damas Gratis': 'Argentina',
+            'Gilda': 'Argentina',
+            'Ráfaga': 'Argentina',
+            'Amar Azul': 'Argentina',
+            'Ke Personajes': 'Argentina',
+            'Daft Punk': 'France',
+            'Hernán Cattáneo': 'Argentina',
+            'Charlotte de Witte': 'Belgium',
+            'Deadmau5': 'Canada',
+            'Solomun': 'Germany',
+            'Miles Davis': 'United States of America',
+            'John Coltrane': 'United States of America',
+            'B.B. King': 'United States of America',
+            'Stevie Ray Vaughan': 'United States of America',
+            'Herbie Hancock': 'United States of America'
+        };
 
         const mockArtistsByGenre = {
             rock: ['Charly García', 'Patricio Rey', 'Soda Stereo', 'Fito Páez', 'Pink Floyd', 'Arctic Monkeys'],
@@ -459,31 +588,27 @@
 
         (function generateMockLibrary() {
             const curated = [
-                { id: 't1', title: 'Ecos del Horizonte (Remastered)', artist: 'Charly García', album: 'Charly García', dateAdded: '22 days ago', bpm: 125, format: 'FLAC', duration: '04:35', sec: 275, genre: 'Rock', subgenre: 'Rock Nacional', year: 1983, cover: 'https://placehold.co/180x180/0f2922/4ade80?text=ECOS+DEL+HORIZONTE' },
-                { id: 't2', title: 'Promesas Sobre el Bidet', artist: 'Charly García', album: 'Charly García', dateAdded: '22 days ago', bpm: 120, format: 'FLAC', duration: '03:52', sec: 232, genre: 'Rock', subgenre: 'Rock Nacional', year: 1983, cover: 'https://placehold.co/180x180/0f2922/4ade80?text=CHARLY+GARCIA' },
-                { id: 't3', title: 'No Soy Un Extraño', artist: 'Charly García', album: 'Charly García', dateAdded: '22 days ago', bpm: 125, format: 'FLAC', duration: '03:30', sec: 210, genre: 'Rock', subgenre: 'Rock Nacional', year: 1982, cover: 'https://placehold.co/180x180/0f2922/4ade80?text=Yendo+de+la+Cama' },
-                { id: 't4', title: 'Cerca de la Revolución', artist: 'Charly García', album: 'Charly García', dateAdded: '22 days ago', bpm: 120, format: 'FLAC', duration: '03:15', sec: 195, genre: 'Rock', subgenre: 'Rock Nacional', year: 1984, cover: 'https://placehold.co/180x180/0f2922/4ade80?text=Piano+Bar' },
-                { id: 't5', title: 'Chipi Chipi', artist: 'Charly García', album: 'Charly García', dateAdded: '22 days ago', bpm: 125, format: 'FLAC', duration: '03:15', sec: 195, genre: 'Rock', subgenre: 'Rock Nacional', year: 1994, cover: 'https://placehold.co/180x180/0f2922/4ade80?text=La+Hija+de+la+Lagrima' },
-                { id: 't6', title: 'Cumbia Santafesina', artist: 'Los Palmeras', album: 'Charly García', dateAdded: '27 days ago', bpm: 124, format: 'FLAC', duration: '04:52', sec: 292, genre: 'Cumbia', subgenre: 'Cumbia Santafesina', year: 1999, cover: 'https://placehold.co/180x180/451a03/fde68a?text=LOS+PALMERAS' },
-                { id: 't7', title: 'Demoliendo Hoteles (Live)', artist: 'Charly García', album: 'Charly García', dateAdded: '18 days ago', bpm: 128, format: 'FLAC', duration: '03:52', sec: 232, genre: 'Rock', subgenre: 'Rock Nacional', year: 1984, cover: 'https://placehold.co/180x180/0f2922/4ade80?text=LIVE+84' },
-                { id: 't8', title: 'Nos Siguen Pegando Abajo', artist: 'Charly García', album: 'Charly García', dateAdded: '18 days ago', bpm: 122, format: 'FLAC', duration: '03:30', sec: 210, genre: 'Rock', subgenre: 'Rock Nacional', year: 1983, cover: 'https://placehold.co/180x180/0f2922/4ade80?text=CLICS+MODERNOS' },
-                { id: 't9', title: 'Signos', artist: 'Soda Stereo', album: 'Signos', dateAdded: '14 days ago', bpm: 124, format: 'FLAC', duration: '05:14', sec: 314, genre: 'Rock', subgenre: 'Rock Nacional', year: 1986, cover: 'https://placehold.co/180x180/7f1d1d/fca5a5?text=SIGNOS' },
-                { id: 't10', title: 'Ji Ji Ji', artist: 'Patricio Rey', album: 'Oktubre', dateAdded: '12 days ago', bpm: 132, format: 'FLAC', duration: '05:25', sec: 325, genre: 'Rock', subgenre: 'Rock Nacional', year: 1986, cover: 'https://placehold.co/180x180/18181b/f4f4f5?text=OKTUBRE' },
-                { id: 't11', title: '11 y 6', artist: 'Fito Páez', album: 'Giros', dateAdded: '10 days ago', bpm: 118, format: 'FLAC', duration: '04:12', sec: 252, genre: 'Rock', subgenre: 'Rock Nacional', year: 1985, cover: 'https://placehold.co/180x180/1e3a8a/bfdbfe?text=GIROS' }
+                { id: 't1', title: 'Ecos del Horizonte (Remastered)', artist: 'Charly García', album: 'Charly García', dateAdded: '22 days ago', bpm: 125, format: 'FLAC', duration: '04:35', sec: 275, genre: 'Rock', subgenre: 'Rock Nacional', year: 1983, cover: 'https://placehold.co/240x240/0f2922/4ade80?text=ECOS+DEL+HORIZONTE' },
+                { id: 't2', title: 'Promesas Sobre el Bidet', artist: 'Charly García', album: 'Charly García', dateAdded: '22 days ago', bpm: 120, format: 'FLAC', duration: '03:52', sec: 232, genre: 'Rock', subgenre: 'Rock Nacional', year: 1983, cover: 'https://placehold.co/240x240/0f2922/4ade80?text=CHARLY+GARCIA' },
+                { id: 't3', title: 'No Soy Un Extraño', artist: 'Charly García', album: 'Charly García', dateAdded: '22 days ago', bpm: 125, format: 'FLAC', duration: '03:30', sec: 210, genre: 'Rock', subgenre: 'Rock Nacional', year: 1982, cover: 'https://placehold.co/240x240/0f2922/4ade80?text=Yendo+de+la+Cama' },
+                { id: 't4', title: 'Cerca de la Revolución', artist: 'Charly García', album: 'Charly García', dateAdded: '22 days ago', bpm: 120, format: 'FLAC', duration: '03:15', sec: 195, genre: 'Rock', subgenre: 'Rock Nacional', year: 1984, cover: 'https://placehold.co/240x240/0f2922/4ade80?text=Piano+Bar' },
+                { id: 't5', title: 'Chipi Chipi', artist: 'Charly García', album: 'Charly García', dateAdded: '22 days ago', bpm: 125, format: 'FLAC', duration: '03:15', sec: 195, genre: 'Rock', subgenre: 'Rock Nacional', year: 1994, cover: 'https://placehold.co/240x240/0f2922/4ade80?text=La+Hija+de+la+Lagrima' },
+                { id: 't6', title: 'Cumbia Santafesina', artist: 'Los Palmeras', album: 'Los Palmeras', dateAdded: '27 days ago', bpm: 124, format: 'FLAC', duration: '04:52', sec: 292, genre: 'Cumbia', subgenre: 'Cumbia Santafesina', year: 1999, cover: 'https://placehold.co/240x240/451a03/fde68a?text=LOS+PALMERAS' },
+                { id: 't7', title: 'Demoliendo Hoteles (Live)', artist: 'Charly García', album: 'Charly García', dateAdded: '18 days ago', bpm: 128, format: 'FLAC', duration: '03:52', sec: 232, genre: 'Rock', subgenre: 'Rock Nacional', year: 1984, cover: 'https://placehold.co/240x240/0f2922/4ade80?text=LIVE+84' },
+                { id: 't8', title: 'Nos Siguen Pegando Abajo', artist: 'Charly García', album: 'Charly García', dateAdded: '18 days ago', bpm: 122, format: 'FLAC', duration: '03:30', sec: 210, genre: 'Rock', subgenre: 'Rock Nacional', year: 1983, cover: 'https://placehold.co/240x240/0f2922/4ade80?text=CLICS+MODERNOS' },
+                { id: 't9', title: 'Signos', artist: 'Soda Stereo', album: 'Signos', dateAdded: '14 days ago', bpm: 124, format: 'FLAC', duration: '05:14', sec: 314, genre: 'Rock', subgenre: 'Rock Nacional', year: 1986, cover: 'https://placehold.co/240x240/7f1d1d/fca5a5?text=SIGNOS' },
+                { id: 't10', title: 'Ji Ji Ji', artist: 'Patricio Rey', album: 'Oktubre', dateAdded: '12 days ago', bpm: 132, format: 'FLAC', duration: '05:25', sec: 325, genre: 'Rock', subgenre: 'Rock Nacional', year: 1986, cover: 'https://placehold.co/240x240/18181b/f4f4f5?text=OKTUBRE' },
+                { id: 't11', title: '11 y 6', artist: 'Fito Páez', album: 'Giros', dateAdded: '10 days ago', bpm: 118, format: 'FLAC', duration: '04:12', sec: 252, genre: 'Rock', subgenre: 'Rock Nacional', year: 1985, cover: 'https://placehold.co/240x240/1e3a8a/bfdbfe?text=GIROS' }
             ];
 
             curated.forEach((c, idx) => {
                 const albId = `alb_c_${idx + 1}`;
+                const country = artistCountries[c.artist] || 'Argentina';
                 albumsData.push({
-                    id: albId,
-                    title: c.album,
-                    artist: c.artist,
-                    year: c.year,
-                    genre: c.genre.toLowerCase(),
-                    subgenre: c.subgenre,
-                    cover: c.cover
+                    id: albId, title: c.album, artist: c.artist, year: c.year,
+                    genre: c.genre.toLowerCase(), subgenre: c.subgenre, cover: c.cover, country
                 });
-                tracksData.push({ ...c, albumId: albId });
+                tracksData.push({ ...c, albumId: albId, country, path: `/Music/${c.genre}/${c.artist}/${c.album}/${c.title}.flac` });
             });
 
             let albCounter = 1;
@@ -497,27 +622,22 @@
                     const color = mockColors[albCounter % mockColors.length];
                     const albTitle = `${words[albCounter % words.length]} ${year}`;
                     const albId = `alb_${albCounter++}`;
-                    const cover = `https://placehold.co/180x180/${color}?text=${encodeURIComponent(albTitle)}`;
+                    const cover = `https://placehold.co/240x240/${color}?text=${encodeURIComponent(albTitle)}`;
+                    const country = artistCountries[artist] || 'United States of America';
 
-                    albumsData.push({ id: albId, title: albTitle, artist, year, genre: g.id, subgenre, cover });
+                    albumsData.push({ id: albId, title: albTitle, artist, year, genre: g.id, subgenre, cover, country });
 
                     for (let t = 1; t <= 4; t++) {
                         const sec = 185 + ((trackCounter * 19) % 210);
+                        const title = `${words[(trackCounter + t) % words.length]} Vol. ${t}`;
+                        const format = mockFormats[trackCounter % mockFormats.length];
                         tracksData.push({
-                            id: `t${trackCounter}`,
-                            title: `${words[(trackCounter + t) % words.length]} Vol. ${t}`,
-                            artist,
-                            album: albTitle,
-                            albumId: albId,
+                            id: `t${trackCounter}`, title, artist, album: albTitle, albumId: albId,
                             dateAdded: mockAdded[trackCounter % mockAdded.length],
                             bpm: 95 + ((trackCounter * 7) % 55),
-                            format: mockFormats[trackCounter % mockFormats.length],
-                            duration: formatTime(sec),
-                            sec,
-                            genre: g.name,
-                            subgenre,
-                            year,
-                            cover
+                            format, duration: formatTime(sec), sec,
+                            genre: g.name, subgenre, year, cover, country,
+                            path: `/Music/${g.name}/${artist}/${albTitle}/${title}.${format.toLowerCase()}`
                         });
                         trackCounter++;
                     }
@@ -535,7 +655,7 @@
 
         function loadPlaylists() {
             try {
-                const raw = localStorage.getItem('soundvault_playlists_v2');
+                const raw = localStorage.getItem('moenamp_playlists_v1');
                 return raw ? JSON.parse(raw) : defaultPlaylists;
             } catch {
                 return defaultPlaylists;
@@ -543,9 +663,7 @@
         }
 
         function persistPlaylists() {
-            try {
-                localStorage.setItem('soundvault_playlists_v2', JSON.stringify(state.savedPlaylists));
-            } catch {}
+            try { localStorage.setItem('moenamp_playlists_v1', JSON.stringify(state.savedPlaylists)); } catch {}
         }
 
         const smartFilterDefs = [
@@ -574,6 +692,9 @@
             selectedAlbumId: null,
             selectedTrackIds: [],
             builderTracks: [],
+            statsMapGenre: 'ALL',
+            treemapFilters: { genre: [], format: [], decade: [] },
+            editingTrackId: 't1',
             player: {
                 currentTrack: null,
                 isPlaying: true,
@@ -600,11 +721,14 @@
             renderArtists();
             renderAlbums();
             renderTracks();
+
+            renderEditTrackList();
+            loadTrackIntoEditor('t1');
         };
 
         function switchView(view) {
             state.currentView = view;
-            ['library', 'builder', 'stats'].forEach(v => {
+            ['library', 'builder', 'stats', 'edit'].forEach(v => {
                 const sec = document.getElementById(`view-${v}`);
                 const tab = document.getElementById(`tab-${v}`);
                 if (v === view) {
@@ -660,29 +784,9 @@
             });
         }
 
-        function selectLibrarySection(secKey) {
-            state.activeNavType = 'section';
-            state.activeNavId = secKey;
-            setLibSecActive(secKey);
-            renderLibraryNav();
-            renderCurrentLibraryTable();
-        }
-
-        function selectPlaylist(plId) {
-            state.activeNavType = 'playlist';
-            state.activeNavId = plId;
-            setLibSecActive(null);
-            renderLibraryNav();
-            renderCurrentLibraryTable();
-        }
-
-        function selectSmartFilter(sfId) {
-            state.activeNavType = 'smart';
-            state.activeNavId = sfId;
-            setLibSecActive(null);
-            renderLibraryNav();
-            renderCurrentLibraryTable();
-        }
+        function selectLibrarySection(secKey) { state.activeNavType = 'section'; state.activeNavId = secKey; setLibSecActive(secKey); renderLibraryNav(); renderCurrentLibraryTable(); }
+        function selectPlaylist(plId) { state.activeNavType = 'playlist'; state.activeNavId = plId; setLibSecActive(null); renderLibraryNav(); renderCurrentLibraryTable(); }
+        function selectSmartFilter(sfId) { state.activeNavType = 'smart'; state.activeNavId = sfId; setLibSecActive(null); renderLibraryNav(); renderCurrentLibraryTable(); }
 
         function getVisibleLibraryTracks() {
             let base = [];
@@ -712,12 +816,10 @@
         function renderCurrentLibraryTable() {
             const tracks = getVisibleLibraryTracks();
             const tbody = document.getElementById('library-track-table');
-
             if (tracks.length === 0) {
                 tbody.innerHTML = `<tr><td colspan="7" class="py-10 text-center text-vault-muted text-xs">No tracks found.</td></tr>`;
                 return;
             }
-
             tbody.innerHTML = tracks.map((t, idx) => {
                 const isCurrent = state.player.currentTrack && state.player.currentTrack.id === t.id;
                 const isPlaying = isCurrent && state.player.isPlaying;
@@ -778,10 +880,7 @@
             if (id) playTrack(id);
         }
 
-        function clearQueue() {
-            state.queue = [];
-            renderQueue();
-        }
+        function clearQueue() { state.queue = []; renderQueue(); }
 
         function renderSuggestions() {
             const container = document.getElementById('suggestions-list');
@@ -821,6 +920,7 @@
 
             document.getElementById('player-title').textContent = track.title;
             document.getElementById('player-artist').textContent = track.artist;
+            document.getElementById('player-album-sub').textContent = `${track.album} • ${track.year}`;
             document.getElementById('player-format-text').textContent = track.format === 'FLAC' ? 'FLAC 24-bit / 96kHz' : track.format;
             document.getElementById('player-cover').src = track.cover;
             document.getElementById('player-total-time').textContent = track.duration;
@@ -929,16 +1029,37 @@
         function handleSearchInput(val) {
             state.searchQuery = val.trim();
             if (state.currentView === 'library') renderCurrentLibraryTable();
-            else renderTracks();
+            else if (state.currentView === 'builder') renderTracks();
         }
 
-        // Vista Armador
+        // ==================== ARMADOR DE LISTAS (PLAY DE FILTROS COMPLETOS) ====================
+        function playGroup(type, value) {
+            let groupTracks = [];
+            if (type === 'genre') {
+                const g = genresData.find(x => x.id === value);
+                if (g) groupTracks = tracksData.filter(t => t.genre.toLowerCase() === g.name.toLowerCase());
+            } else if (type === 'subgenre') {
+                groupTracks = tracksData.filter(t => t.subgenre === value);
+            } else if (type === 'artist') {
+                groupTracks = tracksData.filter(t => t.artist === value);
+            } else if (type === 'album') {
+                groupTracks = tracksData.filter(t => t.albumId === value);
+            }
+            if (groupTracks.length === 0) return showToast('Sin canciones en este filtro');
+            state.queue = groupTracks.slice(1).map(t => t.id);
+            renderQueue();
+            playTrack(groupTracks[0].id);
+            showToast(`Reproduciendo ${groupTracks.length} temas de "${value}"`);
+        }
+
         function renderGenreTree() {
             document.getElementById('genre-tree').innerHTML = genresData.map(g => {
                 const active = state.selectedGenreId === g.id;
-                return `<div onclick="selectGenre('${g.id}')" class="flex items-center justify-between px-2.5 py-2 rounded-lg cursor-pointer text-xs ${active ? 'bg-vault-elevated text-white font-semibold' : 'text-vault-muted hover:bg-vault-hover hover:text-white'}">
-                    <span><i class="fa-solid ${g.icon} mr-2 ${active ? 'text-vault-accent' : ''}"></i>${g.name}</span>
-                    <span class="text-[10px] opacity-60">${g.count}</span>
+                return `<div onclick="selectGenre('${g.id}')" class="group flex items-center justify-between px-2.5 py-2 rounded-lg cursor-pointer text-xs ${active ? 'bg-vault-elevated text-white font-semibold' : 'text-vault-muted hover:bg-vault-hover hover:text-white'}">
+                    <span class="truncate"><i class="fa-solid ${g.icon} mr-2 ${active ? 'text-vault-accent' : ''}"></i>${g.name}</span>
+                    <button onclick="event.stopPropagation(); playGroup('genre', '${g.id}')" class="w-5 h-5 rounded-full bg-vault-accent text-black flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity shrink-0" title="Reproducir género">
+                        <i class="fa-solid fa-play text-[9px] ml-0.5"></i>
+                    </button>
                 </div>`;
             }).join('');
         }
@@ -946,25 +1067,52 @@
         function renderSubgenres() {
             const g = genresData.find(x => x.id === state.selectedGenreId);
             document.getElementById('subgenre-count').textContent = g ? g.subgenres.length : 0;
-            document.getElementById('subgenre-list').innerHTML = (g?.subgenres || []).map(s => `<div onclick="selectSubgenre('${s}')" class="px-2.5 py-1.5 rounded-lg cursor-pointer text-xs ${state.selectedSubgenre === s ? 'bg-vault-elevated text-vault-accent font-semibold' : 'text-vault-muted hover:bg-vault-hover hover:text-white'}">${s}</div>`).join('');
+            document.getElementById('subgenre-list').innerHTML = (g?.subgenres || []).map(s => `
+                <div onclick="selectSubgenre('${s}')" class="group flex items-center justify-between px-2.5 py-1.5 rounded-lg cursor-pointer text-xs ${state.selectedSubgenre === s ? 'bg-vault-elevated text-vault-accent font-semibold' : 'text-vault-muted hover:bg-vault-hover hover:text-white'}">
+                    <span class="truncate">${s}</span>
+                    <button onclick="event.stopPropagation(); playGroup('subgenre', '${s}')" class="w-5 h-5 rounded-full bg-vault-accent text-black flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity shrink-0" title="Reproducir subgénero">
+                        <i class="fa-solid fa-play text-[9px] ml-0.5"></i>
+                    </button>
+                </div>`).join('');
         }
         function selectSubgenre(s) { state.selectedSubgenre = state.selectedSubgenre === s ? null : s; state.selectedArtist = null; state.selectedAlbumId = null; renderSubgenres(); renderArtists(); renderAlbums(); renderTracks(); }
         function renderArtists() {
             const g = genresData.find(x => x.id === state.selectedGenreId);
             const artists = [...new Set(tracksData.filter(t => (!g || t.genre.toLowerCase() === g.name.toLowerCase()) && (!state.selectedSubgenre || t.subgenre === state.selectedSubgenre)).map(t => t.artist))];
             document.getElementById('artist-count').textContent = artists.length;
-            document.getElementById('artist-list').innerHTML = artists.map(a => `<div onclick="selectArtist('${a}')" class="px-2.5 py-1.5 rounded-lg cursor-pointer text-xs ${state.selectedArtist === a ? 'bg-vault-elevated text-amber-400 font-semibold' : 'text-vault-muted hover:bg-vault-hover hover:text-white'}">${a}</div>`).join('');
+            document.getElementById('artist-list').innerHTML = artists.map(a => `
+                <div onclick="selectArtist('${a}')" class="group flex items-center justify-between px-2.5 py-1.5 rounded-lg cursor-pointer text-xs ${state.selectedArtist === a ? 'bg-vault-elevated text-amber-400 font-semibold' : 'text-vault-muted hover:bg-vault-hover hover:text-white'}">
+                    <span class="truncate">${a}</span>
+                    <button onclick="event.stopPropagation(); playGroup('artist', '${a}')" class="w-5 h-5 rounded-full bg-vault-accent text-black flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity shrink-0" title="Reproducir artista">
+                        <i class="fa-solid fa-play text-[9px] ml-0.5"></i>
+                    </button>
+                </div>`).join('');
         }
         function selectArtist(a) { state.selectedArtist = state.selectedArtist === a ? null : a; state.selectedAlbumId = null; renderArtists(); renderAlbums(); renderTracks(); }
         function renderAlbums() {
             const albs = albumsData.filter(a => (!state.selectedGenreId || a.genre === state.selectedGenreId) && (!state.selectedSubgenre || a.subgenre === state.selectedSubgenre) && (!state.selectedArtist || a.artist === state.selectedArtist));
             document.getElementById('album-count').textContent = albs.length;
-            document.getElementById('album-list').innerHTML = albs.map(a => `<div draggable="true" ondragstart="handleAlbumDragStart(event,'${a.id}')" onclick="selectAlbum('${a.id}')" class="flex items-center gap-2 p-1.5 rounded-lg cursor-pointer ${state.selectedAlbumId === a.id ? 'bg-vault-elevated' : 'hover:bg-vault-hover'}"><img src="${a.cover}" class="w-8 h-8 rounded object-cover"><div class="min-w-0"><p class="text-xs font-semibold truncate">${a.title}</p><p class="text-[10px] text-vault-muted truncate">${a.artist}</p></div></div>`).join('');
+            document.getElementById('album-list').innerHTML = albs.map(a => `
+                <div draggable="true" ondragstart="handleAlbumDragStart(event,'${a.id}')" onclick="selectAlbum('${a.id}')" class="group flex items-center justify-between p-1.5 rounded-lg cursor-pointer ${state.selectedAlbumId === a.id ? 'bg-vault-elevated' : 'hover:bg-vault-hover'}">
+                    <div class="flex items-center gap-2 min-w-0">
+                        <img src="${a.cover}" class="w-8 h-8 rounded object-cover shrink-0">
+                        <div class="min-w-0"><p class="text-xs font-semibold truncate">${a.title}</p><p class="text-[10px] text-vault-muted truncate">${a.artist}</p></div>
+                    </div>
+                    <button onclick="event.stopPropagation(); playGroup('album', '${a.id}')" class="w-5 h-5 rounded-full bg-vault-accent text-black flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity shrink-0" title="Reproducir disco">
+                        <i class="fa-solid fa-play text-[9px] ml-0.5"></i>
+                    </button>
+                </div>`).join('');
         }
         function selectAlbum(id) { state.selectedAlbumId = state.selectedAlbumId === id ? null : id; renderAlbums(); renderTracks(); }
         function getFilteredBuilderTracks() {
             const g = genresData.find(x => x.id === state.selectedGenreId);
-            return tracksData.filter(t => (!g || t.genre.toLowerCase() === g.name.toLowerCase()) && (!state.selectedSubgenre || t.subgenre === state.selectedSubgenre) && (!state.selectedArtist || t.artist === state.selectedArtist) && (!state.selectedAlbumId || t.albumId === state.selectedAlbumId));
+            return tracksData.filter(t => {
+                if (state.searchQuery) {
+                    const q = state.searchQuery.toLowerCase();
+                    return t.title.toLowerCase().includes(q) || t.artist.toLowerCase().includes(q) || t.genre.toLowerCase().includes(q);
+                }
+                return (!g || t.genre.toLowerCase() === g.name.toLowerCase()) && (!state.selectedSubgenre || t.subgenre === state.selectedSubgenre) && (!state.selectedArtist || t.artist === state.selectedArtist) && (!state.selectedAlbumId || t.albumId === state.selectedAlbumId);
+            });
         }
         function renderTracks() {
             const tracks = getFilteredBuilderTracks();
@@ -1012,42 +1160,235 @@
             showToast(`Guardada "${title}"`);
         }
 
-        // Vista Estadísticas
-        let mapRendered = false;
+        // ==================== ESTADÍSTICAS (MAPA FILTRABLE + TREEMAP MULTIFILTRO) ====================
+        let worldTopoCache = null;
+
         function renderStatsView() {
+            renderStatsMapFilters();
+            renderTreemapFilterButtons();
             document.getElementById('stats-top-playlists').innerHTML = [{ name: 'Clásicos Nacionales', plays: 342, pct: 100 }, { name: 'Techno 90s', plays: 218, pct: 64 }].map(p => `<div class="text-xs"><div class="flex justify-between mb-1"><span>${p.name}</span><span class="text-vault-muted">${p.plays}</span></div><div class="h-1.5 bg-vault-elevated rounded-full overflow-hidden"><div class="h-full bg-vault-accent" style="width:${p.pct}%"></div></div></div>`).join('');
             document.getElementById('stats-least-playlists').innerHTML = [{ name: 'Cumbia Santafesina', plays: 12, pct: 15 }, { name: 'Late Night Mix', plays: 5, pct: 6 }].map(p => `<div class="text-xs"><div class="flex justify-between mb-1"><span>${p.name}</span><span class="text-vault-muted">${p.plays}</span></div><div class="h-1.5 bg-vault-elevated rounded-full overflow-hidden"><div class="h-full bg-sky-500/70" style="width:${p.pct}%"></div></div></div>`).join('');
             renderTreemap();
-            if (!mapRendered) { renderWorldMap(); mapRendered = true; }
+            renderWorldMap();
         }
-        function renderTreemap() {
-            const c = document.getElementById('stats-treemap-container'); c.innerHTML = '';
-            const data = [{ name: 'Rock', value: 14210, color: '#27272a' }, { name: 'Electrónica', value: 9800, color: '#06b6d4' }, { name: 'Metal', value: 8450, color: '#eab308' }, { name: 'Cumbia', value: 5120, color: '#71717a' }];
-            const w = c.clientWidth || 600, h = c.clientHeight || 220;
-            const root = d3.hierarchy({ children: data }).sum(d => d.value);
-            d3.treemap().size([w, h]).paddingInner(3)(root);
-            const svg = d3.select(c).append('svg').attr('width', '100%').attr('height', '100%').attr('viewBox', `0 0 ${w} ${h}`);
-            const g = svg.selectAll('g').data(root.leaves()).enter().append('g').attr('transform', d => `translate(${d.x0},${d.y0})`);
-            g.append('rect').attr('width', d => Math.max(0, d.x1 - d.x0)).attr('height', d => Math.max(0, d.y1 - d.y0)).attr('fill', d => d.data.color).attr('rx', 4);
-            g.append('text').attr('x', 8).attr('y', 18).text(d => (d.x1 - d.x0) > 50 ? d.data.name : '').attr('fill', '#fff').attr('font-size', '11px').attr('font-weight', '700');
+
+        function renderStatsMapFilters() {
+            const options = ['ALL', ...genresData.map(g => g.name)];
+            document.getElementById('stats-map-filters').innerHTML = options.map(opt => {
+                const active = state.statsMapGenre === opt;
+                return `<button onclick="setStatsMapGenre('${opt}')" class="px-2.5 py-1 rounded-md text-xs font-medium transition-colors ${active ? 'bg-vault-accent text-black font-bold' : 'bg-vault-elevated text-vault-muted hover:text-white'}">${opt === 'ALL' ? 'Todos' : opt}</button>`;
+            }).join('');
         }
+
+        function setStatsMapGenre(genre) {
+            state.statsMapGenre = genre;
+            renderStatsMapFilters();
+            renderWorldMap();
+        }
+
         function renderWorldMap() {
             const c = document.getElementById('stats-map-container');
-            const counts = { 'Argentina': 12450, 'United States of America': 11200, 'United Kingdom': 7840, 'Germany': 3210 };
-            const w = c.clientWidth || 500, h = 220;
-            fetch('https://cdn.jsdelivr.net/npm/world-atlas@2/countries-110m.json').then(r => r.json()).then(world => {
+            const filtered = state.statsMapGenre === 'ALL' ? tracksData : tracksData.filter(t => t.genre === state.statsMapGenre);
+            const counts = {};
+            filtered.forEach(t => {
+                const country = t.country || 'Argentina';
+                counts[country] = (counts[country] || 0) + 1;
+            });
+
+            const activeCountries = Object.keys(counts).length;
+            document.getElementById('stats-map-summary').textContent = state.statsMapGenre === 'ALL'
+                ? `Todos los géneros (${activeCountries} países)`
+                : `Filtro: ${state.statsMapGenre} (${activeCountries} países)`;
+
+            const draw = (world) => {
                 c.innerHTML = '';
+                const w = c.clientWidth || 500, h = 240;
                 const countries = topojson.feature(world, world.objects.countries);
                 const path = d3.geoPath().projection(d3.geoNaturalEarth1().fitSize([w, h], countries));
-                const scale = d3.scaleLinear().domain([0, 12500]).range(['#1e293b', '#22c55e']);
+                const maxVal = Math.max(1, ...Object.values(counts));
+                const scale = d3.scaleLinear().domain([0, maxVal]).range(['#1e293b', '#22c55e']);
                 const tip = document.getElementById('bi-tooltip');
+
                 d3.select(c).append('svg').attr('width', '100%').attr('height', '100%').attr('viewBox', `0 0 ${w} ${h}`)
                     .selectAll('path').data(countries.features).enter().append('path')
-                    .attr('d', path).attr('fill', d => counts[d.properties.name] ? scale(counts[d.properties.name]) : '#1e293b')
+                    .attr('d', path)
+                    .attr('fill', d => counts[d.properties.name] ? scale(counts[d.properties.name]) : '#1e293b')
                     .attr('stroke', '#141615').attr('stroke-width', 0.5)
-                    .on('mousemove', (e, d) => { tip.innerHTML = `<strong>${d.properties.name}</strong><br>${(counts[d.properties.name] || 0).toLocaleString('es-AR')} tracks`; tip.style.left = (e.clientX + 10) + 'px'; tip.style.top = (e.clientY - 26) + 'px'; tip.style.opacity = 1; })
+                    .on('mousemove', (e, d) => {
+                        const val = counts[d.properties.name] || 0;
+                        tip.innerHTML = `<strong>${d.properties.name}</strong><br>${val} tracks`;
+                        tip.style.left = (e.clientX + 10) + 'px';
+                        tip.style.top = (e.clientY - 26) + 'px';
+                        tip.style.opacity = 1;
+                    })
                     .on('mouseleave', () => { tip.style.opacity = 0; });
-            }).catch(() => { c.innerHTML = '<span class="text-xs text-vault-muted">Mapa no disponible</span>'; });
+            };
+
+            if (worldTopoCache) return draw(worldTopoCache);
+            fetch('https://cdn.jsdelivr.net/npm/world-atlas@2/countries-110m.json')
+                .then(r => r.json())
+                .then(world => { worldTopoCache = world; draw(world); })
+                .catch(() => { c.innerHTML = '<span class="text-xs text-vault-muted">Mapa no disponible</span>'; });
+        }
+
+        function renderTreemapFilterButtons() {
+            const groups = {
+                genre: ['Rock', 'Metal', 'Cumbia', 'Electrónica', 'Jazz & Blues'],
+                format: ['FLAC', '320k', 'WAV'],
+                decade: ['1970s', '1980s', '1990s', '2000s', '2010s+']
+            };
+            Object.entries(groups).forEach(([key, items]) => {
+                document.getElementById(`tm-filter-${key}`).innerHTML = items.map(val => {
+                    const active = state.treemapFilters[key].includes(val);
+                    return `<button onclick="toggleTreemapFilter('${key}', '${val}')" class="px-2 py-1 rounded-md text-[11px] font-medium border transition-colors ${active ? 'bg-vault-accent text-black border-vault-accent font-bold' : 'bg-vault-elevated text-vault-muted border-vault-border hover:text-white'}">${val}</button>`;
+                }).join('');
+            });
+        }
+
+        function toggleTreemapFilter(group, val) {
+            const arr = state.treemapFilters[group];
+            const idx = arr.indexOf(val);
+            if (idx > -1) arr.splice(idx, 1);
+            else arr.push(val);
+            renderTreemapFilterButtons();
+            renderTreemap();
+        }
+
+        function resetTreemapFilters() {
+            state.treemapFilters = { genre: [], format: [], decade: [] };
+            renderTreemapFilterButtons();
+            renderTreemap();
+            showToast('Filtros reseteados');
+        }
+
+        function getDecadeLabel(year) {
+            if (year < 1980) return '1970s';
+            if (year < 1990) return '1980s';
+            if (year < 2000) return '1990s';
+            if (year < 2010) return '2000s';
+            return '2010s+';
+        }
+
+        function renderTreemap() {
+            const c = document.getElementById('stats-treemap-container');
+            c.innerHTML = '';
+            const f = state.treemapFilters;
+            const filtered = tracksData.filter(t =>
+                (f.genre.length === 0 || f.genre.includes(t.genre)) &&
+                (f.format.length === 0 || f.format.includes(t.format)) &&
+                (f.decade.length === 0 || f.decade.includes(getDecadeLabel(t.year)))
+            );
+
+            if (filtered.length === 0) {
+                c.innerHTML = '<div class="h-full flex items-center justify-center text-xs text-vault-muted">Sin resultados para esta combinación de filtros</div>';
+                return;
+            }
+
+            const grouped = {};
+            filtered.forEach(t => {
+                grouped[t.genre] = (grouped[t.genre] || 0) + 1;
+            });
+
+            const colors = { Rock: '#22c55e', Electrónica: '#06b6d4', Metal: '#eab308', Cumbia: '#f97316', 'Jazz & Blues': '#a855f7' };
+            const data = Object.entries(grouped).map(([name, value]) => ({ name, value, color: colors[name] || '#3f3f46' }));
+
+            const w = c.clientWidth || 600, h = c.clientHeight || 256;
+            const root = d3.hierarchy({ children: data }).sum(d => d.value).sort((a, b) => b.value - a.value);
+            d3.treemap().size([w, h]).paddingInner(3)(root);
+
+            const svg = d3.select(c).append('svg').attr('width', '100%').attr('height', '100%').attr('viewBox', `0 0 ${w} ${h}`);
+            const g = svg.selectAll('g').data(root.leaves()).enter().append('g').attr('transform', d => `translate(${d.x0},${d.y0})`);
+            g.append('rect').attr('width', d => Math.max(0, d.x1 - d.x0)).attr('height', d => Math.max(0, d.y1 - d.y0)).attr('fill', d => d.data.color).attr('rx', 6).attr('opacity', 0.85);
+            g.append('text').attr('x', 10).attr('y', 22).text(d => (d.x1 - d.x0) > 65 ? d.data.name : '').attr('fill', '#0d0f0e').attr('font-size', '12px').attr('font-weight', '800');
+            g.append('text').attr('x', 10).attr('y', 40).text(d => (d.x1 - d.x0) > 65 && (d.y1 - d.y0) > 48 ? `${d.data.value} tracks` : '').attr('fill', '#0d0f0e').attr('font-size', '11px').attr('font-weight', '600');
+        }
+
+        // ==================== EDIT: METADATA Y ÁRBOL DE CARPETAS ====================
+        function renderEditTrackList() {
+            document.getElementById('edit-tracks-count').textContent = tracksData.length;
+            document.getElementById('edit-track-selector').innerHTML = tracksData.map(t => {
+                const active = state.editingTrackId === t.id;
+                return `<div onclick="loadTrackIntoEditor('${t.id}')" class="px-2.5 py-2 rounded-lg cursor-pointer text-xs ${active ? 'bg-vault-elevated text-vault-accent font-semibold' : 'text-vault-muted hover:bg-vault-hover hover:text-white'}">
+                    <p class="truncate">${t.title}</p>
+                    <p class="text-[10px] opacity-75 truncate">${t.artist} • ${t.album}</p>
+                </div>`;
+            }).join('');
+        }
+
+        function loadTrackIntoEditor(trackId) {
+            state.editingTrackId = trackId;
+            const t = tracksData.find(x => x.id === trackId);
+            if (!t) return;
+            document.getElementById('edit-file-path').textContent = t.path || `/Music/${t.genre}/${t.artist}/${t.title}`;
+            document.getElementById('edit-cover-preview').src = t.cover;
+            document.getElementById('edit-cover-url').value = t.cover;
+            document.getElementById('edit-title').value = t.title;
+            document.getElementById('edit-artist').value = t.artist;
+            document.getElementById('edit-album').value = t.album;
+            document.getElementById('edit-genre').value = t.genre;
+            document.getElementById('edit-subgenre').value = t.subgenre;
+            document.getElementById('edit-year').value = t.year;
+            document.getElementById('edit-bpm').value = t.bpm;
+            document.getElementById('edit-country').value = t.country || 'Argentina';
+            document.getElementById('edit-format').value = t.format;
+            renderEditTrackList();
+        }
+
+        function saveTrackMetadata() {
+            const t = tracksData.find(x => x.id === state.editingTrackId);
+            if (!t) return;
+            t.title = document.getElementById('edit-title').value.trim() || t.title;
+            t.artist = document.getElementById('edit-artist').value.trim() || t.artist;
+            t.album = document.getElementById('edit-album').value.trim() || t.album;
+            t.genre = document.getElementById('edit-genre').value.trim() || t.genre;
+            t.subgenre = document.getElementById('edit-subgenre').value.trim() || t.subgenre;
+            t.year = Number(document.getElementById('edit-year').value) || t.year;
+            t.bpm = Number(document.getElementById('edit-bpm').value) || t.bpm;
+            t.country = document.getElementById('edit-country').value.trim() || t.country;
+            t.format = document.getElementById('edit-format').value.trim() || t.format;
+            t.cover = document.getElementById('edit-cover-url').value.trim() || t.cover;
+
+            renderEditTrackList();
+            renderCurrentLibraryTable();
+            if (state.player.currentTrack && state.player.currentTrack.id === t.id) {
+                updateStageUI(t, false);
+            }
+            showToast('Metadata actualizada');
+        }
+
+        function handleFolderSelect(event) {
+            const files = Array.from(event.target.files || []);
+            const treeContainer = document.getElementById('folder-tree');
+            if (files.length === 0) return;
+
+            const root = {};
+            files.forEach(file => {
+                const parts = (file.webkitRelativePath || file.name).split('/');
+                let curr = root;
+                parts.forEach((part, idx) => {
+                    if (!curr[part]) curr[part] = idx === parts.length - 1 ? null : {};
+                    curr = curr[part];
+                });
+            });
+
+            function buildTreeHTML(node, depth = 0) {
+                return Object.entries(node).map(([name, child]) => {
+                    const pad = depth * 12;
+                    if (child === null) {
+                        return `<div style="padding-left:${pad}px" class="py-1 text-vault-muted hover:text-white truncate flex items-center gap-1.5">
+                            <i class="fa-solid fa-file-audio text-[10px] text-vault-accent"></i>
+                            <span class="truncate">${name}</span>
+                        </div>`;
+                    }
+                    return `<div style="padding-left:${pad}px" class="py-1 font-semibold text-white flex items-center gap-1.5">
+                        <i class="fa-solid fa-folder text-[10px] text-amber-400"></i>
+                        <span class="truncate">${name}</span>
+                    </div>` + buildTreeHTML(child, depth + 1);
+                }).join('');
+            }
+
+            treeContainer.innerHTML = buildTreeHTML(root);
+            showToast(`${files.length} archivos leídos`);
         }
 
         function formatTime(sec) {
