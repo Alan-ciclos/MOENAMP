@@ -13,16 +13,16 @@
                     fontFamily: { sans: ['"Space Grotesk"', 'Inter', 'sans-serif'] },
                     colors: {
                         moen: {
-                            navy: '#0F0926',
-                            surface: '#150F33',
-                            elevated: '#1D1545',
-                            hover: '#261C57',
-                            border: '#2E2366',
+                            navy: 'var(--moen-navy)',
+                            surface: 'var(--moen-surface)',
+                            elevated: 'var(--moen-elevated)',
+                            hover: 'var(--moen-hover)',
+                            border: 'var(--moen-border)',
                             violet: '#7B2CBF',
-                            cyan: '#00F5D4',
+                            cyan: 'var(--moen-cyan)',
                             coral: '#FF385C',
-                            light: '#F5F7FB',
-                            muted: '#9CA3C7'
+                            light: 'var(--moen-light)',
+                            muted: 'var(--moen-muted)'
                         }
                     }
                 }
@@ -34,6 +34,39 @@
     <script src="https://d3js.org/d3.v7.min.js"></script>
     <script src="https://unpkg.com/topojson-client@3"></script>
     <style>
+        :root {
+            --moen-navy: #F5F7FB;
+            --moen-surface: #FFFFFF;
+            --moen-elevated: #ECEFF5;
+            --moen-hover: #E2E6F0;
+            --moen-border: #D0D5E2;
+            --moen-light: #0F0926;
+            --moen-muted: #5A607F;
+            --moen-cyan: #00A896;
+        }
+        html.dark {
+            --moen-navy: #0F0926;
+            --moen-surface: #150F33;
+            --moen-elevated: #1D1545;
+            --moen-hover: #261C57;
+            --moen-border: #2E2366;
+            --moen-light: #F5F7FB;
+            --moen-muted: #9CA3C7;
+            --moen-cyan: #00F5D4;
+        }
+        html:not(.dark) .text-white { color: #0F0926; }
+        html:not(.dark) .bg-moen-violet.text-white,
+        html:not(.dark) .moen-gradient .text-white { color: #FFFFFF; }
+        html:not(.dark) .stage-glow {
+            background:
+                radial-gradient(circle at 18% 35%, rgba(123, 44, 191, 0.14), transparent 55%),
+                radial-gradient(circle at 82% 45%, rgba(0, 168, 150, 0.14), transparent 50%),
+                linear-gradient(135deg, #FFFFFF 0%, #F0F3FA 100%);
+            border-color: #D0D5E2;
+        }
+        html:not(.dark) .stage-glow p,
+        html:not(.dark) .stage-glow h1 { color: #0F0926; }
+
         ::-webkit-scrollbar { width: 6px; height: 6px; }
         ::-webkit-scrollbar-track { background: transparent; }
         ::-webkit-scrollbar-thumb { background: #2E2366; border-radius: 9999px; }
@@ -68,9 +101,9 @@
 
     <!-- ==================== TOP BAR ==================== -->
     <header class="shrink-0 bg-moen-navy border-b border-moen-border px-4 py-2 flex items-start justify-between gap-4">
-        <!-- Logo Lockup Moenamp -->
-        <div class="flex items-center gap-2.5 pt-0.5 shrink-0">
-            <svg width="34" height="34" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" class="shrink-0">
+        <!-- Logo Lockup Moenamp (50% más grande) -->
+        <div class="flex items-center gap-3 pt-0.5 shrink-0">
+            <svg width="51" height="51" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" class="shrink-0">
                 <defs>
                     <linearGradient id="moenGrad" x1="4" y1="54" x2="60" y2="10" gradientUnits="userSpaceOnUse">
                         <stop offset="0%" stop-color="#7B2CBF"/>
@@ -84,8 +117,8 @@
                 <path d="M57 19 C63 26, 63 38, 57 45" stroke="#00F5D4" stroke-width="3" stroke-linecap="round" opacity="0.75"/>
             </svg>
             <div class="leading-none">
-                <span class="text-base font-bold tracking-tight text-moen-light block">Moenamp</span>
-                <span class="text-[9px] font-semibold tracking-widest uppercase text-moen-cyan">Digital Music Player</span>
+                <span class="text-2xl font-bold tracking-tight text-moen-light block">Moenamp</span>
+                <span class="text-[13px] font-semibold tracking-widest uppercase text-moen-cyan">Digital Music Player</span>
             </div>
         </div>
 
@@ -113,9 +146,15 @@
             </div>
         </div>
 
-        <div class="hidden xl:flex items-center gap-2 pt-1.5 shrink-0">
-            <span class="w-2 h-2 rounded-full bg-moen-cyan animate-pulse"></span>
-            <span class="text-[11px] text-moen-muted font-medium">300GB+ Lossless Engine</span>
+        <div class="flex items-center gap-3 pt-1 shrink-0">
+            <button id="theme-toggle-btn" onclick="toggleTheme()" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-moen-surface border border-moen-border text-xs font-medium text-moen-light hover:bg-moen-hover transition-colors" title="Cambiar tema Dark / Clear">
+                <i id="theme-icon" class="fa-solid fa-sun text-moen-cyan"></i>
+                <span id="theme-label" class="hidden sm:inline">Clear</span>
+            </button>
+            <div class="hidden xl:flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-moen-cyan animate-pulse"></span>
+                <span class="text-[11px] text-moen-muted font-medium">300GB+ Lossless Engine</span>
+            </div>
         </div>
     </header>
 
@@ -750,6 +789,38 @@
             editingTrackId: 't1',
             player: { currentTrack: null, isPlaying: true, shuffle: false, repeat: false, progressSec: 102, interval: null }
         };
+
+        
+        function toggleTheme() {
+            const htmlEl = document.documentElement;
+            const isDark = htmlEl.classList.toggle('dark');
+            localStorage.setItem('moenamp_theme', isDark ? 'dark' : 'clear');
+            updateThemeButton(isDark);
+        }
+
+        function updateThemeButton(isDark) {
+            const icon = document.getElementById('theme-icon');
+            const label = document.getElementById('theme-label');
+            if (!icon || !label) return;
+            if (isDark) {
+                icon.className = 'fa-solid fa-sun text-moen-cyan';
+                label.textContent = 'Clear';
+            } else {
+                icon.className = 'fa-solid fa-moon text-moen-violet';
+                label.textContent = 'Dark';
+            }
+        }
+
+        (function initTheme() {
+            const saved = localStorage.getItem('moenamp_theme');
+            if (saved === 'clear') {
+                document.documentElement.classList.remove('dark');
+                updateThemeButton(false);
+            } else {
+                document.documentElement.classList.add('dark');
+                updateThemeButton(true);
+            }
+        })();
 
         window.onload = () => {
             const initialTrack = tracksData.find(t => t.id === 't1') || tracksData[0];
