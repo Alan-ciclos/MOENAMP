@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Moenamp — Neerd Music Player</title>
+    <title>Moenamp — Digital Music Player</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
         tailwind.config = {
@@ -183,12 +183,16 @@
                             <i class="fa-solid fa-microphone text-[11px] w-3.5 text-center"></i>
                             <span>Artists</span>
                         </button>
-                        <button onclick="selectLibrarySection('drive')" data-lib-sec="drive" class="lib-sec-btn w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg text-moen-muted hover:text-white hover:bg-moen-hover transition-colors">
+                        <button onclick="pickLocalFolder()" data-lib-sec="drive" class="lib-sec-btn w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg text-moen-muted hover:text-white hover:bg-moen-hover transition-colors" title="Elegir carpeta de música local">
                             <span class="flex items-center gap-2.5">
-                                <i class="fa-solid fa-hard-drive text-[11px] w-3.5 text-center"></i>
-                                <span>Local Drive</span>
+                                <i class="fa-solid fa-folder-open text-[11px] text-moen-cyan w-3.5 text-center"></i>
+                                <span id="local-drive-label">Definir Carpeta</span>
                             </span>
-                            <span class="text-[10px] text-moen-muted tabular-nums">312GB</span>
+                            <span id="local-drive-count" class="text-[10px] text-moen-cyan tabular-nums">0</span>
+                        </button>
+                        <button id="btn-reconnect-folder" onclick="reconnectSavedFolder()" class="hidden w-full flex items-center justify-center gap-1.5 px-2.5 py-1.5 mt-1 rounded-lg bg-moen-cyan/15 border border-moen-cyan/40 text-moen-cyan text-[11px] font-semibold hover:bg-moen-cyan/25 transition-colors">
+                            <i class="fa-solid fa-rotate"></i>
+                            <span id="reconnect-folder-name">Reconectar carpeta</span>
                         </button>
                     </div>
                 </div>
@@ -209,8 +213,8 @@
                 </div>
 
                 <div class="px-4 py-3 border-t border-moen-border/70 bg-moen-navy/60 shrink-0">
-                    <p class="text-xs font-bold text-white tabular-nums">312.4 GB</p>
-                    <p class="text-[10px] text-moen-muted tabular-nums">Lossless — 42,180 tracks</p>
+                    <p id="collection-size-label" class="text-xs font-bold text-white tabular-nums">0 MB</p>
+                    <p id="collection-tracks-label" class="text-[10px] text-moen-muted tabular-nums">Sin carpeta vinculada</p>
                 </div>
             </aside>
 
@@ -624,105 +628,16 @@
     </div>
 
     <script>
-        const genresData = [
-            { id: 'rock', name: 'Rock', icon: 'fa-guitar', count: '14,210', subgenres: ['Rock Nacional', 'Hard Rock', 'Indie', 'Progresivo', 'Grunge'] },
-            { id: 'metal', name: 'Metal', icon: 'fa-bolt', count: '8,450', subgenres: ['Heavy Metal', 'Thrash', 'Nu Metal', 'Sinfónico', 'Power Metal'] },
-            { id: 'cumbia', name: 'Cumbia', icon: 'fa-drum', count: '5,120', subgenres: ['Cumbia Santafesina', 'Cumbia Villera', 'Cumbia Pop', 'Cumbia Clásica'] },
-            { id: 'electronica', name: 'Electrónica', icon: 'fa-wave-square', count: '9,800', subgenres: ['Techno', 'House', 'Progressive', 'Synthwave', 'Drum & Bass'] },
-            { id: 'jazz', name: 'Jazz & Blues', icon: 'fa-music', count: '4,600', subgenres: ['Bebop', 'Smooth Jazz', 'Blues Eléctrico', 'Fusion'] }
-        ];
-
-        const artistCountries = {
-            'Charly García': 'Argentina', 'Patricio Rey': 'Argentina', 'Soda Stereo': 'Argentina',
-            'Fito Páez': 'Argentina', 'Pink Floyd': 'United Kingdom', 'Arctic Monkeys': 'United Kingdom',
-            'Metallica': 'United States of America', 'Black Sabbath': 'United Kingdom', 'Iron Maiden': 'United Kingdom',
-            'Megadeth': 'United States of America', 'Nightwish': 'Finland', 'System of a Down': 'United States of America',
-            'Los Palmeras': 'Argentina', 'Damas Gratis': 'Argentina', 'Gilda': 'Argentina',
-            'Ráfaga': 'Argentina', 'Amar Azul': 'Argentina', 'Ke Personajes': 'Argentina',
-            'Daft Punk': 'France', 'Hernán Cattáneo': 'Argentina', 'Charlotte de Witte': 'Belgium',
-            'Deadmau5': 'Canada', 'Solomun': 'Germany', 'Miles Davis': 'United States of America',
-            'John Coltrane': 'United States of America', 'B.B. King': 'United States of America',
-            'Stevie Ray Vaughan': 'United States of America', 'Herbie Hancock': 'United States of America'
-        };
-
-        const mockArtistsByGenre = {
-            rock: ['Charly García', 'Patricio Rey', 'Soda Stereo', 'Fito Páez', 'Pink Floyd', 'Arctic Monkeys'],
-            metal: ['Metallica', 'Black Sabbath', 'Iron Maiden', 'Megadeth', 'Nightwish', 'System of a Down'],
-            cumbia: ['Los Palmeras', 'Damas Gratis', 'Gilda', 'Ráfaga', 'Amar Azul', 'Ke Personajes'],
-            electronica: ['Daft Punk', 'Hernán Cattáneo', 'Charlotte de Witte', 'Deadmau5', 'Solomun'],
-            jazz: ['Miles Davis', 'John Coltrane', 'B.B. King', 'Stevie Ray Vaughan', 'Herbie Hancock']
-        };
-
-        const mockColors = ['1D1545/00F5D4', '2E1065/FF385C', '0F0926/F5F7FB', '3B0764/00F5D4', '1E1B4B/FF385C'];
-        const mockFormats = ['FLAC', 'FLAC', '320k', 'WAV', 'FLAC'];
-        const mockAdded = ['22 days ago', '22 days ago', '22 days ago', '22 days ago', '22 days ago', '27 days ago'];
-
+        let genresData = [];
         const albumsData = [];
         const tracksData = [];
 
-        (function generateMockLibrary() {
-            const curated = [
-                { id: 't1', title: 'Ecos del Horizonte (Remastered)', artist: 'Charly García', album: 'Charly García', dateAdded: '22 days ago', bpm: 125, format: 'FLAC', duration: '04:35', sec: 275, genre: 'Rock', subgenre: 'Rock Nacional', year: 1983, cover: 'https://placehold.co/240x240/1D1545/00F5D4?text=ECOS+DEL+HORIZONTE' },
-                { id: 't2', title: 'Promesas Sobre el Bidet', artist: 'Charly García', album: 'Charly García', dateAdded: '22 days ago', bpm: 120, format: 'FLAC', duration: '03:52', sec: 232, genre: 'Rock', subgenre: 'Rock Nacional', year: 1983, cover: 'https://placehold.co/240x240/1D1545/00F5D4?text=CHARLY+GARCIA' },
-                { id: 't3', title: 'No Soy Un Extraño', artist: 'Charly García', album: 'Charly García', dateAdded: '22 days ago', bpm: 125, format: 'FLAC', duration: '03:30', sec: 210, genre: 'Rock', subgenre: 'Rock Nacional', year: 1982, cover: 'https://placehold.co/240x240/1D1545/00F5D4?text=Yendo+de+la+Cama' },
-                { id: 't4', title: 'Cerca de la Revolución', artist: 'Charly García', album: 'Charly García', dateAdded: '22 days ago', bpm: 120, format: 'FLAC', duration: '03:15', sec: 195, genre: 'Rock', subgenre: 'Rock Nacional', year: 1984, cover: 'https://placehold.co/240x240/1D1545/00F5D4?text=Piano+Bar' },
-                { id: 't5', title: 'Chipi Chipi', artist: 'Charly García', album: 'Charly García', dateAdded: '22 days ago', bpm: 125, format: 'FLAC', duration: '03:15', sec: 195, genre: 'Rock', subgenre: 'Rock Nacional', year: 1994, cover: 'https://placehold.co/240x240/1D1545/00F5D4?text=La+Hija+de+la+Lagrima' },
-                { id: 't6', title: 'Cumbia Santafesina', artist: 'Los Palmeras', album: 'Los Palmeras', dateAdded: '27 days ago', bpm: 124, format: 'FLAC', duration: '04:52', sec: 292, genre: 'Cumbia', subgenre: 'Cumbia Santafesina', year: 1999, cover: 'https://placehold.co/240x240/2E1065/FF385C?text=LOS+PALMERAS' },
-                { id: 't7', title: 'Demoliendo Hoteles (Live)', artist: 'Charly García', album: 'Charly García', dateAdded: '18 days ago', bpm: 128, format: 'FLAC', duration: '03:52', sec: 232, genre: 'Rock', subgenre: 'Rock Nacional', year: 1984, cover: 'https://placehold.co/240x240/1D1545/00F5D4?text=LIVE+84' },
-                { id: 't8', title: 'Nos Siguen Pegando Abajo', artist: 'Charly García', album: 'Charly García', dateAdded: '18 days ago', bpm: 122, format: 'FLAC', duration: '03:30', sec: 210, genre: 'Rock', subgenre: 'Rock Nacional', year: 1983, cover: 'https://placehold.co/240x240/1D1545/00F5D4?text=CLICS+MODERNOS' },
-                { id: 't9', title: 'Signos', artist: 'Soda Stereo', album: 'Signos', dateAdded: '14 days ago', bpm: 124, format: 'FLAC', duration: '05:14', sec: 314, genre: 'Rock', subgenre: 'Rock Nacional', year: 1986, cover: 'https://placehold.co/240x240/2E1065/FF385C?text=SIGNOS' },
-                { id: 't10', title: 'Ji Ji Ji', artist: 'Patricio Rey', album: 'Oktubre', dateAdded: '12 days ago', bpm: 132, format: 'FLAC', duration: '05:25', sec: 325, genre: 'Rock', subgenre: 'Rock Nacional', year: 1986, cover: 'https://placehold.co/240x240/0F0926/F5F7FB?text=OKTUBRE' },
-                { id: 't11', title: '11 y 6', artist: 'Fito Páez', album: 'Giros', dateAdded: '10 days ago', bpm: 118, format: 'FLAC', duration: '04:12', sec: 252, genre: 'Rock', subgenre: 'Rock Nacional', year: 1985, cover: 'https://placehold.co/240x240/1E1B4B/00F5D4?text=GIROS' }
-            ];
-
-            curated.forEach((c, idx) => {
-                const albId = `alb_c_${idx + 1}`;
-                const country = artistCountries[c.artist] || 'Argentina';
-                albumsData.push({ id: albId, title: c.album, artist: c.artist, year: c.year, genre: c.genre.toLowerCase(), subgenre: c.subgenre, cover: c.cover, country });
-                tracksData.push({ ...c, albumId: albId, country, path: `/Music/${c.genre}/${c.artist}/${c.album}/${c.title}.flac` });
-            });
-
-            let albCounter = 1;
-            let trackCounter = curated.length + 1;
-            const words = ['Pulso', 'Horizonte', 'Noche', 'Vértigo', 'Eco', 'Frecuencia'];
-
-            genresData.forEach(g => {
-                mockArtistsByGenre[g.id].forEach((artist, aIdx) => {
-                    const subgenre = g.subgenres[aIdx % g.subgenres.length];
-                    const year = 1978 + ((albCounter * 5) % 45);
-                    const color = mockColors[albCounter % mockColors.length];
-                    const albTitle = `${words[albCounter % words.length]} ${year}`;
-                    const albId = `alb_${albCounter++}`;
-                    const cover = `https://placehold.co/240x240/${color}?text=${encodeURIComponent(albTitle)}`;
-                    const country = artistCountries[artist] || 'United States of America';
-
-                    albumsData.push({ id: albId, title: albTitle, artist, year, genre: g.id, subgenre, cover, country });
-
-                    for (let t = 1; t <= 4; t++) {
-                        const sec = 185 + ((trackCounter * 19) % 210);
-                        const title = `${words[(trackCounter + t) % words.length]} Vol. ${t}`;
-                        const format = mockFormats[trackCounter % mockFormats.length];
-                        tracksData.push({
-                            id: `t${trackCounter}`, title, artist, album: albTitle, albumId: albId,
-                            dateAdded: mockAdded[trackCounter % mockAdded.length],
-                            bpm: 95 + ((trackCounter * 7) % 55),
-                            format, duration: formatTime(sec), sec,
-                            genre: g.name, subgenre, year, cover, country,
-                            path: `/Music/${g.name}/${artist}/${albTitle}/${title}.${format.toLowerCase()}`
-                        });
-                        trackCounter++;
-                    }
-                });
-            });
-        })();
-
         // Registro persistente de reproducciones (back local)
-        const defaultPlayStats = { t1: 18, t2: 12, t3: 9, t7: 14, t9: 11, t10: 8, t16: 6, t12: 5, t6: 3 };
         function loadPlayStats() {
             try {
                 const raw = localStorage.getItem('moenamp_play_stats_v1');
-                return raw ? JSON.parse(raw) : { ...defaultPlayStats };
-            } catch { return { ...defaultPlayStats }; }
+                return raw ? JSON.parse(raw) : {};
+            } catch { return {}; }
         }
         function persistPlayStats() {
             try { localStorage.setItem('moenamp_play_stats_v1', JSON.stringify(state.playStats)); } catch {}
@@ -737,19 +652,11 @@
         }
         function getTrackPlays(trackId) { return state.playStats[trackId] || 0; }
 
-        const defaultPlaylists = [
-            { id: 'pl1', title: 'Clásicos Nacionales', trackIds: ['t1', 't2', 't3', 't4', 't5', 't6', 't9', 't10', 't11'] },
-            { id: 'pl2', title: 'Techno 90s', trackIds: ['t16', 't17', 't18', 't19'] },
-            { id: 'pl3', title: 'Metal', trackIds: ['t12', 't13', 't14', 't15'] },
-            { id: 'pl4', title: 'Late Night Mix', trackIds: ['t7', 't8', 't20', 't21'] },
-            { id: 'pl5', title: 'Cumbia Santafesina', trackIds: ['t6', 't22', 't23'] }
-        ];
-
         function loadPlaylists() {
             try {
                 const raw = localStorage.getItem('moenamp_playlists_v1');
-                return raw ? JSON.parse(raw) : defaultPlaylists;
-            } catch { return defaultPlaylists; }
+                return raw ? JSON.parse(raw) : [];
+            } catch { return []; }
         }
         function persistPlaylists() {
             try { localStorage.setItem('moenamp_playlists_v1', JSON.stringify(state.savedPlaylists)); } catch {}
@@ -757,26 +664,20 @@
 
         const smartFilterDefs = [
             { id: 'sf1', title: 'FLAC Lossless', icon: 'fa-music', badgeClass: 'bg-moen-cyan/15 text-moen-cyan border-moen-cyan/30', filter: t => t.format === 'FLAC' },
-            { id: 'sf2', title: 'High BPM > 125', icon: 'fa-arrow-trend-up', badgeClass: 'bg-moen-violet/25 text-purple-300 border-moen-violet/40', filter: t => t.bpm > 125 },
-            { id: 'sf3', title: '80s Gems', icon: 'fa-star', badgeClass: 'bg-moen-coral/20 text-moen-coral border-moen-coral/35', filter: t => t.year >= 1980 && t.year < 1990 },
+            { id: 'sf2', title: 'MP3 / M4A', icon: 'fa-compact-disc', badgeClass: 'bg-moen-violet/25 text-purple-300 border-moen-violet/40', filter: t => t.format === 'MP3' || t.format === 'M4A' },
+            { id: 'sf3', title: 'WAV', icon: 'fa-wave-square', badgeClass: 'bg-moen-coral/20 text-moen-coral border-moen-coral/35', filter: t => t.format === 'WAV' },
             { id: 'sf4', title: 'Unplayed', icon: 'fa-circle-play', badgeClass: 'bg-white/10 text-moen-light border-white/20', filter: t => getTrackPlays(t.id) === 0 }
-        ];
-
-        const recommendationsData = [
-            { id: 't9', title: 'Signos', subtitle: 'Soda Stereo — Signos', cover: 'https://placehold.co/80x80/2E1065/FF385C?text=SIGNOS' },
-            { id: 't10', title: 'Patricio Rey — Oktubre', subtitle: 'Patricio Rey — Oktubre', cover: 'https://placehold.co/80x80/0F0926/F5F7FB?text=OKTUBRE' },
-            { id: 't11', title: 'Fito Páez — Giros', subtitle: 'Fito Páez — Giros', cover: 'https://placehold.co/80x80/1E1B4B/00F5D4?text=GIROS' }
         ];
 
         let state = {
             currentView: 'library',
-            activeNavType: 'playlist',
-            activeNavId: 'pl1',
+            activeNavType: 'section',
+            activeNavId: 'tracks',
             searchQuery: '',
-            queue: ['t7', 't8', 't5'],
+            queue: [],
             savedPlaylists: loadPlaylists(),
             playStats: loadPlayStats(),
-            selectedGenreId: 'rock',
+            selectedGenreId: null,
             selectedSubgenre: null,
             selectedArtist: null,
             selectedAlbumId: null,
@@ -786,11 +687,40 @@
             treemapFilters: { genre: [], format: [], decade: [] },
             rankingMode: 'most',
             rankingEntity: 'tracks',
-            editingTrackId: 't1',
-            player: { currentTrack: null, isPlaying: true, shuffle: false, repeat: false, progressSec: 102, interval: null }
+            editingTrackId: null,
+            totalBytes: 0,
+            player: { currentTrack: null, isPlaying: false, shuffle: false, repeat: false, volume: 75, progressSec: 0, interval: null }
         };
 
         
+        
+        const audioEngine = new Audio();
+        audioEngine.volume = 0.75;
+
+        audioEngine.addEventListener('loadedmetadata', () => {
+            const track = state.player.currentTrack;
+            if (track && track.audioUrl && isFinite(audioEngine.duration)) {
+                track.sec = Math.max(1, Math.floor(audioEngine.duration));
+                track.duration = formatTime(track.sec);
+                document.getElementById('player-total-time').textContent = track.duration;
+                renderCurrentLibraryTable();
+            }
+        });
+
+        audioEngine.addEventListener('timeupdate', () => {
+            const track = state.player.currentTrack;
+            if (!track || !track.audioUrl) return;
+            const cur = Math.floor(audioEngine.currentTime);
+            const dur = Math.max(1, track.sec || Math.floor(audioEngine.duration) || 1);
+            state.player.progressSec = cur;
+            document.getElementById('player-progress-bar').style.width = `${Math.min(100, (cur / dur) * 100)}%`;
+            document.getElementById('player-current-time').textContent = formatTime(cur);
+        });
+
+        audioEngine.addEventListener('ended', () => {
+            nextTrack();
+        });
+
         function toggleTheme() {
             const htmlEl = document.documentElement;
             const isDark = htmlEl.classList.toggle('dark');
@@ -823,10 +753,16 @@
         })();
 
         window.onload = () => {
-            const initialTrack = tracksData.find(t => t.id === 't1') || tracksData[0];
-            state.player.currentTrack = initialTrack;
-            updateStageUI(initialTrack, false);
-            startProgressTimer();
+            document.getElementById('player-title').textContent = 'Sin canción seleccionada';
+            document.getElementById('player-artist').textContent = 'Definí tu carpeta local para empezar';
+            document.getElementById('player-album-sub').textContent = 'Compatible con MP3, FLAC, WAV, M4A, OGG';
+            document.getElementById('player-format-text').textContent = 'LOCAL';
+            document.getElementById('player-plays-count').textContent = '0 plays';
+            document.getElementById('player-current-time').textContent = '00:00';
+            document.getElementById('player-total-time').textContent = '00:00';
+            document.getElementById('player-progress-bar').style.width = '0%';
+            document.getElementById('btn-play').innerHTML = '<i class="fa-solid fa-play text-xs ml-0.5"></i>';
+            document.getElementById('stage-waveform').classList.add('wave-paused');
 
             renderLibraryNav();
             renderCurrentLibraryTable();
@@ -838,9 +774,9 @@
             renderArtists();
             renderAlbums();
             renderTracks();
-
             renderEditTrackList();
-            loadTrackIntoEditor('t1');
+
+            checkSavedFolderHandle();
         };
 
         function switchView(view) {
@@ -913,7 +849,13 @@
             const tracks = getVisibleLibraryTracks();
             const tbody = document.getElementById('library-track-table');
             if (tracks.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="7" class="py-10 text-center text-moen-muted text-xs">No tracks found.</td></tr>`;
+                tbody.innerHTML = `<tr><td colspan="7" class="py-12 text-center text-moen-muted text-xs">
+                    <i class="fa-solid fa-folder-open text-2xl text-moen-cyan/70 mb-2 block"></i>
+                    <p class="mb-3">No hay canciones cargadas todavía.</p>
+                    <button onclick="pickLocalFolder()" class="px-4 py-1.5 rounded-full moen-gradient text-moen-navy font-bold text-xs hover:opacity-90 transition-opacity">
+                        Elegir carpeta de música
+                    </button>
+                </td></tr>`;
                 return;
             }
             tbody.innerHTML = tracks.map((t, idx) => {
@@ -969,12 +911,20 @@
         function clearQueue() { state.queue = []; renderQueue(); }
 
         function renderSuggestions() {
-            document.getElementById('suggestions-list').innerHTML = recommendationsData.map(item => `
+            const container = document.getElementById('suggestions-list');
+            if (tracksData.length === 0) {
+                container.innerHTML = `<p class="text-[11px] text-moen-muted text-center py-4">Cargá tu carpeta para ver sugerencias</p>`;
+                return;
+            }
+            const cur = state.player.currentTrack;
+            const pool = tracksData.filter(t => (!cur || t.id !== cur.id) && !state.queue.includes(t.id));
+            const picks = pool.slice(0, 4);
+            container.innerHTML = picks.map(item => `
                 <div class="flex items-center gap-2.5 p-2 rounded-xl bg-moen-elevated/60 border border-moen-border hover:border-moen-cyan/40 transition-colors">
                     <img src="${item.cover}" alt="${item.title}" class="w-11 h-11 rounded-md object-cover shrink-0">
                     <div class="min-w-0 flex-1">
                         <p class="text-xs font-semibold text-white truncate">${item.title}</p>
-                        <p class="text-[10px] text-moen-muted truncate mb-1.5">${item.subtitle}</p>
+                        <p class="text-[10px] text-moen-muted truncate mb-1.5">${item.artist} — ${item.album}</p>
                         <button onclick="addRecommendationToMix('${item.id}')" class="px-2.5 py-0.5 rounded-md bg-moen-surface hover:bg-moen-hover border border-white/10 text-[10px] font-medium text-moen-cyan transition-colors">
                             + Add to Mix
                         </button>
@@ -1013,7 +963,7 @@
             clearInterval(state.player.interval);
             state.player.interval = setInterval(() => {
                 const track = state.player.currentTrack;
-                if (!state.player.isPlaying || !track) return;
+                if (!state.player.isPlaying || !track || track.audioUrl) return;
                 state.player.progressSec++;
                 if (state.player.progressSec >= track.sec) { nextTrack(); return; }
                 document.getElementById('player-progress-bar').style.width = `${(state.player.progressSec / track.sec) * 100}%`;
@@ -1027,14 +977,33 @@
             recordPlay(trackId);
             state.player.currentTrack = track;
             state.player.isPlaying = true;
+            if (track.audioUrl) {
+                audioEngine.src = track.audioUrl;
+                audioEngine.volume = state.player.volume / 100;
+                audioEngine.play().catch(err => {
+                    console.warn('Audio play error:', err);
+                    showToast('No se pudo reproducir el archivo');
+                });
+            } else {
+                audioEngine.pause();
+                audioEngine.removeAttribute('src');
+            }
             updateStageUI(track, true);
             renderCurrentLibraryTable();
             renderTracks();
         }
 
         function togglePlay() {
+            const track = state.player.currentTrack;
             state.player.isPlaying = !state.player.isPlaying;
-            updateStageUI(state.player.currentTrack, false);
+            if (track && track.audioUrl) {
+                if (state.player.isPlaying) {
+                    audioEngine.play().catch(() => {});
+                } else {
+                    audioEngine.pause();
+                }
+            }
+            updateStageUI(track, false);
             renderCurrentLibraryTable();
             renderTracks();
         }
@@ -1061,13 +1030,19 @@
             if (!track) return;
             const rect = event.currentTarget.getBoundingClientRect();
             const pct = Math.max(0, Math.min(1, (event.clientX - rect.left) / rect.width));
-            state.player.progressSec = Math.floor(pct * track.sec);
+            const targetSec = Math.floor(pct * track.sec);
+            state.player.progressSec = targetSec;
+            if (track.audioUrl && isFinite(audioEngine.duration)) {
+                audioEngine.currentTime = pct * audioEngine.duration;
+            }
             document.getElementById('player-progress-bar').style.width = `${pct * 100}%`;
-            document.getElementById('player-current-time').textContent = formatTime(state.player.progressSec);
+            document.getElementById('player-current-time').textContent = formatTime(targetSec);
         }
 
         function setVolume(val) {
             const v = Number(val);
+            state.player.volume = v;
+            audioEngine.volume = v / 100;
             const icon = document.getElementById('volume-icon');
             if (v === 0) icon.className = 'fa-solid fa-volume-xmark text-[11px] text-moen-muted';
             else if (v < 50) icon.className = 'fa-solid fa-volume-low text-[11px] text-moen-muted';
@@ -1402,25 +1377,214 @@
             showToast('Metadata actualizada');
         }
 
+
+        // ==================== CARPETA LOCAL REAL (WINDOWS / MAC) ====================
+        function openMoenampDB() {
+            return new Promise((resolve, reject) => {
+                const req = indexedDB.open('moenamp_fs_db', 1);
+                req.onupgradeneeded = () => req.result.createObjectStore('handles');
+                req.onsuccess = () => resolve(req.result);
+                req.onerror = () => reject(req.error);
+            });
+        }
+
+        async function saveDirectoryHandle(handle) {
+            try {
+                const db = await openMoenampDB();
+                const tx = db.transaction('handles', 'readwrite');
+                tx.objectStore('handles').put(handle, 'music_root');
+            } catch (e) { console.warn('IndexedDB save failed', e); }
+        }
+
+        async function getSavedDirectoryHandle() {
+            try {
+                const db = await openMoenampDB();
+                return await new Promise((resolve) => {
+                    const tx = db.transaction('handles', 'readonly');
+                    const req = tx.objectStore('handles').get('music_root');
+                    req.onsuccess = () => resolve(req.result || null);
+                    req.onerror = () => resolve(null);
+                });
+            } catch { return null; }
+        }
+
+        async function checkSavedFolderHandle() {
+            const handle = await getSavedDirectoryHandle();
+            if (handle) {
+                const btn = document.getElementById('btn-reconnect-folder');
+                const lbl = document.getElementById('reconnect-folder-name');
+                if (btn && lbl) {
+                    lbl.textContent = `Reconectar: ${handle.name}`;
+                    btn.classList.remove('hidden');
+                }
+            }
+        }
+
+        async function reconnectSavedFolder() {
+            const handle = await getSavedDirectoryHandle();
+            if (!handle) return pickLocalFolder();
+            try {
+                const perm = await handle.requestPermission({ mode: 'read' });
+                if (perm === 'granted') {
+                    await loadFromDirectoryHandle(handle);
+                    document.getElementById('btn-reconnect-folder').classList.add('hidden');
+                } else {
+                    showToast('Permiso denegado para leer la carpeta');
+                }
+            } catch (e) {
+                console.warn(e);
+                pickLocalFolder();
+            }
+        }
+
+        async function pickLocalFolder() {
+            if (window.showDirectoryPicker) {
+                try {
+                    const handle = await window.showDirectoryPicker({ mode: 'read' });
+                    await saveDirectoryHandle(handle);
+                    await loadFromDirectoryHandle(handle);
+                    document.getElementById('btn-reconnect-folder').classList.add('hidden');
+                    return;
+                } catch (e) {
+                    if (e.name === 'AbortError') return;
+                    console.warn('showDirectoryPicker fallback:', e);
+                }
+            }
+            document.getElementById('folder-picker').click();
+        }
+
+        async function loadFromDirectoryHandle(dirHandle) {
+            showToast(`Leyendo carpeta "${dirHandle.name}"...`);
+            const collected = [];
+            async function walk(handle, prefix) {
+                for await (const entry of handle.values()) {
+                    const rel = prefix ? `${prefix}/${entry.name}` : entry.name;
+                    if (entry.kind === 'file') {
+                        const file = await entry.getFile();
+                        collected.push({ file, relPath: `${dirHandle.name}/${rel}` });
+                    } else if (entry.kind === 'directory') {
+                        await walk(entry, rel);
+                    }
+                }
+            }
+            await walk(dirHandle, '');
+            importLocalFiles(collected, dirHandle.name);
+        }
+
         function handleFolderSelect(event) {
             const files = Array.from(event.target.files || []);
-            const treeContainer = document.getElementById('folder-tree');
             if (!files.length) return;
-            const root = {};
-            files.forEach(file => {
-                const parts = (file.webkitRelativePath || file.name).split('/');
-                let curr = root;
-                parts.forEach((part, idx) => { if (!curr[part]) curr[part] = idx === parts.length - 1 ? null : {}; curr = curr[part]; });
+            const collected = files.map(file => ({ file, relPath: file.webkitRelativePath || file.name }));
+            const rootName = (collected[0].relPath.split('/')[0]) || 'Carpeta Local';
+            importLocalFiles(collected, rootName);
+        }
+
+        function importLocalFiles(collected, rootName) {
+            const audioExts = /\.(mp3|flac|wav|m4a|aac|ogg|opus|webm)$/i;
+            const audioItems = collected.filter(item => audioExts.test(item.file.name));
+
+            tracksData.length = 0;
+            albumsData.length = 0;
+            genresData = [];
+            state.totalBytes = 0;
+
+            const genreMap = {};
+            const albumMap = {};
+            const rootTree = {};
+            const fileTrackMap = {};
+
+            audioItems.forEach(({ file, relPath }, idx) => {
+                state.totalBytes += file.size || 0;
+                const parts = relPath.split('/');
+                let curr = rootTree;
+                parts.forEach((part, i) => {
+                    if (!curr[part]) curr[part] = i === parts.length - 1 ? relPath : {};
+                    curr = curr[part];
+                });
+
+                const ext = (file.name.split('.').pop() || 'AUDIO').toUpperCase();
+                const cleanTitle = file.name.replace(/\.[^/.]+$/, '');
+                // Estructura típica: Root/Genero/Artista/Album/track.mp3 o Root/Artista/Album/track.mp3
+                const genreName = parts.length >= 5 ? parts[1] : 'Local';
+                const artist = parts.length >= 4 ? parts[parts.length - 3] : (parts.length >= 3 ? parts[1] : 'Artista Desconocido');
+                const album = parts.length >= 3 ? parts[parts.length - 2] : rootName;
+                const genreId = genreName.toLowerCase().replace(/\W+/g, '_');
+                const albId = 'alb_' + (artist + '_' + album).toLowerCase().replace(/\W+/g, '_');
+                const trackId = 'loc_' + idx + '_' + cleanTitle.slice(0, 12).replace(/\W+/g, '');
+                const audioUrl = URL.createObjectURL(file);
+                const cover = `https://placehold.co/240x240/1D1545/00F5D4?text=${encodeURIComponent(album.slice(0, 14))}`;
+
+                if (!genreMap[genreId]) {
+                    genreMap[genreId] = { id: genreId, name: genreName, icon: 'fa-music', count: 0, subgenres: new Set() };
+                }
+                genreMap[genreId].count++;
+                genreMap[genreId].subgenres.add(genreName);
+
+                if (!albumMap[albId]) {
+                    albumMap[albId] = { id: albId, title: album, artist, year: new Date(file.lastModified || Date.now()).getFullYear(), genre: genreId, subgenre: genreName, cover, country: 'Argentina' };
+                    albumsData.push(albumMap[albId]);
+                }
+
+                tracksData.push({
+                    id: trackId,
+                    title: cleanTitle,
+                    artist,
+                    album,
+                    albumId: albId,
+                    dateAdded: new Date(file.lastModified || Date.now()).toLocaleDateString('es-AR'),
+                    bpm: 120,
+                    format: ext,
+                    duration: '--:--',
+                    sec: 180,
+                    genre: genreName,
+                    subgenre: genreName,
+                    year: new Date(file.lastModified || Date.now()).getFullYear(),
+                    cover,
+                    country: 'Argentina',
+                    path: '/' + relPath,
+                    audioUrl
+                });
+                fileTrackMap[relPath] = trackId;
             });
+
+            genresData = Object.values(genreMap).map(g => ({ ...g, count: String(g.count), subgenres: Array.from(g.subgenres) }));
+            state.selectedGenreId = genresData[0]?.id || null;
+
+            // Actualizar UI de árbol en Edit
+            const treeContainer = document.getElementById('folder-tree');
             function buildTreeHTML(node, depth = 0) {
                 return Object.entries(node).map(([name, child]) => {
                     const pad = depth * 12;
-                    if (child === null) return `<div style="padding-left:${pad}px" class="py-1 text-moen-muted hover:text-white truncate flex items-center gap-1.5"><i class="fa-solid fa-file-audio text-[10px] text-moen-cyan"></i><span class="truncate">${name}</span></div>`;
+                    if (typeof child === 'string') {
+                        const tid = fileTrackMap[child];
+                        return `<div onclick="loadTrackIntoEditor('${tid}'); playTrack('${tid}')" style="padding-left:${pad}px" class="py-1 text-moen-muted hover:text-moen-cyan cursor-pointer truncate flex items-center gap-1.5"><i class="fa-solid fa-file-audio text-[10px] text-moen-cyan"></i><span class="truncate">${name}</span></div>`;
+                    }
                     return `<div style="padding-left:${pad}px" class="py-1 font-semibold text-white flex items-center gap-1.5"><i class="fa-solid fa-folder text-[10px] text-moen-coral"></i><span class="truncate">${name}</span></div>` + buildTreeHTML(child, depth + 1);
                 }).join('');
             }
-            treeContainer.innerHTML = buildTreeHTML(root);
-            showToast(`${files.length} archivos leídos`);
+            treeContainer.innerHTML = tracksData.length
+                ? buildTreeHTML(rootTree)
+                : '<p class="text-xs text-moen-muted text-center py-6">No se encontraron archivos de audio compatibles.</p>';
+
+            // Actualizar etiquetas de tamaño y cantidad
+            const mb = (state.totalBytes / (1024 * 1024));
+            const sizeStr = mb > 1024 ? `${(mb / 1024).toFixed(2)} GB` : `${mb.toFixed(1)} MB`;
+            document.getElementById('collection-size-label').textContent = sizeStr;
+            document.getElementById('collection-tracks-label').textContent = `${rootName} — ${tracksData.length} tracks`;
+            document.getElementById('local-drive-label').textContent = rootName;
+            document.getElementById('local-drive-count').textContent = tracksData.length;
+
+            selectLibrarySection('tracks');
+            renderSuggestions();
+            renderGenreTree();
+            renderSubgenres();
+            renderArtists();
+            renderAlbums();
+            renderTracks();
+            renderEditTrackList();
+            if (tracksData.length > 0) loadTrackIntoEditor(tracksData[0].id);
+
+            showToast(`${tracksData.length} canciones cargadas desde "${rootName}"`);
         }
 
         function formatTime(sec) { const m = Math.floor(sec / 60); const s = sec % 60; return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`; }
