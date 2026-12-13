@@ -222,82 +222,107 @@
             <!-- COLUMNA CENTRAL -->
             <div class="flex-1 flex flex-col overflow-hidden min-w-0 bg-moen-navy">
                 <div class="px-4 pt-3 pb-2 shrink-0">
-                    <div class="stage-glow rounded-xl border border-white/10 p-5 flex items-center justify-between gap-5 relative overflow-hidden">
-                        <div class="flex items-center gap-5 min-w-0">
-                            <img id="player-cover" src="https://placehold.co/240x240/1D1545/00F5D4?text=ECOS+DEL+HORIZONTE" alt="Cover"
-                                class="w-32 h-32 sm:w-40 sm:h-40 rounded-xl object-cover border border-white/20 shadow-2xl shrink-0 transition-all duration-300">
+                    <div class="stage-glow rounded-2xl border border-white/10 p-5 sm:p-6 flex flex-col md:flex-row items-center justify-between gap-6 relative overflow-hidden shadow-2xl">
+                        <!-- Izquierda: Onda simétrica grande + Barra de progreso + Tiempos + Controles -->
+                        <div class="flex-1 w-full flex flex-col justify-between gap-4 min-w-0">
+                            <!-- Onda simétrica grande degradado violeta -> cyan -->
+                            <div id="stage-waveform" class="flex items-center justify-between gap-[3px] sm:gap-1 h-20 sm:h-24 w-full px-1">
+                                <span class="wave-bar flex-1 max-w-[4px] h-3 rounded-full bg-gradient-to-t from-moen-violet to-indigo-400" style="animation-delay:0.05s"></span>
+                                <span class="wave-bar flex-1 max-w-[4px] h-6 rounded-full bg-gradient-to-t from-moen-violet to-indigo-400" style="animation-delay:0.12s"></span>
+                                <span class="wave-bar flex-1 max-w-[4px] h-10 rounded-full bg-gradient-to-t from-moen-violet to-blue-400" style="animation-delay:0.20s"></span>
+                                <span class="wave-bar flex-1 max-w-[4px] h-7 rounded-full bg-gradient-to-t from-moen-violet to-blue-400" style="animation-delay:0.28s"></span>
+                                <span class="wave-bar flex-1 max-w-[4px] h-14 rounded-full bg-gradient-to-t from-moen-violet to-sky-400" style="animation-delay:0.15s"></span>
+                                <span class="wave-bar flex-1 max-w-[4px] h-18 rounded-full bg-gradient-to-t from-indigo-500 to-sky-400" style="animation-delay:0.22s"></span>
+                                <span class="wave-bar flex-1 max-w-[4px] h-11 rounded-full bg-gradient-to-t from-indigo-500 to-sky-400" style="animation-delay:0.32s"></span>
+                                <span class="wave-bar flex-1 max-w-[4px] h-8 rounded-full bg-gradient-to-t from-blue-500 to-cyan-300" style="animation-delay:0.18s"></span>
+                                <span class="wave-bar flex-1 max-w-[4px] h-16 rounded-full bg-gradient-to-t from-blue-500 to-moen-cyan" style="animation-delay:0.08s"></span>
+                                <span class="wave-bar flex-1 max-w-[4px] h-20 rounded-full bg-gradient-to-t from-blue-500 to-moen-cyan" style="animation-delay:0.25s"></span>
+                                <span class="wave-bar flex-1 max-w-[4px] h-24 rounded-full bg-gradient-to-t from-indigo-500 to-moen-cyan" style="animation-delay:0.35s"></span>
+                                <span class="wave-bar flex-1 max-w-[4px] h-16 rounded-full bg-gradient-to-t from-blue-500 to-moen-cyan" style="animation-delay:0.14s"></span>
+                                <span class="wave-bar flex-1 max-w-[4px] h-9 rounded-full bg-gradient-to-t from-blue-500 to-cyan-300" style="animation-delay:0.29s"></span>
+                                <span class="wave-bar flex-1 max-w-[4px] h-12 rounded-full bg-gradient-to-t from-sky-500 to-moen-cyan" style="animation-delay:0.19s"></span>
+                                <span class="wave-bar flex-1 max-w-[4px] h-20 rounded-full bg-gradient-to-t from-sky-500 to-moen-cyan" style="animation-delay:0.09s"></span>
+                                <span class="wave-bar flex-1 max-w-[4px] h-24 rounded-full bg-gradient-to-t from-teal-400 to-moen-cyan" style="animation-delay:0.27s"></span>
+                                <span class="wave-bar flex-1 max-w-[4px] h-18 rounded-full bg-gradient-to-t from-teal-400 to-moen-cyan" style="animation-delay:0.37s"></span>
+                                <span class="wave-bar flex-1 max-w-[4px] h-12 rounded-full bg-gradient-to-t from-teal-400 to-moen-cyan" style="animation-delay:0.16s"></span>
+                                <span class="wave-bar flex-1 max-w-[4px] h-7 rounded-full bg-gradient-to-t from-teal-400 to-moen-cyan" style="animation-delay:0.24s"></span>
+                                <span class="wave-bar flex-1 max-w-[4px] h-11 rounded-full bg-gradient-to-t from-teal-400 to-moen-cyan" style="animation-delay:0.31s"></span>
+                                <span class="wave-bar flex-1 max-w-[4px] h-15 rounded-full bg-gradient-to-t from-teal-400 to-moen-cyan" style="animation-delay:0.11s"></span>
+                                <span class="wave-bar flex-1 max-w-[4px] h-9 rounded-full bg-gradient-to-t from-teal-400 to-moen-cyan" style="animation-delay:0.21s"></span>
+                                <span class="wave-bar flex-1 max-w-[4px] h-5 rounded-full bg-gradient-to-t from-teal-400 to-moen-cyan" style="animation-delay:0.33s"></span>
+                                <span class="wave-bar flex-1 max-w-[4px] h-3 rounded-full bg-gradient-to-t from-teal-400 to-moen-cyan" style="animation-delay:0.40s"></span>
+                            </div>
 
-                            <div class="min-w-0">
-                                <h1 id="player-title" class="text-xl sm:text-3xl font-bold text-white tracking-tight leading-snug">
-                                    Ecos del Horizonte (Remastered)
-                                </h1>
-                                <p id="player-artist" class="text-sm sm:text-base text-white/80 mt-1 truncate">Charly García</p>
-                                <p id="player-album-sub" class="text-xs text-moen-muted mt-0.5 truncate">Charly García • 1983</p>
+                            <!-- Barra de progreso + tiempos -->
+                            <div class="flex flex-col gap-1.5">
+                                <div onclick="seekTrack(event)" class="w-full h-1.5 bg-white/15 rounded-full cursor-pointer relative flex items-center group">
+                                    <div id="player-progress-bar" class="h-full moen-gradient rounded-full relative" style="width: 0%;">
+                                        <span class="w-3.5 h-3.5 rounded-full bg-white shadow-md ring-2 ring-moen-violet/40 absolute right-0 top-1/2 translate-x-1/2 -translate-y-1/2 transition-transform group-hover:scale-110"></span>
+                                    </div>
+                                </div>
+                                <div class="flex items-center justify-between text-[11px] font-medium text-white/75 tabular-nums">
+                                    <span id="player-current-time">00:00</span>
+                                    <div class="flex items-center gap-2 text-[10px] text-moen-muted">
+                                        <span id="player-format-text" class="px-1.5 py-0.5 rounded bg-black/30 text-moen-cyan">LOCAL</span>
+                                        <span id="player-plays-count">0 plays</span>
+                                    </div>
+                                    <span id="player-total-time">00:00</span>
+                                </div>
+                            </div>
 
-                                <div class="mt-3 flex items-center gap-2">
-                                    <span id="player-format-badge" class="inline-flex items-center gap-1.5 text-[11px] font-medium px-2.5 py-0.5 rounded-md bg-black/45 text-moen-cyan border border-moen-cyan/30">
-                                        <i class="fa-solid fa-music text-[10px]"></i>
-                                        <span id="player-format-text">FLAC 24-bit / 96kHz</span>
-                                    </span>
-                                    <span id="player-plays-badge" class="inline-flex items-center gap-1 text-[11px] font-medium px-2 py-0.5 rounded-md bg-black/40 text-moen-coral border border-moen-coral/30">
-                                        <i class="fa-solid fa-fire text-[10px]"></i>
-                                        <span id="player-plays-count">0</span>
-                                    </span>
+                            <!-- Fila de controles centrada con botón central Play/Pause circular blanco -->
+                            <div class="flex items-center justify-between px-2 pt-0.5">
+                                <button onclick="toggleShuffle()" id="btn-shuffle" class="text-white/65 hover:text-white transition-colors p-1.5" title="Aleatorio">
+                                    <i class="fa-solid fa-shuffle text-sm"></i>
+                                </button>
+
+                                <div class="flex items-center gap-6 sm:gap-8">
+                                    <button onclick="prevTrack()" class="text-white hover:text-moen-cyan transition-colors p-1.5" title="Anterior">
+                                        <i class="fa-solid fa-backward-step text-lg"></i>
+                                    </button>
+                                    <button onclick="togglePlay()" id="btn-play" class="w-12 h-12 rounded-full bg-white text-[#0F0926] flex items-center justify-center transition-transform hover:scale-105 shadow-xl shadow-black/40">
+                                        <i class="fa-solid fa-play text-base ml-0.5"></i>
+                                    </button>
+                                    <button onclick="nextTrack()" class="text-white hover:text-moen-cyan transition-colors p-1.5" title="Siguiente">
+                                        <i class="fa-solid fa-forward-step text-lg"></i>
+                                    </button>
+                                </div>
+
+                                <div class="flex items-center gap-2">
+                                    <button onclick="toggleRepeat()" id="btn-repeat" class="text-white/65 hover:text-white transition-colors p-1.5" title="Repetir">
+                                        <i class="fa-solid fa-repeat text-sm"></i>
+                                    </button>
+                                    <div class="hidden xl:flex items-center gap-1.5 ml-1">
+                                        <i id="volume-icon" class="fa-solid fa-volume-high text-[11px] text-white/70"></i>
+                                        <input id="volume-slider" type="range" min="0" max="100" value="75" oninput="setVolume(this.value)"
+                                            class="w-14 accent-moen-cyan h-1 bg-white/20 rounded-lg cursor-pointer">
+                                    </div>
                                 </div>
                             </div>
                         </div>
 
-                        <div id="stage-waveform" class="hidden md:flex items-center justify-center gap-[3px] h-16 pr-2 shrink-0">
-                            <span class="wave-bar w-[3px] h-4 rounded-full bg-moen-violet" style="animation-delay: 0.05s;"></span>
-                            <span class="wave-bar w-[3px] h-6 rounded-full bg-moen-violet" style="animation-delay: 0.15s;"></span>
-                            <span class="wave-bar w-[3px] h-10 rounded-full bg-moen-cyan" style="animation-delay: 0.25s;"></span>
-                            <span class="wave-bar w-[3px] h-7 rounded-full bg-moen-cyan" style="animation-delay: 0.35s;"></span>
-                            <span class="wave-bar w-[3px] h-12 rounded-full bg-moen-cyan" style="animation-delay: 0.12s;"></span>
-                            <span class="wave-bar w-[3px] h-14 rounded-full bg-moen-coral" style="animation-delay: 0.22s;"></span>
-                            <span class="wave-bar w-[3px] h-8 rounded-full bg-moen-cyan" style="animation-delay: 0.32s;"></span>
-                            <span class="wave-bar w-[3px] h-12 rounded-full bg-moen-cyan" style="animation-delay: 0.18s;"></span>
-                            <span class="wave-bar w-[3px] h-9 rounded-full bg-moen-violet" style="animation-delay: 0.28s;"></span>
-                            <span class="wave-bar w-[3px] h-6 rounded-full bg-moen-violet" style="animation-delay: 0.08s;"></span>
-                            <span class="wave-bar w-[3px] h-4 rounded-full bg-moen-violet" style="animation-delay: 0.40s;"></span>
-                        </div>
-                    </div>
+                        <!-- Derecha: Tarjeta Glassmorphism apilada con portada cuadrada grande, título, artista y corazón -->
+                        <div class="relative shrink-0 pr-2.5">
+                            <!-- Tarjeta apilada detrás -->
+                            <div class="absolute top-2.5 right-0 w-44 sm:w-48 h-[calc(100%-20px)] rounded-2xl bg-white/10 border border-white/15 backdrop-blur-md pointer-events-none"></div>
 
-                    <div class="pt-3 pb-1 flex flex-col gap-2">
-                        <div onclick="seekTrack(event)" class="w-full h-1.5 bg-white/15 rounded-full cursor-pointer relative flex items-center group">
-                            <div id="player-progress-bar" class="h-full moen-gradient rounded-full relative" style="width: 38%;">
-                                <span class="w-3 h-3 rounded-full bg-moen-cyan shadow ring-2 ring-black/40 absolute right-0 top-1/2 translate-x-1/2 -translate-y-1/2 transition-transform group-hover:scale-110"></span>
-                            </div>
-                        </div>
+                            <!-- Tarjeta principal -->
+                            <div class="relative w-44 sm:w-48 rounded-2xl bg-white/12 border border-white/20 backdrop-blur-xl p-2.5 shadow-2xl flex flex-col gap-2.5">
+                                <img id="player-cover" src="https://placehold.co/240x240/1D1545/00F5D4?text=MOENAMP" alt="Cover"
+                                    class="w-full aspect-square rounded-xl object-cover border border-white/15 shadow-lg">
 
-                        <div class="flex items-center justify-between gap-2 text-[11px] text-moen-muted tabular-nums">
-                            <span id="player-current-time">01:42</span>
-
-                            <div class="flex items-center gap-4">
-                                <button onclick="toggleShuffle()" id="btn-shuffle" class="text-moen-muted hover:text-white transition-colors" title="Aleatorio">
-                                    <i class="fa-solid fa-shuffle text-xs"></i>
-                                </button>
-                                <button onclick="prevTrack()" class="text-white/80 hover:text-white transition-colors" title="Anterior">
-                                    <i class="fa-solid fa-backward-step text-xs"></i>
-                                </button>
-                                <button onclick="togglePlay()" id="btn-play" class="w-8 h-8 rounded-full moen-gradient text-moen-navy flex items-center justify-center transition-transform hover:scale-105 shadow-md shadow-moen-cyan/20">
-                                    <i class="fa-solid fa-pause text-xs"></i>
-                                </button>
-                                <button onclick="nextTrack()" class="text-white/80 hover:text-white transition-colors" title="Siguiente">
-                                    <i class="fa-solid fa-forward-step text-xs"></i>
-                                </button>
-                                <button onclick="toggleRepeat()" id="btn-repeat" class="text-moen-muted hover:text-white transition-colors" title="Repetir">
-                                    <i class="fa-solid fa-repeat text-xs"></i>
-                                </button>
-                            </div>
-
-                            <div class="flex items-center gap-3">
-                                <span id="player-total-time">04:35</span>
-                                <div class="hidden sm:flex items-center gap-1.5">
-                                    <i id="volume-icon" class="fa-solid fa-volume-high text-[11px] text-moen-muted"></i>
-                                    <input id="volume-slider" type="range" min="0" max="100" value="75" oninput="setVolume(this.value)"
-                                        class="w-16 accent-moen-cyan h-1 bg-white/20 rounded-lg cursor-pointer">
-                                    <button onclick="togglePlay()" class="text-moen-muted hover:text-white ml-0.5" title="Ecualizador">
-                                        <i class="fa-solid fa-bars-staggered text-[11px]"></i>
+                                <div class="flex items-center justify-between gap-2 px-0.5">
+                                    <div class="min-w-0 flex-1">
+                                        <h1 id="player-title" class="text-xs sm:text-sm font-bold text-white truncate leading-tight">
+                                            Sin canción seleccionada
+                                        </h1>
+                                        <p id="player-artist" class="text-[11px] text-white/70 truncate mt-0.5">
+                                            Definí tu carpeta local
+                                        </p>
+                                        <p id="player-album-sub" class="hidden">Compatible con MP3, FLAC, WAV, M4A, OGG</p>
+                                    </div>
+                                    <button id="btn-favorite" onclick="toggleFavoriteCurrent()" class="text-moen-coral hover:scale-110 transition-transform p-1 shrink-0" title="Favorito">
+                                        <i id="favorite-icon" class="fa-regular fa-heart text-base"></i>
                                     </button>
                                 </div>
                             </div>
@@ -432,33 +457,27 @@
             </aside>
         </section>
 
-        <!-- VISTA 3: ESTADÍSTICAS (MAPA + TREEMAP APILADOS | TARJETA VERTICAL RANKING) -->
+        <!-- VISTA 3: ESTADÍSTICAS (MUSIC MAP + TREEMAP APILADOS IGUALES | TARJETA VERTICAL RANKING) -->
         <section id="view-stats" class="w-full h-full hidden flex-col overflow-y-auto p-3 gap-3">
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-3 flex-1 min-h-0">
 
-                <!-- COLUMNA IZQUIERDA (8 cols): Mapa arriba + Treemap abajo -->
-                <div class="lg:col-span-8 flex flex-col gap-3">
-                    <!-- MAPA MUNDIAL -->
-                    <div class="bg-moen-surface border border-moen-border rounded-xl p-4 flex flex-col gap-2.5">
-                        <div class="flex flex-wrap items-center justify-between gap-2">
-                            <div>
-                                <h3 class="text-xs font-bold uppercase tracking-wider text-white">Distribución Geográfica por Artistas</h3>
-                                <span id="stats-map-summary" class="text-[11px] text-moen-muted">Mostrando todos los países</span>
-                            </div>
+                <!-- COLUMNA IZQUIERDA (8 cols): Music map arriba + Treemap abajo (mismo alto y protagonismo) -->
+                <div class="lg:col-span-8 flex flex-col gap-3 min-h-[620px]">
+                    <!-- MUSIC MAP -->
+                    <div class="bg-moen-surface border border-moen-border rounded-xl p-4 flex flex-col gap-2.5 flex-1 min-h-[290px]">
+                        <div class="flex flex-wrap items-center justify-between gap-2 shrink-0">
+                            <h3 class="text-xs font-bold uppercase tracking-wider text-white">Music map</h3>
                             <div id="stats-map-filters" class="flex flex-wrap items-center gap-1.5"></div>
                         </div>
-                        <div id="stats-map-container" class="h-[220px] w-full bg-moen-navy/60 rounded-lg border border-moen-border/60 flex items-center justify-center">
+                        <div id="stats-map-container" class="flex-1 w-full min-h-[220px] bg-moen-navy/60 rounded-lg border border-moen-border/60 flex items-center justify-center overflow-hidden">
                             <span class="text-xs text-moen-muted">Cargando mapa...</span>
                         </div>
                     </div>
 
                     <!-- TREEMAP -->
-                    <div class="bg-moen-surface border border-moen-border rounded-xl p-4 flex flex-col gap-3 flex-1">
-                        <div class="flex flex-wrap items-center justify-between gap-2">
-                            <div>
-                                <h3 class="text-xs font-bold uppercase tracking-wider text-white">Treemap Interactivo</h3>
-                                <p class="text-[11px] text-moen-muted">Agrupá y sumá filtros por reproducciones o cantidad de tracks</p>
-                            </div>
+                    <div class="bg-moen-surface border border-moen-border rounded-xl p-4 flex flex-col gap-2.5 flex-1 min-h-[290px]">
+                        <div class="flex flex-wrap items-center justify-between gap-2 shrink-0">
+                            <h3 class="text-xs font-bold uppercase tracking-wider text-white">Treemap</h3>
                             <div class="flex items-center gap-2">
                                 <select id="treemap-metric" onchange="renderTreemap()" class="bg-moen-elevated border border-moen-border rounded-lg px-2 py-1 text-[11px] text-white">
                                     <option value="plays">Por Reproducciones</option>
@@ -478,7 +497,7 @@
                             </div>
                         </div>
 
-                        <div class="grid grid-cols-1 md:grid-cols-3 gap-2">
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-2 shrink-0">
                             <div class="bg-moen-navy/60 border border-moen-border rounded-lg p-2">
                                 <p class="text-[10px] font-bold uppercase tracking-wider text-moen-muted mb-1.5">1. Género</p>
                                 <div id="tm-filter-genre" class="flex flex-wrap gap-1"></div>
@@ -493,7 +512,7 @@
                             </div>
                         </div>
 
-                        <div id="stats-treemap-container" class="w-full h-56 bg-moen-navy/50 rounded-lg overflow-hidden"></div>
+                        <div id="stats-treemap-container" class="flex-1 w-full min-h-[180px] bg-moen-navy/50 rounded-lg overflow-hidden"></div>
                     </div>
                 </div>
 
@@ -608,9 +627,16 @@
                             <label class="text-[10px] uppercase tracking-wider text-moen-muted font-bold block mb-1">BPM</label>
                             <input type="text" id="edit-bpm" placeholder="No detectado" class="w-full bg-moen-navy border border-moen-border rounded-lg px-3 py-1.5 text-xs text-white focus:outline-none focus:border-moen-cyan">
                         </div>
-                        <div>
+                        <div class="relative">
                             <label class="text-[10px] uppercase tracking-wider text-moen-muted font-bold block mb-1">País</label>
-                            <input type="text" id="edit-country" placeholder="No detectado" class="w-full bg-moen-navy border border-moen-border rounded-lg px-3 py-1.5 text-xs text-white focus:outline-none focus:border-moen-cyan">
+                            <div class="relative">
+                                <input type="text" id="edit-country" autocomplete="off" placeholder="Escribir para filtrar (ej. T)..."
+                                    onfocus="openCountryDropdown(this.value)"
+                                    oninput="openCountryDropdown(this.value)"
+                                    onblur="setTimeout(closeCountryDropdown, 180)"
+                                    class="w-full bg-moen-navy border border-moen-border rounded-lg px-3 py-1.5 text-xs text-white focus:outline-none focus:border-moen-cyan">
+                            </div>
+                            <div id="country-dropdown" class="hidden absolute left-0 right-0 top-full mt-1 max-h-48 overflow-y-auto bg-moen-elevated border border-moen-border rounded-lg shadow-2xl z-30 divide-y divide-moen-border/40"></div>
                         </div>
                         <div>
                             <label class="text-[10px] uppercase tracking-wider text-moen-muted font-bold block mb-1">Formato</label>
@@ -789,7 +815,7 @@
             document.getElementById('player-current-time').textContent = '00:00';
             document.getElementById('player-total-time').textContent = '00:00';
             document.getElementById('player-progress-bar').style.width = '0%';
-            document.getElementById('btn-play').innerHTML = '<i class="fa-solid fa-play text-xs ml-0.5"></i>';
+            document.getElementById('btn-play').innerHTML = '<i class="fa-solid fa-play text-base ml-0.5"></i>';
             document.getElementById('stage-waveform').classList.add('wave-paused');
 
             renderLibraryNav();
@@ -980,11 +1006,13 @@
             document.getElementById('player-format-text').textContent = track.format || 'AUDIO';
             document.getElementById('player-plays-count').textContent = `${getTrackPlays(track.id)} plays`;
             document.getElementById('player-cover').src = track.cover;
+            const favIcon = document.getElementById('favorite-icon');
+            if (favIcon) favIcon.className = track.favorite ? 'fa-solid fa-heart text-base' : 'fa-regular fa-heart text-base';
             document.getElementById('player-total-time').textContent = track.duration;
             document.getElementById('player-current-time').textContent = formatTime(state.player.progressSec);
             const pct = Math.min(100, Math.max(0, (state.player.progressSec / track.sec) * 100));
             document.getElementById('player-progress-bar').style.width = `${pct}%`;
-            document.getElementById('btn-play').innerHTML = state.player.isPlaying ? '<i class="fa-solid fa-pause text-xs"></i>' : '<i class="fa-solid fa-play text-xs ml-0.5"></i>';
+            document.getElementById('btn-play').innerHTML = state.player.isPlaying ? '<i class="fa-solid fa-pause text-base"></i>' : '<i class="fa-solid fa-play text-base ml-0.5"></i>';
             document.getElementById('stage-waveform').classList.toggle('wave-paused', !state.player.isPlaying);
         }
 
@@ -1135,7 +1163,19 @@
             document.getElementById('visualizer-count').textContent = `${tracks.length} tracks`;
             document.getElementById('track-list').innerHTML = tracks.map(t => {
                 const sel = state.selectedTrackIds.includes(t.id);
-                return `<div draggable="true" ondragstart="handleTrackDragStart(event,'${t.id}')" onclick="playTrack('${t.id}')" class="flex items-center justify-between px-2.5 py-1.5 rounded-lg cursor-pointer ${sel ? 'bg-moen-cyan/15' : 'hover:bg-moen-hover'}"><div class="flex items-center gap-2 min-w-0"><input type="checkbox" ${sel ? 'checked' : ''} onclick="event.stopPropagation();toggleSel('${t.id}')" class="accent-moen-cyan"><div class="min-w-0"><p class="text-xs font-semibold truncate">${t.title}</p><p class="text-[10px] text-moen-muted truncate">${t.artist} • ${t.format}</p></div></div><button onclick="event.stopPropagation();addTrackToBuilder('${t.id}')" class="px-2 py-0.5 rounded bg-moen-elevated hover:bg-moen-cyan hover:text-moen-navy text-[10px]">+</button></div>`;
+                return `<div draggable="true" ondragstart="handleTrackDragStart(event,'${t.id}')" ondblclick="playTrack('${t.id}')" class="group flex items-center justify-between px-2.5 py-1.5 rounded-lg cursor-pointer ${sel ? 'bg-moen-cyan/15' : 'hover:bg-moen-hover'}">
+                    <div class="flex items-center gap-2 min-w-0">
+                        <input type="checkbox" ${sel ? 'checked' : ''} onclick="event.stopPropagation();toggleSel('${t.id}')" class="accent-moen-cyan">
+                        <button onclick="event.stopPropagation();playTrack('${t.id}')" class="w-5 h-5 rounded-full bg-moen-cyan text-moen-navy flex items-center justify-center shrink-0 opacity-85 hover:opacity-100 transition-opacity" title="Reproducir canción">
+                            <i class="fa-solid fa-play text-[9px] ml-0.5"></i>
+                        </button>
+                        <div class="min-w-0">
+                            <p class="text-xs font-semibold truncate">${t.title}</p>
+                            <p class="text-[10px] text-moen-muted truncate">${t.artist} • ${t.format}</p>
+                        </div>
+                    </div>
+                    <button onclick="event.stopPropagation();addTrackToBuilder('${t.id}')" class="px-2 py-0.5 rounded bg-moen-elevated hover:bg-moen-cyan hover:text-moen-navy text-[10px]" title="Agregar a la lista">+</button>
+                </div>`;
             }).join('');
         }
         function toggleSel(id) { const i = state.selectedTrackIds.indexOf(id); if (i > -1) state.selectedTrackIds.splice(i, 1); else state.selectedTrackIds.push(id); renderTracks(); updateSelBtn(); }
@@ -1248,26 +1288,80 @@
 
         function setStatsMapGenre(genre) { state.statsMapGenre = genre; renderStatsMapFilters(); renderWorldMap(); }
 
+        function getTreemapFilteredTracks() {
+            const f = state.treemapFilters;
+            return tracksData.filter(t =>
+                (f.genre.length === 0 || f.genre.includes(t.genre)) &&
+                (f.format.length === 0 || f.format.includes(t.format)) &&
+                (f.decade.length === 0 || f.decade.includes(getDecadeLabel(Number(t.year) || 2000)))
+            );
+        }
+
+        function normalizeCountryForMap(raw) {
+            if (!raw) return '';
+            // Remove flag emoji if present
+            const cleaned = raw.replace(/[\u{1F1E6}-\u{1F1FF}]/gu, '').trim();
+            const mapAliases = {
+                'Estados Unidos': 'United States of America',
+                'EE.UU.': 'United States of America',
+                'USA': 'United States of America',
+                'Reino Unido': 'United Kingdom',
+                'UK': 'United Kingdom',
+                'Inglaterra': 'United Kingdom',
+                'Alemania': 'Germany',
+                'Francia': 'France',
+                'España': 'Spain',
+                'Italia': 'Italy',
+                'Brasil': 'Brazil',
+                'Japón': 'Japan',
+                'México': 'Mexico',
+                'Canadá': 'Canada',
+                'Bélgica': 'Belgium',
+                'Finlandia': 'Finland',
+                'Suecia': 'Sweden',
+                'Noruega': 'Norway',
+                'Países Bajos': 'Netherlands',
+                'Holanda': 'Netherlands',
+                'Suiza': 'Switzerland',
+                'Turquía': 'Turkey',
+                'Tailandia': 'Thailand',
+                'Taiwán': 'Taiwan',
+                'Tanzania': 'Tanzania',
+                'Túnez': 'Tunisia',
+                'Rusia': 'Russia',
+                'Corea del Sur': 'South Korea',
+                'Nueva Zelanda': 'New Zealand',
+                'Sudáfrica': 'South Africa'
+            };
+            return mapAliases[cleaned] || cleaned;
+        }
+
         function renderWorldMap() {
             const c = document.getElementById('stats-map-container');
-            const filtered = state.statsMapGenre === 'ALL' ? tracksData : tracksData.filter(t => t.genre === state.statsMapGenre);
+            const baseTracks = getTreemapFilteredTracks();
+            const filtered = state.statsMapGenre === 'ALL' ? baseTracks : baseTracks.filter(t => t.genre === state.statsMapGenre);
             const counts = {};
-            filtered.forEach(t => { const country = t.country || 'Argentina'; counts[country] = (counts[country] || 0) + 1; });
-
-            const activeCountries = Object.keys(counts).length;
-            document.getElementById('stats-map-summary').textContent = state.statsMapGenre === 'ALL'
-                ? `Todos los géneros (${activeCountries} países)` : `Filtro: ${state.statsMapGenre} (${activeCountries} países)`;
+            filtered.forEach(t => {
+                const country = normalizeCountryForMap(t.country);
+                if (country) counts[country] = (counts[country] || 0) + 1;
+            });
 
             const draw = (world) => {
                 c.innerHTML = '';
-                const w = c.clientWidth || 500, h = 220;
+                const w = Math.max(480, c.clientWidth || 680);
+                const h = Math.max(240, c.clientHeight || 260);
                 const countries = topojson.feature(world, world.objects.countries);
-                const path = d3.geoPath().projection(d3.geoNaturalEarth1().fitSize([w, h], countries));
+                const projection = d3.geoNaturalEarth1().fitExtent([[8, 8], [w - 8, h - 8]], countries);
+                const path = d3.geoPath().projection(projection);
                 const maxVal = Math.max(1, ...Object.values(counts));
                 const scale = d3.scaleLinear().domain([0, maxVal]).range(['#1D1545', '#00F5D4']);
                 const tip = document.getElementById('bi-tooltip');
 
-                d3.select(c).append('svg').attr('width', '100%').attr('height', '100%').attr('viewBox', `0 0 ${w} ${h}`)
+                d3.select(c).append('svg')
+                    .attr('width', '100%')
+                    .attr('height', '100%')
+                    .attr('preserveAspectRatio', 'xMidYMid meet')
+                    .attr('viewBox', `0 0 ${w} ${h}`)
                     .selectAll('path').data(countries.features).enter().append('path')
                     .attr('d', path)
                     .attr('fill', d => counts[d.properties.name] ? scale(counts[d.properties.name]) : '#1D1545')
@@ -1283,9 +1377,10 @@
         }
 
         function renderTreemapFilterButtons() {
+            const dynamicGenres = genresData.length ? genresData.map(g => g.name) : ['Rock', 'Metal', 'Cumbia', 'Electrónica', 'Jazz & Blues'];
             const groups = {
-                genre: ['Rock', 'Metal', 'Cumbia', 'Electrónica', 'Jazz & Blues'],
-                format: ['FLAC', '320k', 'WAV'],
+                genre: dynamicGenres,
+                format: ['FLAC', 'MP3', 'M4A', 'WAV', 'OGG'],
                 decade: ['1970s', '1980s', '1990s', '2000s', '2010s+']
             };
             Object.entries(groups).forEach(([key, items]) => {
@@ -1300,12 +1395,19 @@
             const arr = state.treemapFilters[group];
             const idx = arr.indexOf(val);
             if (idx > -1) arr.splice(idx, 1); else arr.push(val);
-            renderTreemapFilterButtons(); renderTreemap();
+            renderTreemapFilterButtons();
+            renderTreemap();
+            renderWorldMap();
         }
 
         function resetTreemapFilters() {
             state.treemapFilters = { genre: [], format: [], decade: [] };
-            renderTreemapFilterButtons(); renderTreemap(); showToast('Filtros reseteados');
+            state.statsMapGenre = 'ALL';
+            renderStatsMapFilters();
+            renderTreemapFilterButtons();
+            renderTreemap();
+            renderWorldMap();
+            showToast('Filtros reseteados');
         }
 
         function getDecadeLabel(year) {
@@ -1782,7 +1884,7 @@
                     const pad = depth * 12;
                     if (typeof child === 'string') {
                         const tid = fileTrackMap[child];
-                        return `<div onclick="loadTrackIntoEditor('${tid}'); playTrack('${tid}')" style="padding-left:${pad}px" class="py-1 text-moen-muted hover:text-moen-cyan cursor-pointer truncate flex items-center gap-1.5"><i class="fa-solid fa-file-audio text-[10px] text-moen-cyan"></i><span class="truncate">${escapeHtml(name)}</span></div>`;
+                        return `<div onclick="loadTrackIntoEditor('${tid}')" style="padding-left:${pad}px" class="py-1 text-moen-muted hover:text-moen-cyan cursor-pointer truncate flex items-center gap-1.5"><i class="fa-solid fa-file-audio text-[10px] text-moen-cyan"></i><span class="truncate">${escapeHtml(name)}</span></div>`;
                     }
                     return `<div style="padding-left:${pad}px" class="py-1 font-semibold text-white flex items-center gap-1.5"><i class="fa-solid fa-folder text-[10px] text-moen-coral"></i><span class="truncate">${escapeHtml(name)}</span></div>` + buildTreeHTML(child, depth + 1);
                 }).join('');
@@ -1821,6 +1923,127 @@
 
         function escapeAttr(str) {
             return escapeHtml(str).replace(/'/g, '&#39;');
+        }
+
+
+        const countriesWithFlags = [
+            { name: 'Alemania', flag: '🇩🇪' },
+            { name: 'Argentina', flag: '🇦🇷' },
+            { name: 'Australia', flag: '🇦🇺' },
+            { name: 'Austria', flag: '🇦🇹' },
+            { name: 'Bélgica', flag: '🇧🇪' },
+            { name: 'Bolivia', flag: '🇧🇴' },
+            { name: 'Brasil', flag: '🇧🇷' },
+            { name: 'Canadá', flag: '🇨🇦' },
+            { name: 'Chile', flag: '🇨🇱' },
+            { name: 'China', flag: '🇨🇳' },
+            { name: 'Colombia', flag: '🇨🇴' },
+            { name: 'Corea del Sur', flag: '🇰🇷' },
+            { name: 'Costa Rica', flag: '🇨🇷' },
+            { name: 'Cuba', flag: '🇨🇺' },
+            { name: 'Dinamarca', flag: '🇩🇰' },
+            { name: 'Ecuador', flag: '🇪🇨' },
+            { name: 'Egipto', flag: '🇪🇬' },
+            { name: 'El Salvador', flag: '🇸🇻' },
+            { name: 'Escocia', flag: '🏴󠁧󠁢󠁳󠁣󠁴󠁿' },
+            { name: 'España', flag: '🇪🇸' },
+            { name: 'Estados Unidos', flag: '🇺🇸' },
+            { name: 'Filipinas', flag: '🇵🇭' },
+            { name: 'Finlandia', flag: '🇫🇮' },
+            { name: 'Francia', flag: '🇫🇷' },
+            { name: 'Grecia', flag: '🇬🇷' },
+            { name: 'Guatemala', flag: '🇬🇹' },
+            { name: 'Honduras', flag: '🇭🇳' },
+            { name: 'Hungría', flag: '🇭🇺' },
+            { name: 'India', flag: '🇮🇳' },
+            { name: 'Indonesia', flag: '🇮🇩' },
+            { name: 'Irlanda', flag: '🇮🇪' },
+            { name: 'Islandia', flag: '🇮🇸' },
+            { name: 'Israel', flag: '🇮🇱' },
+            { name: 'Italia', flag: '🇮🇹' },
+            { name: 'Jamaica', flag: '🇯🇲' },
+            { name: 'Japón', flag: '🇯🇵' },
+            { name: 'México', flag: '🇲🇽' },
+            { name: 'Nicaragua', flag: '🇳🇮' },
+            { name: 'Nigeria', flag: '🇳🇬' },
+            { name: 'Noruega', flag: '🇳🇴' },
+            { name: 'Nueva Zelanda', flag: '🇳🇿' },
+            { name: 'Países Bajos', flag: '🇳🇱' },
+            { name: 'Panamá', flag: '🇵🇦' },
+            { name: 'Paraguay', flag: '🇵🇾' },
+            { name: 'Perú', flag: '🇵🇪' },
+            { name: 'Polonia', flag: '🇵🇱' },
+            { name: 'Portugal', flag: '🇵🇹' },
+            { name: 'Puerto Rico', flag: '🇵🇷' },
+            { name: 'Reino Unido', flag: '🇬🇧' },
+            { name: 'República Checa', flag: '🇨🇿' },
+            { name: 'República Dominicana', flag: '🇩🇴' },
+            { name: 'Rumania', flag: '🇷🇴' },
+            { name: 'Rusia', flag: '🇷🇺' },
+            { name: 'Sudáfrica', flag: '🇿🇦' },
+            { name: 'Suecia', flag: '🇸🇪' },
+            { name: 'Suiza', flag: '🇨🇭' },
+            { name: 'Tailandia', flag: '🇹🇭' },
+            { name: 'Taiwán', flag: '🇹🇼' },
+            { name: 'Tanzania', flag: '🇹🇿' },
+            { name: 'Tayikistán', flag: '🇹🇯' },
+            { name: 'Togo', flag: '🇹🇬' },
+            { name: 'Tonga', flag: '🇹🇴' },
+            { name: 'Trinidad y Tobago', flag: '🇹🇹' },
+            { name: 'Túnez', flag: '🇹🇳' },
+            { name: 'Turkmenistán', flag: '🇹🇲' },
+            { name: 'Turquía', flag: '🇹🇷' },
+            { name: 'Ucrania', flag: '🇺🇦' },
+            { name: 'Uruguay', flag: '🇺🇾' },
+            { name: 'Venezuela', flag: '🇻🇪' },
+            { name: 'Vietnam', flag: '🇻🇳' }
+        ];
+
+        function openCountryDropdown(query) {
+            const dd = document.getElementById('country-dropdown');
+            if (!dd) return;
+            const q = (query || '').replace(/[\u{1F1E6}-\u{1F1FF}]/gu, '').trim().toLowerCase();
+            const matches = countriesWithFlags.filter(c =>
+                !q || c.name.toLowerCase().startsWith(q) || c.name.toLowerCase().includes(q)
+            );
+            matches.sort((a, b) => {
+                const aStarts = q && a.name.toLowerCase().startsWith(q) ? 0 : 1;
+                const bStarts = q && b.name.toLowerCase().startsWith(q) ? 0 : 1;
+                return aStarts - bStarts || a.name.localeCompare(b.name);
+            });
+            if (!matches.length) {
+                dd.innerHTML = `<div class="px-3 py-2 text-xs text-moen-muted">Sin coincidencias</div>`;
+            } else {
+                dd.innerHTML = matches.map(c => `
+                    <button type="button" onmousedown="selectCountryOption('${c.flag} ${c.name}')"
+                        class="w-full px-3 py-1.5 text-left text-xs text-white hover:bg-moen-hover flex items-center gap-2 transition-colors">
+                        <span class="text-sm leading-none">${c.flag}</span>
+                        <span>${c.name}</span>
+                    </button>
+                `).join('');
+            }
+            dd.classList.remove('hidden');
+        }
+
+        function closeCountryDropdown() {
+            const dd = document.getElementById('country-dropdown');
+            if (dd) dd.classList.add('hidden');
+        }
+
+        function selectCountryOption(val) {
+            document.getElementById('edit-country').value = val;
+            closeCountryDropdown();
+        }
+
+        function toggleFavoriteCurrent() {
+            const track = state.player.currentTrack;
+            if (!track) return;
+            track.favorite = !track.favorite;
+            const icon = document.getElementById('favorite-icon');
+            if (icon) {
+                icon.className = track.favorite ? 'fa-solid fa-heart text-base' : 'fa-regular fa-heart text-base';
+            }
+            showToast(track.favorite ? 'Agregado a favoritos' : 'Quitado de favoritos');
         }
 
         function formatTime(sec) { const m = Math.floor(sec / 60); const s = sec % 60; return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`; }
