@@ -557,11 +557,11 @@
                 <div id="edit-track-selector" class="flex-1 overflow-y-auto p-1.5 space-y-1"></div>
             </div>
 
-            <div class="flex-1 bg-moen-surface rounded-xl border border-moen-border flex flex-col overflow-y-auto p-5">
-                <div class="flex items-center justify-between border-b border-moen-border pb-3 mb-4">
+            <div class="flex-1 bg-moen-surface rounded-xl border border-moen-border flex flex-col overflow-y-auto p-5 gap-5">
+                <div class="flex items-center justify-between border-b border-moen-border pb-3">
                     <div>
                         <h2 class="text-base font-bold text-white">Ficha de Metadata (Scheda)</h2>
-                        <p id="edit-file-path" class="text-[11px] text-moen-muted mt-0.5">/Music/Rock/Charly_Garcia/track.flac</p>
+                        <p id="edit-file-path" class="text-[11px] text-moen-muted mt-0.5">Sin archivo seleccionado</p>
                     </div>
                     <button onclick="saveTrackMetadata()" class="px-4 py-1.5 rounded-full moen-gradient text-moen-navy font-bold text-xs transition-opacity hover:opacity-90">
                         Guardar Cambios
@@ -570,53 +570,80 @@
 
                 <div class="grid grid-cols-1 md:grid-cols-12 gap-5">
                     <div class="md:col-span-4 flex flex-col items-center gap-3">
-                        <img id="edit-cover-preview" src="https://placehold.co/240x240/1D1545/00F5D4?text=COVER" alt="Portada"
+                        <img id="edit-cover-preview" src="https://placehold.co/240x240/1D1545/00F5D4?text=SIN+PORTADA" alt="Portada"
                             class="w-48 h-48 rounded-xl object-cover border border-white/15 shadow-xl">
                         <div class="w-full">
-                            <label class="text-[10px] uppercase tracking-wider text-moen-muted font-bold block mb-1">URL de Portada</label>
-                            <input type="text" id="edit-cover-url" oninput="document.getElementById('edit-cover-preview').src = this.value"
+                            <label class="text-[10px] uppercase tracking-wider text-moen-muted font-bold block mb-1">Portada (URL o Data)</label>
+                            <input type="text" id="edit-cover-url" placeholder="Vacío si no tiene portada" oninput="document.getElementById('edit-cover-preview').src = this.value || 'https://placehold.co/240x240/1D1545/00F5D4?text=SIN+PORTADA'"
                                 class="w-full bg-moen-navy border border-moen-border rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-moen-cyan">
                         </div>
                     </div>
 
                     <div class="md:col-span-8 grid grid-cols-1 sm:grid-cols-2 gap-3">
                         <div class="sm:col-span-2">
-                            <label class="text-[10px] uppercase tracking-wider text-moen-muted font-bold block mb-1">Título de la Canción</label>
-                            <input type="text" id="edit-title" class="w-full bg-moen-navy border border-moen-border rounded-lg px-3 py-1.5 text-xs text-white focus:outline-none focus:border-moen-cyan">
+                            <label class="text-[10px] uppercase tracking-wider text-moen-muted font-bold block mb-1">Título</label>
+                            <input type="text" id="edit-title" placeholder="No detectado en tags" class="w-full bg-moen-navy border border-moen-border rounded-lg px-3 py-1.5 text-xs text-white focus:outline-none focus:border-moen-cyan">
                         </div>
                         <div>
                             <label class="text-[10px] uppercase tracking-wider text-moen-muted font-bold block mb-1">Artista</label>
-                            <input type="text" id="edit-artist" class="w-full bg-moen-navy border border-moen-border rounded-lg px-3 py-1.5 text-xs text-white focus:outline-none focus:border-moen-cyan">
+                            <input type="text" id="edit-artist" placeholder="No detectado en tags" class="w-full bg-moen-navy border border-moen-border rounded-lg px-3 py-1.5 text-xs text-white focus:outline-none focus:border-moen-cyan">
                         </div>
                         <div>
                             <label class="text-[10px] uppercase tracking-wider text-moen-muted font-bold block mb-1">Álbum</label>
-                            <input type="text" id="edit-album" class="w-full bg-moen-navy border border-moen-border rounded-lg px-3 py-1.5 text-xs text-white focus:outline-none focus:border-moen-cyan">
+                            <input type="text" id="edit-album" placeholder="No detectado en tags" class="w-full bg-moen-navy border border-moen-border rounded-lg px-3 py-1.5 text-xs text-white focus:outline-none focus:border-moen-cyan">
                         </div>
                         <div>
                             <label class="text-[10px] uppercase tracking-wider text-moen-muted font-bold block mb-1">Género</label>
-                            <input type="text" id="edit-genre" class="w-full bg-moen-navy border border-moen-border rounded-lg px-3 py-1.5 text-xs text-white focus:outline-none focus:border-moen-cyan">
+                            <input type="text" id="edit-genre" placeholder="No detectado en tags" class="w-full bg-moen-navy border border-moen-border rounded-lg px-3 py-1.5 text-xs text-white focus:outline-none focus:border-moen-cyan">
                         </div>
                         <div>
                             <label class="text-[10px] uppercase tracking-wider text-moen-muted font-bold block mb-1">Subgénero</label>
-                            <input type="text" id="edit-subgenre" class="w-full bg-moen-navy border border-moen-border rounded-lg px-3 py-1.5 text-xs text-white focus:outline-none focus:border-moen-cyan">
+                            <input type="text" id="edit-subgenre" placeholder="No detectado" class="w-full bg-moen-navy border border-moen-border rounded-lg px-3 py-1.5 text-xs text-white focus:outline-none focus:border-moen-cyan">
                         </div>
                         <div>
                             <label class="text-[10px] uppercase tracking-wider text-moen-muted font-bold block mb-1">Año</label>
-                            <input type="number" id="edit-year" class="w-full bg-moen-navy border border-moen-border rounded-lg px-3 py-1.5 text-xs text-white focus:outline-none focus:border-moen-cyan">
+                            <input type="text" id="edit-year" placeholder="No detectado" class="w-full bg-moen-navy border border-moen-border rounded-lg px-3 py-1.5 text-xs text-white focus:outline-none focus:border-moen-cyan">
                         </div>
                         <div>
                             <label class="text-[10px] uppercase tracking-wider text-moen-muted font-bold block mb-1">BPM</label>
-                            <input type="number" id="edit-bpm" class="w-full bg-moen-navy border border-moen-border rounded-lg px-3 py-1.5 text-xs text-white focus:outline-none focus:border-moen-cyan">
+                            <input type="text" id="edit-bpm" placeholder="No detectado" class="w-full bg-moen-navy border border-moen-border rounded-lg px-3 py-1.5 text-xs text-white focus:outline-none focus:border-moen-cyan">
                         </div>
                         <div>
-                            <label class="text-[10px] uppercase tracking-wider text-moen-muted font-bold block mb-1">País de Origen</label>
-                            <input type="text" id="edit-country" class="w-full bg-moen-navy border border-moen-border rounded-lg px-3 py-1.5 text-xs text-white focus:outline-none focus:border-moen-cyan">
+                            <label class="text-[10px] uppercase tracking-wider text-moen-muted font-bold block mb-1">País</label>
+                            <input type="text" id="edit-country" placeholder="No detectado" class="w-full bg-moen-navy border border-moen-border rounded-lg px-3 py-1.5 text-xs text-white focus:outline-none focus:border-moen-cyan">
                         </div>
                         <div>
                             <label class="text-[10px] uppercase tracking-wider text-moen-muted font-bold block mb-1">Formato</label>
-                            <input type="text" id="edit-format" class="w-full bg-moen-navy border border-moen-border rounded-lg px-3 py-1.5 text-xs text-white focus:outline-none focus:border-moen-cyan">
+                            <input type="text" id="edit-format" placeholder="Formato" class="w-full bg-moen-navy border border-moen-border rounded-lg px-3 py-1.5 text-xs text-white focus:outline-none focus:border-moen-cyan">
                         </div>
                     </div>
+                </div>
+
+                <!-- Tags detectados originalmente en el archivo -->
+                <div class="border-t border-moen-border pt-4">
+                    <h3 class="text-xs font-bold uppercase tracking-wider text-moen-cyan mb-2">Tags leídos del archivo</h3>
+                    <div id="edit-detected-tags" class="flex flex-wrap gap-1.5 text-[11px]">
+                        <span class="text-moen-muted">Seleccioná un archivo para inspeccionar sus tags.</span>
+                    </div>
+                </div>
+
+                <!-- Campos personalizados agregados por el usuario -->
+                <div class="border-t border-moen-border pt-4 flex flex-col gap-3">
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-xs font-bold uppercase tracking-wider text-white">Campos personalizados</h3>
+                    </div>
+
+                    <div class="flex flex-wrap items-center gap-2">
+                        <input type="text" id="new-field-key" placeholder="Nombre del campo (ej. Compositor, Sello)"
+                            class="flex-1 min-w-[160px] bg-moen-navy border border-moen-border rounded-lg px-3 py-1.5 text-xs text-white focus:outline-none focus:border-moen-cyan">
+                        <input type="text" id="new-field-val" placeholder="Valor"
+                            class="flex-1 min-w-[160px] bg-moen-navy border border-moen-border rounded-lg px-3 py-1.5 text-xs text-white focus:outline-none focus:border-moen-cyan">
+                        <button type="button" onclick="addCustomFieldToEditor()" class="px-3 py-1.5 rounded-lg bg-moen-elevated hover:bg-moen-hover border border-moen-cyan/40 text-moen-cyan text-xs font-semibold transition-colors">
+                            <i class="fa-solid fa-plus mr-1"></i>Agregar campo
+                        </button>
+                    </div>
+
+                    <div id="edit-custom-fields-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
                 </div>
             </div>
         </section>
@@ -946,10 +973,11 @@
         function updateStageUI(track, resetProgress = true) {
             if (!track) return;
             if (resetProgress) state.player.progressSec = 0;
-            document.getElementById('player-title').textContent = track.title;
-            document.getElementById('player-artist').textContent = track.artist;
-            document.getElementById('player-album-sub').textContent = `${track.album} • ${track.year}`;
-            document.getElementById('player-format-text').textContent = track.format === 'FLAC' ? 'FLAC 24-bit / 96kHz' : track.format;
+            document.getElementById('player-title').textContent = track.title || 'Sin título';
+            document.getElementById('player-artist').textContent = track.artist || 'Artista no especificado';
+            const subParts = [track.album, track.year, track.bpm ? `${track.bpm} BPM` : ''].filter(Boolean);
+            document.getElementById('player-album-sub').textContent = subParts.length ? subParts.join(' • ') : 'Sin metadata adicional';
+            document.getElementById('player-format-text').textContent = track.format || 'AUDIO';
             document.getElementById('player-plays-count').textContent = `${getTrackPlays(track.id)} plays`;
             document.getElementById('player-cover').src = track.cover;
             document.getElementById('player-total-time').textContent = track.duration;
@@ -1332,50 +1360,141 @@
             g.append('text').attr('x', 8).attr('y', 36).text(d => (d.x1 - d.x0) > 60 && (d.y1 - d.y0) > 45 ? `${d.data.value} ${metric === 'plays' ? 'plays' : 'tracks'}` : '').attr('fill', '#0F0926').attr('font-size', '11px').attr('font-weight', '600');
         }
 
-        // EDIT
+        // EDIT & METADATA REAL
+        let currentCustomFields = [];
+
+        function loadCustomMetaStore() {
+            try {
+                const raw = localStorage.getItem('moenamp_custom_meta_v1');
+                return raw ? JSON.parse(raw) : {};
+            } catch { return {}; }
+        }
+
+        function persistCustomMetaForTrack(track) {
+            try {
+                const store = loadCustomMetaStore();
+                const key = track.path || track.title;
+                store[key] = {
+                    title: track.title,
+                    artist: track.artist,
+                    album: track.album,
+                    genre: track.genre,
+                    subgenre: track.subgenre,
+                    year: track.year,
+                    bpm: track.bpm,
+                    country: track.country,
+                    format: track.format,
+                    cover: track.cover,
+                    extraFields: track.extraFields || []
+                };
+                localStorage.setItem('moenamp_custom_meta_v1', JSON.stringify(store));
+            } catch {}
+        }
+
         function renderEditTrackList() {
             document.getElementById('edit-tracks-count').textContent = tracksData.length;
+            if (!tracksData.length) {
+                document.getElementById('edit-track-selector').innerHTML = `<p class="text-[11px] text-moen-muted text-center py-6">Sin canciones cargadas</p>`;
+                return;
+            }
             document.getElementById('edit-track-selector').innerHTML = tracksData.map(t => {
                 const active = state.editingTrackId === t.id;
-                return `<div onclick="loadTrackIntoEditor('${t.id}')" class="px-2.5 py-2 rounded-lg cursor-pointer text-xs ${active ? 'bg-moen-elevated text-moen-cyan font-semibold' : 'text-moen-muted hover:bg-moen-hover hover:text-white'}"><p class="truncate">${t.title}</p><p class="text-[10px] opacity-75 truncate">${t.artist} • ${t.album}</p></div>`;
+                const metaInfo = [t.artist, t.album].filter(Boolean).join(' • ') || t.format;
+                return `<div onclick="loadTrackIntoEditor('${t.id}')" class="px-2.5 py-2 rounded-lg cursor-pointer text-xs ${active ? 'bg-moen-elevated text-moen-cyan font-semibold' : 'text-moen-muted hover:bg-moen-hover hover:text-white'}"><p class="truncate">${t.title}</p><p class="text-[10px] opacity-75 truncate">${metaInfo}</p></div>`;
             }).join('');
+        }
+
+        function renderCustomFieldsEditor() {
+            const container = document.getElementById('edit-custom-fields-list');
+            if (!currentCustomFields.length) {
+                container.innerHTML = `<p class="text-[11px] text-moen-muted">No hay campos personalizados en este tema.</p>`;
+                return;
+            }
+            container.innerHTML = currentCustomFields.map((f, idx) => `
+                <div class="flex items-center gap-1.5 bg-moen-navy border border-moen-border rounded-lg p-2">
+                    <input type="text" value="${escapeAttr(f.key)}" onchange="currentCustomFields[${idx}].key = this.value"
+                        class="w-28 bg-moen-elevated border border-moen-border rounded px-2 py-1 text-[11px] font-semibold text-moen-cyan focus:outline-none">
+                    <input type="text" value="${escapeAttr(f.value)}" onchange="currentCustomFields[${idx}].value = this.value"
+                        class="flex-1 min-w-0 bg-moen-elevated border border-moen-border rounded px-2 py-1 text-xs text-white focus:outline-none">
+                    <button type="button" onclick="removeCustomField(${idx})" class="text-moen-muted hover:text-moen-coral px-1.5 py-1 text-xs" title="Quitar campo">
+                        <i class="fa-solid fa-trash"></i>
+                    </button>
+                </div>
+            `).join('');
+        }
+
+        function addCustomFieldToEditor() {
+            const keyInput = document.getElementById('new-field-key');
+            const valInput = document.getElementById('new-field-val');
+            const key = keyInput.value.trim();
+            const val = valInput.value.trim();
+            if (!key) return showToast('Escribí un nombre de campo');
+            currentCustomFields.push({ key, value: val });
+            keyInput.value = '';
+            valInput.value = '';
+            renderCustomFieldsEditor();
+        }
+
+        function removeCustomField(idx) {
+            currentCustomFields.splice(idx, 1);
+            renderCustomFieldsEditor();
         }
 
         function loadTrackIntoEditor(trackId) {
             state.editingTrackId = trackId;
             const t = tracksData.find(x => x.id === trackId);
             if (!t) return;
-            document.getElementById('edit-file-path').textContent = t.path || `/Music/${t.genre}/${t.artist}/${t.title}`;
-            document.getElementById('edit-cover-preview').src = t.cover;
-            document.getElementById('edit-cover-url').value = t.cover;
-            document.getElementById('edit-title').value = t.title;
-            document.getElementById('edit-artist').value = t.artist;
-            document.getElementById('edit-album').value = t.album;
-            document.getElementById('edit-genre').value = t.genre;
-            document.getElementById('edit-subgenre').value = t.subgenre;
-            document.getElementById('edit-year').value = t.year;
-            document.getElementById('edit-bpm').value = t.bpm;
-            document.getElementById('edit-country').value = t.country || 'Argentina';
-            document.getElementById('edit-format').value = t.format;
+            document.getElementById('edit-file-path').textContent = t.path || '';
+            const previewUrl = t.cover || 'https://placehold.co/240x240/1D1545/00F5D4?text=SIN+PORTADA';
+            document.getElementById('edit-cover-preview').src = previewUrl;
+            document.getElementById('edit-cover-url').value = t.cover || '';
+            document.getElementById('edit-title').value = t.title || '';
+            document.getElementById('edit-artist').value = t.artist || '';
+            document.getElementById('edit-album').value = t.album || '';
+            document.getElementById('edit-genre').value = t.genre || '';
+            document.getElementById('edit-subgenre').value = t.subgenre || '';
+            document.getElementById('edit-year').value = t.year || '';
+            document.getElementById('edit-bpm').value = t.bpm || '';
+            document.getElementById('edit-country').value = t.country || '';
+            document.getElementById('edit-format').value = t.format || '';
+
+            const detectedEl = document.getElementById('edit-detected-tags');
+            const detectedEntries = Object.entries(t.detectedTags || {});
+            if (!detectedEntries.length) {
+                detectedEl.innerHTML = `<span class="text-moen-muted">Este archivo no expuso tags extra o no contenía etiquetas embebidas legibles.</span>`;
+            } else {
+                detectedEl.innerHTML = detectedEntries.map(([k, v]) => `
+                    <span class="px-2 py-0.5 rounded bg-moen-elevated border border-moen-border text-moen-light">
+                        <strong class="text-moen-cyan">${escapeHtml(k)}:</strong> ${escapeHtml(String(v))}
+                    </span>
+                `).join('');
+            }
+
+            currentCustomFields = Array.isArray(t.extraFields) ? t.extraFields.map(x => ({ ...x })) : [];
+            renderCustomFieldsEditor();
             renderEditTrackList();
         }
 
         function saveTrackMetadata() {
             const t = tracksData.find(x => x.id === state.editingTrackId);
             if (!t) return;
-            t.title = document.getElementById('edit-title').value.trim() || t.title;
-            t.artist = document.getElementById('edit-artist').value.trim() || t.artist;
-            t.album = document.getElementById('edit-album').value.trim() || t.album;
-            t.genre = document.getElementById('edit-genre').value.trim() || t.genre;
-            t.subgenre = document.getElementById('edit-subgenre').value.trim() || t.subgenre;
-            t.year = Number(document.getElementById('edit-year').value) || t.year;
-            t.bpm = Number(document.getElementById('edit-bpm').value) || t.bpm;
-            t.country = document.getElementById('edit-country').value.trim() || t.country;
-            t.format = document.getElementById('edit-format').value.trim() || t.format;
-            t.cover = document.getElementById('edit-cover-url').value.trim() || t.cover;
-            renderEditTrackList(); renderCurrentLibraryTable();
+            t.title = document.getElementById('edit-title').value.trim();
+            t.artist = document.getElementById('edit-artist').value.trim();
+            t.album = document.getElementById('edit-album').value.trim();
+            t.genre = document.getElementById('edit-genre').value.trim();
+            t.subgenre = document.getElementById('edit-subgenre').value.trim();
+            t.year = document.getElementById('edit-year').value.trim();
+            t.bpm = document.getElementById('edit-bpm').value.trim();
+            t.country = document.getElementById('edit-country').value.trim();
+            t.format = document.getElementById('edit-format').value.trim();
+            t.cover = document.getElementById('edit-cover-url').value.trim();
+            t.extraFields = currentCustomFields.filter(f => f.key.trim() !== '').map(f => ({ key: f.key.trim(), value: f.value }));
+
+            persistCustomMetaForTrack(t);
+            renderEditTrackList();
+            renderCurrentLibraryTable();
             if (state.player.currentTrack && state.player.currentTrack.id === t.id) updateStageUI(t, false);
-            showToast('Metadata actualizada');
+            showToast('Metadata guardada');
         }
 
 
@@ -1480,46 +1599,77 @@
             importLocalFiles(collected, rootName);
         }
 
+        function extractTagText(val) {
+            if (!val) return '';
+            if (typeof val === 'string') return val.trim();
+            if (typeof val === 'object') {
+                if (val.text) return String(val.text).trim();
+                if (val.data !== undefined && val.data !== null) {
+                    if (typeof val.data === 'string') return val.data.trim();
+                    if (Array.isArray(val.data)) return String.fromCharCode.apply(null, val.data).trim();
+                }
+            }
+            return String(val).trim();
+        }
+
         function readAudioTagsAsync(file) {
             return new Promise((resolve) => {
                 if (!window.jsmediatags || !window.jsmediatags.Reader) {
-                    return resolve(null);
+                    return resolve({ fields: {}, detectedTags: {}, cover: null });
                 }
                 try {
-                    new window.jsmediatags.Reader(file)
-                        .setTagsToRead(['title', 'artist', 'album', 'year', 'genre', 'picture', 'TBPM'])
-                        .read({
-                            onSuccess: (tagResult) => {
-                                const tags = tagResult.tags || {};
-                                let coverDataUrl = null;
-                                if (tags.picture && tags.picture.data && tags.picture.format) {
-                                    try {
-                                        const bytes = new Uint8Array(tags.picture.data);
-                                        let binary = '';
-                                        const chunkSize = 0x8000;
-                                        for (let i = 0; i < bytes.length; i += chunkSize) {
-                                            binary += String.fromCharCode.apply(null, bytes.subarray(i, i + chunkSize));
-                                        }
-                                        coverDataUrl = `data:${tags.picture.format};base64,${btoa(binary)}`;
-                                    } catch (e) {
-                                        coverDataUrl = null;
+                    new window.jsmediatags.Reader(file).read({
+                        onSuccess: (tagResult) => {
+                            const tags = tagResult.tags || {};
+                            let coverDataUrl = null;
+                            if (tags.picture && tags.picture.data && tags.picture.format) {
+                                try {
+                                    const bytes = new Uint8Array(tags.picture.data);
+                                    let binary = '';
+                                    const chunkSize = 0x8000;
+                                    for (let i = 0; i < bytes.length; i += chunkSize) {
+                                        binary += String.fromCharCode.apply(null, bytes.subarray(i, i + chunkSize));
                                     }
-                                }
-                                const rawBpm = tags.TBPM && tags.TBPM.data ? parseInt(tags.TBPM.data, 10) : null;
-                                resolve({
-                                    title: tags.title ? String(tags.title).trim() : '',
-                                    artist: tags.artist ? String(tags.artist).trim() : '',
-                                    album: tags.album ? String(tags.album).trim() : '',
-                                    year: tags.year ? parseInt(String(tags.year).slice(0, 4), 10) : null,
-                                    genre: tags.genre ? String(tags.genre).trim() : '',
-                                    bpm: rawBpm && !Number.isNaN(rawBpm) ? rawBpm : null,
-                                    cover: coverDataUrl
-                                });
-                            },
-                            onError: () => resolve(null)
-                        });
+                                    coverDataUrl = `data:${tags.picture.format};base64,${btoa(binary)}`;
+                                } catch { coverDataUrl = null; }
+                            }
+
+                            const detectedTags = {};
+                            Object.keys(tags).forEach((k) => {
+                                if (k === 'picture') return;
+                                const txt = extractTagText(tags[k]);
+                                if (txt) detectedTags[k] = txt;
+                            });
+
+                            const title = extractTagText(tags.title);
+                            const artist = extractTagText(tags.artist);
+                            const album = extractTagText(tags.album);
+                            const genre = extractTagText(tags.genre) || extractTagText(tags.TCON);
+                            const yearRaw = extractTagText(tags.year) || extractTagText(tags.TDRC) || extractTagText(tags.TYER);
+                            const year = yearRaw ? yearRaw.slice(0, 4) : '';
+                            const bpm = extractTagText(tags.TBPM);
+                            const composer = extractTagText(tags.TCOM) || extractTagText(tags.composer);
+                            const albumArtist = extractTagText(tags.TPE2);
+                            const comment = extractTagText(tags.comment);
+                            const trackNum = extractTagText(tags.track);
+
+                            const extraFields = [];
+                            if (composer) extraFields.push({ key: 'Compositor', value: composer });
+                            if (albumArtist) extraFields.push({ key: 'Artista de Álbum', value: albumArtist });
+                            if (trackNum) extraFields.push({ key: 'Track #', value: trackNum });
+                            if (comment) extraFields.push({ key: 'Comentario', value: comment });
+
+                            resolve({
+                                fields: { title, artist, album, genre, year, bpm },
+                                extraFields,
+                                detectedTags,
+                                cover: coverDataUrl
+                            });
+                        },
+                        onError: () => resolve({ fields: {}, extraFields: [], detectedTags: {}, cover: null })
+                    });
                 } catch {
-                    resolve(null);
+                    resolve({ fields: {}, extraFields: [], detectedTags: {}, cover: null });
                 }
             });
         }
@@ -1533,12 +1683,13 @@
             genresData = [];
             state.totalBytes = 0;
 
+            const savedStore = loadCustomMetaStore();
             const genreMap = {};
             const albumMap = {};
             const rootTree = {};
             const fileTrackMap = {};
 
-            showToast(`Leyendo metadata de ${audioItems.length} archivos...`);
+            showToast(`Leyendo metadata real de ${audioItems.length} archivos...`);
 
             for (let idx = 0; idx < audioItems.length; idx++) {
                 const { file, relPath } = audioItems[idx];
@@ -1552,38 +1703,50 @@
 
                 const ext = (file.name.split('.').pop() || 'AUDIO').toUpperCase();
                 const cleanTitle = file.name.replace(/\.[^/.]+$/, '');
-                const fallbackGenre = parts.length >= 5 ? parts[1] : 'Local';
-                const fallbackArtist = parts.length >= 4 ? parts[parts.length - 3] : (parts.length >= 3 ? parts[1] : 'Artista Desconocido');
-                const fallbackAlbum = parts.length >= 3 ? parts[parts.length - 2] : rootName;
-                const fallbackYear = new Date(file.lastModified || Date.now()).getFullYear();
+                const parsed = await readAudioTagsAsync(file);
+                const f = parsed.fields || {};
 
-                const meta = await readAudioTagsAsync(file);
+                const savedOverride = savedStore['/' + relPath] || savedStore[relPath] || null;
 
-                const title = (meta && meta.title) ? meta.title : cleanTitle;
-                const artist = (meta && meta.artist) ? meta.artist : fallbackArtist;
-                const album = (meta && meta.album) ? meta.album : fallbackAlbum;
-                const genreName = (meta && meta.genre) ? meta.genre : fallbackGenre;
-                const year = (meta && meta.year && !Number.isNaN(meta.year)) ? meta.year : fallbackYear;
-                const bpm = (meta && meta.bpm) ? meta.bpm : 120;
+                const title = savedOverride?.title ?? (f.title || cleanTitle);
+                const artist = savedOverride?.artist ?? (f.artist || '');
+                const album = savedOverride?.album ?? (f.album || '');
+                const genreName = savedOverride?.genre ?? (f.genre || '');
+                const subgenre = savedOverride?.subgenre ?? '';
+                const year = savedOverride?.year ?? (f.year || '');
+                const bpm = savedOverride?.bpm ?? (f.bpm || '');
+                const country = savedOverride?.country ?? '';
+                const format = savedOverride?.format ?? ext;
+                const cover = savedOverride?.cover ?? (parsed.cover || '');
+                const extraFields = savedOverride?.extraFields ?? (parsed.extraFields || []);
 
-                const genreId = genreName.toLowerCase().replace(/\W+/g, '_') || 'local';
-                const albId = 'alb_' + (artist + '_' + album).toLowerCase().replace(/\W+/g, '_');
+                const groupGenreLabel = genreName || 'Sin género';
+                const genreId = groupGenreLabel.toLowerCase().replace(/\W+/g, '_') || 'sin_genero';
+                const albLabel = album || 'Sin álbum';
+                const albId = 'alb_' + ((artist || 'sin_artista') + '_' + albLabel).toLowerCase().replace(/\W+/g, '_');
                 const trackId = 'loc_' + idx + '_' + cleanTitle.slice(0, 12).replace(/\W+/g, '');
                 const audioUrl = URL.createObjectURL(file);
-                const fallbackCover = `https://placehold.co/240x240/1D1545/00F5D4?text=${encodeURIComponent(album.slice(0, 14))}`;
-                const cover = (meta && meta.cover) ? meta.cover : fallbackCover;
 
                 if (!genreMap[genreId]) {
-                    genreMap[genreId] = { id: genreId, name: genreName, icon: 'fa-music', count: 0, subgenres: new Set() };
+                    genreMap[genreId] = { id: genreId, name: groupGenreLabel, icon: 'fa-music', count: 0, subgenres: new Set() };
                 }
                 genreMap[genreId].count++;
-                genreMap[genreId].subgenres.add(genreName);
+                if (subgenre) genreMap[genreId].subgenres.add(subgenre);
 
                 if (!albumMap[albId]) {
-                    albumMap[albId] = { id: albId, title: album, artist, year, genre: genreId, subgenre: genreName, cover, country: 'Argentina' };
+                    albumMap[albId] = {
+                        id: albId,
+                        title: albLabel,
+                        artist: artist || '',
+                        year,
+                        genre: genreId,
+                        subgenre,
+                        cover: cover || 'https://placehold.co/240x240/1D1545/00F5D4?text=SIN+PORTADA',
+                        country
+                    };
                     albumsData.push(albumMap[albId]);
-                } else if (meta && meta.cover) {
-                    albumMap[albId].cover = meta.cover;
+                } else if (cover) {
+                    albumMap[albId].cover = cover;
                 }
 
                 tracksData.push({
@@ -1594,16 +1757,18 @@
                     albumId: albId,
                     dateAdded: new Date(file.lastModified || Date.now()).toLocaleDateString('es-AR'),
                     bpm,
-                    format: ext,
+                    format,
                     duration: '--:--',
                     sec: 180,
-                    genre: genreName,
-                    subgenre: genreName,
+                    genre: groupGenreLabel,
+                    subgenre,
                     year,
-                    cover,
-                    country: 'Argentina',
+                    cover: cover || 'https://placehold.co/240x240/1D1545/00F5D4?text=SIN+PORTADA',
+                    country,
                     path: '/' + relPath,
-                    audioUrl
+                    audioUrl,
+                    detectedTags: parsed.detectedTags || {},
+                    extraFields
                 });
                 fileTrackMap[relPath] = trackId;
             }
@@ -1617,9 +1782,9 @@
                     const pad = depth * 12;
                     if (typeof child === 'string') {
                         const tid = fileTrackMap[child];
-                        return `<div onclick="loadTrackIntoEditor('${tid}'); playTrack('${tid}')" style="padding-left:${pad}px" class="py-1 text-moen-muted hover:text-moen-cyan cursor-pointer truncate flex items-center gap-1.5"><i class="fa-solid fa-file-audio text-[10px] text-moen-cyan"></i><span class="truncate">${name}</span></div>`;
+                        return `<div onclick="loadTrackIntoEditor('${tid}'); playTrack('${tid}')" style="padding-left:${pad}px" class="py-1 text-moen-muted hover:text-moen-cyan cursor-pointer truncate flex items-center gap-1.5"><i class="fa-solid fa-file-audio text-[10px] text-moen-cyan"></i><span class="truncate">${escapeHtml(name)}</span></div>`;
                     }
-                    return `<div style="padding-left:${pad}px" class="py-1 font-semibold text-white flex items-center gap-1.5"><i class="fa-solid fa-folder text-[10px] text-moen-coral"></i><span class="truncate">${name}</span></div>` + buildTreeHTML(child, depth + 1);
+                    return `<div style="padding-left:${pad}px" class="py-1 font-semibold text-white flex items-center gap-1.5"><i class="fa-solid fa-folder text-[10px] text-moen-coral"></i><span class="truncate">${escapeHtml(name)}</span></div>` + buildTreeHTML(child, depth + 1);
                 }).join('');
             }
             treeContainer.innerHTML = tracksData.length
@@ -1643,7 +1808,19 @@
             renderEditTrackList();
             if (tracksData.length > 0) loadTrackIntoEditor(tracksData[0].id);
 
-            showToast(`${tracksData.length} canciones cargadas con metadata`);
+            showToast(`${tracksData.length} canciones cargadas`);
+        }
+
+        function escapeHtml(str) {
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        function escapeAttr(str) {
+            return escapeHtml(str).replace(/'/g, '&#39;');
         }
 
         function formatTime(sec) { const m = Math.floor(sec / 60); const s = sec % 60; return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`; }
