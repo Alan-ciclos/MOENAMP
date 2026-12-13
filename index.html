@@ -96,7 +96,8 @@
             background: linear-gradient(135deg, #7B2CBF 0%, #00F5D4 100%);
         }
     </style>
-</head>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jsmediatags/3.9.5/jsmediatags.min.js"></script>
+    </head>
 <body class="bg-moen-navy text-moen-light font-sans h-screen w-screen overflow-hidden flex flex-col select-none">
 
     <!-- ==================== TOP BAR ==================== -->
@@ -1479,7 +1480,51 @@
             importLocalFiles(collected, rootName);
         }
 
-        function importLocalFiles(collected, rootName) {
+        function readAudioTagsAsync(file) {
+            return new Promise((resolve) => {
+                if (!window.jsmediatags || !window.jsmediatags.Reader) {
+                    return resolve(null);
+                }
+                try {
+                    new window.jsmediatags.Reader(file)
+                        .setTagsToRead(['title', 'artist', 'album', 'year', 'genre', 'picture', 'TBPM'])
+                        .read({
+                            onSuccess: (tagResult) => {
+                                const tags = tagResult.tags || {};
+                                let coverDataUrl = null;
+                                if (tags.picture && tags.picture.data && tags.picture.format) {
+                                    try {
+                                        const bytes = new Uint8Array(tags.picture.data);
+                                        let binary = '';
+                                        const chunkSize = 0x8000;
+                                        for (let i = 0; i < bytes.length; i += chunkSize) {
+                                            binary += String.fromCharCode.apply(null, bytes.subarray(i, i + chunkSize));
+                                        }
+                                        coverDataUrl = `data:${tags.picture.format};base64,${btoa(binary)}`;
+                                    } catch (e) {
+                                        coverDataUrl = null;
+                                    }
+                                }
+                                const rawBpm = tags.TBPM && tags.TBPM.data ? parseInt(tags.TBPM.data, 10) : null;
+                                resolve({
+                                    title: tags.title ? String(tags.title).trim() : '',
+                                    artist: tags.artist ? String(tags.artist).trim() : '',
+                                    album: tags.album ? String(tags.album).trim() : '',
+                                    year: tags.year ? parseInt(String(tags.year).slice(0, 4), 10) : null,
+                                    genre: tags.genre ? String(tags.genre).trim() : '',
+                                    bpm: rawBpm && !Number.isNaN(rawBpm) ? rawBpm : null,
+                                    cover: coverDataUrl
+                                });
+                            },
+                            onError: () => resolve(null)
+                        });
+                } catch {
+                    resolve(null);
+                }
+            });
+        }
+
+        async function importLocalFiles(collected, rootName) {
             const audioExts = /\.(mp3|flac|wav|m4a|aac|ogg|opus|webm)$/i;
             const audioItems = collected.filter(item => audioExts.test(item.file.name));
 
@@ -1493,7 +1538,10 @@
             const rootTree = {};
             const fileTrackMap = {};
 
-            audioItems.forEach(({ file, relPath }, idx) => {
+            showToast(`Leyendo metadata de ${audioItems.length} archivos...`);
+
+            for (let idx = 0; idx < audioItems.length; idx++) {
+                const { file, relPath } = audioItems[idx];
                 state.totalBytes += file.size || 0;
                 const parts = relPath.split('/');
                 let curr = rootTree;
@@ -1504,15 +1552,26 @@
 
                 const ext = (file.name.split('.').pop() || 'AUDIO').toUpperCase();
                 const cleanTitle = file.name.replace(/\.[^/.]+$/, '');
-                // Estructura típica: Root/Genero/Artista/Album/track.mp3 o Root/Artista/Album/track.mp3
-                const genreName = parts.length >= 5 ? parts[1] : 'Local';
-                const artist = parts.length >= 4 ? parts[parts.length - 3] : (parts.length >= 3 ? parts[1] : 'Artista Desconocido');
-                const album = parts.length >= 3 ? parts[parts.length - 2] : rootName;
-                const genreId = genreName.toLowerCase().replace(/\W+/g, '_');
+                const fallbackGenre = parts.length >= 5 ? parts[1] : 'Local';
+                const fallbackArtist = parts.length >= 4 ? parts[parts.length - 3] : (parts.length >= 3 ? parts[1] : 'Artista Desconocido');
+                const fallbackAlbum = parts.length >= 3 ? parts[parts.length - 2] : rootName;
+                const fallbackYear = new Date(file.lastModified || Date.now()).getFullYear();
+
+                const meta = await readAudioTagsAsync(file);
+
+                const title = (meta && meta.title) ? meta.title : cleanTitle;
+                const artist = (meta && meta.artist) ? meta.artist : fallbackArtist;
+                const album = (meta && meta.album) ? meta.album : fallbackAlbum;
+                const genreName = (meta && meta.genre) ? meta.genre : fallbackGenre;
+                const year = (meta && meta.year && !Number.isNaN(meta.year)) ? meta.year : fallbackYear;
+                const bpm = (meta && meta.bpm) ? meta.bpm : 120;
+
+                const genreId = genreName.toLowerCase().replace(/\W+/g, '_') || 'local';
                 const albId = 'alb_' + (artist + '_' + album).toLowerCase().replace(/\W+/g, '_');
                 const trackId = 'loc_' + idx + '_' + cleanTitle.slice(0, 12).replace(/\W+/g, '');
                 const audioUrl = URL.createObjectURL(file);
-                const cover = `https://placehold.co/240x240/1D1545/00F5D4?text=${encodeURIComponent(album.slice(0, 14))}`;
+                const fallbackCover = `https://placehold.co/240x240/1D1545/00F5D4?text=${encodeURIComponent(album.slice(0, 14))}`;
+                const cover = (meta && meta.cover) ? meta.cover : fallbackCover;
 
                 if (!genreMap[genreId]) {
                     genreMap[genreId] = { id: genreId, name: genreName, icon: 'fa-music', count: 0, subgenres: new Set() };
@@ -1521,36 +1580,37 @@
                 genreMap[genreId].subgenres.add(genreName);
 
                 if (!albumMap[albId]) {
-                    albumMap[albId] = { id: albId, title: album, artist, year: new Date(file.lastModified || Date.now()).getFullYear(), genre: genreId, subgenre: genreName, cover, country: 'Argentina' };
+                    albumMap[albId] = { id: albId, title: album, artist, year, genre: genreId, subgenre: genreName, cover, country: 'Argentina' };
                     albumsData.push(albumMap[albId]);
+                } else if (meta && meta.cover) {
+                    albumMap[albId].cover = meta.cover;
                 }
 
                 tracksData.push({
                     id: trackId,
-                    title: cleanTitle,
+                    title,
                     artist,
                     album,
                     albumId: albId,
                     dateAdded: new Date(file.lastModified || Date.now()).toLocaleDateString('es-AR'),
-                    bpm: 120,
+                    bpm,
                     format: ext,
                     duration: '--:--',
                     sec: 180,
                     genre: genreName,
                     subgenre: genreName,
-                    year: new Date(file.lastModified || Date.now()).getFullYear(),
+                    year,
                     cover,
                     country: 'Argentina',
                     path: '/' + relPath,
                     audioUrl
                 });
                 fileTrackMap[relPath] = trackId;
-            });
+            }
 
             genresData = Object.values(genreMap).map(g => ({ ...g, count: String(g.count), subgenres: Array.from(g.subgenres) }));
             state.selectedGenreId = genresData[0]?.id || null;
 
-            // Actualizar UI de árbol en Edit
             const treeContainer = document.getElementById('folder-tree');
             function buildTreeHTML(node, depth = 0) {
                 return Object.entries(node).map(([name, child]) => {
@@ -1566,7 +1626,6 @@
                 ? buildTreeHTML(rootTree)
                 : '<p class="text-xs text-moen-muted text-center py-6">No se encontraron archivos de audio compatibles.</p>';
 
-            // Actualizar etiquetas de tamaño y cantidad
             const mb = (state.totalBytes / (1024 * 1024));
             const sizeStr = mb > 1024 ? `${(mb / 1024).toFixed(2)} GB` : `${mb.toFixed(1)} MB`;
             document.getElementById('collection-size-label').textContent = sizeStr;
@@ -1584,7 +1643,7 @@
             renderEditTrackList();
             if (tracksData.length > 0) loadTrackIntoEditor(tracksData[0].id);
 
-            showToast(`${tracksData.length} canciones cargadas desde "${rootName}"`);
+            showToast(`${tracksData.length} canciones cargadas con metadata`);
         }
 
         function formatTime(sec) { const m = Math.floor(sec / 60); const s = sec % 60; return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`; }
