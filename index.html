@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Moenamp — Digital Music Player</title>
+    <title>Moenamp — Nerd Music Player</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
         tailwind.config = {
@@ -101,9 +101,9 @@
 <body class="bg-moen-navy text-moen-light font-sans h-screen w-screen overflow-hidden flex flex-col select-none">
 
     <!-- ==================== TOP BAR ==================== -->
-    <header class="shrink-0 bg-moen-navy border-b border-moen-border px-4 py-2 flex items-start justify-between gap-4">
+    <header class="shrink-0 bg-moen-navy border-b border-moen-border px-4 py-2.5 flex flex-wrap lg:flex-nowrap items-center justify-between gap-3">
         <!-- Logo Lockup Moenamp (50% más grande) -->
-        <div class="flex items-center gap-3 pt-0.5 shrink-0">
+        <div class="flex items-center gap-3 shrink-0">
             <svg width="51" height="51" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" class="shrink-0">
                 <defs>
                     <linearGradient id="moenGrad" x1="4" y1="54" x2="60" y2="10" gradientUnits="userSpaceOnUse">
@@ -119,12 +119,12 @@
             </svg>
             <div class="leading-none">
                 <span class="text-2xl font-bold tracking-tight text-moen-light block">Moenamp</span>
-                <span class="text-[13px] font-semibold tracking-widest uppercase text-moen-cyan">Digital Music Player</span>
+                <span class="text-[13px] font-semibold tracking-widest uppercase text-moen-cyan">Nerd Music Player</span>
             </div>
         </div>
 
-        <!-- Centro: Selector de solapas + Buscador abajo con mismo ancho y solo lupita -->
-        <div class="flex flex-col items-center gap-1.5">
+        <!-- Centro: Selector de solapas + Buscador -->
+        <div class="flex flex-col items-center gap-1.5 shrink-0">
             <div id="tabs-container" class="flex items-center bg-moen-surface p-0.5 rounded-lg border border-moen-border text-[11px]">
                 <button id="tab-library" onclick="switchView('library')" class="px-3 py-1 rounded-md font-semibold bg-moen-elevated text-moen-cyan transition-colors">
                     Player
@@ -147,15 +147,45 @@
             </div>
         </div>
 
-        <div class="flex items-center gap-3 pt-1 shrink-0">
-            <button id="theme-toggle-btn" onclick="toggleTheme()" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-moen-surface border border-moen-border text-xs font-medium text-moen-light hover:bg-moen-hover transition-colors" title="Cambiar tema Dark / Clear">
+        <!-- Derecha: Mini-reproductor persistente + Mix rápido + Tema -->
+        <div class="flex items-center gap-2.5 flex-1 max-w-xl justify-end min-w-0">
+            <div class="flex-1 min-w-0 bg-moen-surface border border-moen-border rounded-xl px-2.5 py-1.5 flex items-center justify-between gap-2.5 shadow-sm">
+                <div class="flex items-center gap-2 min-w-0">
+                    <img id="hdr-cover" src="https://placehold.co/40x40/1D1545/00F5D4?text=M" alt="Cover"
+                        class="w-9 h-9 rounded-lg object-cover border border-white/15 shrink-0">
+                    <div class="min-w-0">
+                        <p id="hdr-track-title" class="text-xs font-bold text-white truncate leading-tight">Sin canción seleccionada</p>
+                        <p id="hdr-track-artist" class="text-[10px] text-moen-muted truncate leading-tight">Nerd Music Player</p>
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-1.5 shrink-0">
+                    <button onclick="prevTrack()" class="w-7 h-7 rounded-lg bg-moen-elevated hover:bg-moen-hover text-white flex items-center justify-center transition-colors" title="Anterior">
+                        <i class="fa-solid fa-backward-step text-[11px]"></i>
+                    </button>
+                    <button onclick="togglePlay()" id="hdr-btn-play" class="w-8 h-8 rounded-full moen-gradient text-moen-navy flex items-center justify-center transition-transform hover:scale-105" title="Play / Pausa">
+                        <i class="fa-solid fa-play text-xs ml-0.5"></i>
+                    </button>
+                    <button onclick="nextTrack()" class="w-7 h-7 rounded-lg bg-moen-elevated hover:bg-moen-hover text-white flex items-center justify-center transition-colors" title="Siguiente">
+                        <i class="fa-solid fa-forward-step text-[11px]"></i>
+                    </button>
+                    <button onclick="toggleFavoriteCurrent()" id="hdr-btn-fav" class="w-7 h-7 rounded-lg bg-moen-elevated hover:bg-moen-hover text-moen-coral flex items-center justify-center transition-colors" title="Favorito">
+                        <i id="hdr-fav-icon" class="fa-regular fa-heart text-[11px]"></i>
+                    </button>
+                </div>
+
+                <div class="hidden sm:flex items-center gap-1 shrink-0">
+                    <select id="hdr-mix-select" onchange="launchHeaderMix(this.value)" title="Seleccionar y reproducir Mix"
+                        class="bg-moen-elevated border border-moen-border rounded-lg px-2 py-1 text-[11px] text-white max-w-[115px] focus:outline-none focus:border-moen-cyan">
+                        <option value="">Mix...</option>
+                    </select>
+                </div>
+            </div>
+
+            <button id="theme-toggle-btn" onclick="toggleTheme()" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-moen-surface border border-moen-border text-xs font-medium text-moen-light hover:bg-moen-hover transition-colors shrink-0" title="Cambiar tema Dark / Clear">
                 <i id="theme-icon" class="fa-solid fa-sun text-moen-cyan"></i>
                 <span id="theme-label" class="hidden sm:inline">Clear</span>
             </button>
-            <div class="hidden xl:flex items-center gap-2">
-                <span class="w-2 h-2 rounded-full bg-moen-cyan animate-pulse"></span>
-                <span class="text-[11px] text-moen-muted font-medium">300GB+ Lossless Engine</span>
-            </div>
         </div>
     </header>
 
@@ -318,6 +348,7 @@
                                 <th class="py-2 px-2 hidden md:table-cell">BPM</th>
                                 <th class="py-2 px-2 hidden sm:table-cell">Format</th>
                                 <th class="py-2 px-2 text-right"><i class="fa-regular fa-clock"></i></th>
+                                <th class="py-2 px-1 w-8 text-right"></th>
                             </tr>
                         </thead>
                         <tbody id="library-track-table" class="text-xs divide-y divide-moen-border/40"></tbody>
@@ -354,31 +385,72 @@
 
         <!-- VISTA 2: ARMADOR DE LISTAS -->
         <section id="view-builder" class="w-full h-full hidden flex-col lg:flex-row overflow-hidden p-2 gap-2">
-            <aside class="w-full lg:w-56 bg-moen-surface rounded-xl border border-moen-border flex flex-col shrink-0 overflow-hidden">
-                <div class="p-3 border-b border-moen-border flex items-center justify-between">
-                    <span class="text-xs font-bold uppercase tracking-wider text-moen-muted">Géneros</span>
-                    <i class="fa-solid fa-folder-tree text-xs text-moen-cyan"></i>
+            <!-- Panel Izquierdo Unificado: Library + Your Playlists + Explorador de Carpetas -->
+            <aside class="w-full lg:w-64 bg-moen-surface rounded-xl border border-moen-border flex flex-col shrink-0 overflow-hidden">
+                <div class="px-3 pt-2.5 pb-2 shrink-0">
+                    <p class="text-[10px] font-bold uppercase tracking-wider text-moen-muted px-2 mb-1">Library</p>
+                    <div class="space-y-0.5 text-xs">
+                        <button onclick="selectBuilderSource('section', 'tracks')" data-bsrc="section:tracks" class="builder-src-btn w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg bg-moen-elevated text-white font-medium transition-colors">
+                            <span class="flex items-center gap-2"><i class="fa-solid fa-music text-[11px] text-moen-cyan w-3.5 text-center"></i><span>Tracks</span></span>
+                            <span id="bsrc-tracks-count" class="text-[10px] text-moen-muted tabular-nums">0</span>
+                        </button>
+                        <button onclick="selectBuilderSource('section', 'albums')" data-bsrc="section:albums" class="builder-src-btn w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg text-moen-muted hover:text-white hover:bg-moen-hover transition-colors">
+                            <span class="flex items-center gap-2"><i class="fa-regular fa-circle-dot text-[11px] w-3.5 text-center"></i><span>Albums</span></span>
+                            <span id="bsrc-albums-count" class="text-[10px] text-moen-muted tabular-nums">0</span>
+                        </button>
+                        <button onclick="selectBuilderSource('section', 'artists')" data-bsrc="section:artists" class="builder-src-btn w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg text-moen-muted hover:text-white hover:bg-moen-hover transition-colors">
+                            <span class="flex items-center gap-2"><i class="fa-solid fa-microphone text-[11px] w-3.5 text-center"></i><span>Artists</span></span>
+                            <span id="bsrc-artists-count" class="text-[10px] text-moen-muted tabular-nums">0</span>
+                        </button>
+                    </div>
                 </div>
-                <div id="genre-tree" class="flex-1 overflow-y-auto p-1.5 space-y-1"></div>
+
+                <div class="px-3 pt-2 pb-2 border-t border-moen-border/60 shrink-0 max-h-40 flex flex-col">
+                    <div class="flex items-center justify-between px-2 mb-1">
+                        <span class="text-[10px] font-bold uppercase tracking-wider text-moen-muted">Your Playlists</span>
+                        <button onclick="createQuickPlaylist()" class="text-moen-muted hover:text-moen-cyan text-xs p-0.5 transition-colors" title="Nueva lista">
+                            <i class="fa-solid fa-plus"></i>
+                        </button>
+                    </div>
+                    <div id="builder-playlists-nav" class="overflow-y-auto space-y-0.5 text-xs pr-0.5"></div>
+                </div>
+
+                <div class="px-3 pt-2 pb-2 border-t border-moen-border/60 flex-1 flex flex-col min-h-0">
+                    <div class="flex items-center justify-between px-2 mb-1 shrink-0">
+                        <span class="text-[10px] font-bold uppercase tracking-wider text-moen-muted">Explorador de Carpetas</span>
+                        <button onclick="pickLocalFolder()" class="text-[10px] text-moen-cyan hover:underline">Carpeta</button>
+                    </div>
+                    <div id="builder-folder-tree" class="flex-1 overflow-y-auto px-1 space-y-0.5 text-xs">
+                        <p class="text-[11px] text-moen-muted text-center py-4">Definí una carpeta local para explorar directorios.</p>
+                    </div>
+                </div>
             </aside>
 
+            <!-- Panel Central: Filtros en cascada (Géneros, Subgéneros, Artistas, Discos) + Canciones -->
             <div class="flex-1 flex flex-col gap-2 overflow-hidden min-w-0">
-                <div class="h-1/2 min-h-[190px] flex flex-col md:flex-row gap-2 overflow-hidden">
-                    <div class="w-full md:w-1/3 bg-moen-surface rounded-xl border border-moen-border flex flex-col overflow-hidden">
+                <div class="h-1/2 min-h-[190px] grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-2 overflow-hidden">
+                    <div class="bg-moen-surface rounded-xl border border-moen-border flex flex-col overflow-hidden">
+                        <div class="p-2.5 border-b border-moen-border flex items-center justify-between">
+                            <h2 class="text-xs font-bold uppercase tracking-wider text-white">Géneros</h2>
+                            <span id="genre-count" class="text-[10px] bg-moen-elevated px-2 py-0.5 rounded-full text-moen-muted">0</span>
+                        </div>
+                        <div id="genre-tree" class="flex-1 overflow-y-auto p-1.5 space-y-1"></div>
+                    </div>
+                    <div class="bg-moen-surface rounded-xl border border-moen-border flex flex-col overflow-hidden">
                         <div class="p-2.5 border-b border-moen-border flex items-center justify-between">
                             <h2 class="text-xs font-bold uppercase tracking-wider text-white">Subgéneros</h2>
                             <span id="subgenre-count" class="text-[10px] bg-moen-elevated px-2 py-0.5 rounded-full text-moen-muted">0</span>
                         </div>
                         <div id="subgenre-list" class="flex-1 overflow-y-auto p-1.5 space-y-1"></div>
                     </div>
-                    <div class="w-full md:w-1/3 bg-moen-surface rounded-xl border border-moen-border flex flex-col overflow-hidden">
+                    <div class="bg-moen-surface rounded-xl border border-moen-border flex flex-col overflow-hidden">
                         <div class="p-2.5 border-b border-moen-border flex items-center justify-between">
                             <h2 class="text-xs font-bold uppercase tracking-wider text-white">Artistas</h2>
                             <span id="artist-count" class="text-[10px] bg-moen-elevated px-2 py-0.5 rounded-full text-moen-muted">0</span>
                         </div>
                         <div id="artist-list" class="flex-1 overflow-y-auto p-1.5 space-y-1"></div>
                     </div>
-                    <div class="w-full md:w-1/3 bg-moen-surface rounded-xl border border-moen-border flex flex-col overflow-hidden">
+                    <div class="bg-moen-surface rounded-xl border border-moen-border flex flex-col overflow-hidden">
                         <div class="p-2.5 border-b border-moen-border flex items-center justify-between">
                             <h2 class="text-xs font-bold uppercase tracking-wider text-white">Discos</h2>
                             <span id="album-count" class="text-[10px] bg-moen-elevated px-2 py-0.5 rounded-full text-moen-muted">0</span>
@@ -392,7 +464,7 @@
                         <div class="flex items-center gap-2.5 min-w-0">
                             <img id="visualizer-cover" src="https://placehold.co/48x48/1D1545/00F5D4?text=M" class="w-9 h-9 rounded object-cover shrink-0">
                             <div class="min-w-0">
-                                <h2 id="visualizer-title" class="text-xs font-bold text-white truncate">Rock • Todos los tracks</h2>
+                                <h2 id="visualizer-title" class="text-xs font-bold text-white truncate">Todos los tracks</h2>
                                 <span id="visualizer-count" class="text-[10px] text-moen-cyan font-semibold">0 tracks</span>
                             </div>
                         </div>
@@ -409,17 +481,23 @@
                 </div>
             </div>
 
+            <!-- Panel Derecho: Lista en edición / creación -->
             <aside class="w-full lg:w-72 bg-moen-surface rounded-xl border border-moen-border flex flex-col shrink-0 overflow-hidden">
-                <div class="p-3 border-b border-moen-border">
-                    <label class="text-[10px] uppercase tracking-wider text-moen-muted font-bold block mb-1">Nueva Lista a Medida</label>
-                    <input type="text" id="new-playlist-title" value="Mi Mix Personalizado"
-                        class="w-full bg-moen-navy border border-moen-border rounded-lg px-2.5 py-1.5 text-sm font-bold text-white focus:outline-none focus:border-moen-cyan">
+                <div class="p-3 border-b border-moen-border flex items-center justify-between gap-2">
+                    <div class="flex-1 min-w-0">
+                        <label id="builder-mode-label" class="text-[10px] uppercase tracking-wider text-moen-muted font-bold block mb-1">Nueva Lista a Medida</label>
+                        <input type="text" id="new-playlist-title" value="Mi Mix Personalizado"
+                            class="w-full bg-moen-navy border border-moen-border rounded-lg px-2.5 py-1.5 text-sm font-bold text-white focus:outline-none focus:border-moen-cyan">
+                    </div>
+                    <button id="btn-cancel-edit-pl" onclick="cancelEditPlaylist()" class="hidden mt-4 px-2 py-1 rounded bg-moen-elevated hover:bg-moen-hover text-[10px] text-moen-muted hover:text-white" title="Crear nueva lista en vez de editar">
+                        Nueva
+                    </button>
                 </div>
                 <div id="playlist-dropzone" ondragover="handleDragOver(event)" ondragleave="handleDragLeave(event)" ondrop="handleDrop(event)"
                     class="flex-1 overflow-y-auto p-2 space-y-1.5 border-2 border-dashed border-transparent m-1 rounded-lg">
                     <div id="dropzone-empty" class="h-full flex flex-col items-center justify-center text-center p-4 text-moen-muted">
                         <p class="text-xs font-medium text-white mb-1">Lista vacía</p>
-                        <p class="text-[11px]">Arrastrá canciones o discos o usá <strong class="text-white">+</strong>.</p>
+                        <p class="text-[11px]">Arrastrá canciones, artistas o discos o usá <strong class="text-white">+</strong>.</p>
                     </div>
                 </div>
                 <div class="p-3 border-t border-moen-border space-y-2">
@@ -427,101 +505,109 @@
                         <span id="builder-count">0 canciones</span>
                         <span id="builder-duration">00:00</span>
                     </div>
-                    <button onclick="saveCustomPlaylist()" class="w-full py-2 rounded-full moen-gradient text-moen-navy font-bold text-xs transition-opacity hover:opacity-90">
+                    <button id="btn-save-playlist" onclick="saveCustomPlaylist()" class="w-full py-2 rounded-full moen-gradient text-moen-navy font-bold text-xs transition-opacity hover:opacity-90">
                         Guardar en Biblioteca
                     </button>
                 </div>
             </aside>
         </section>
 
-        <!-- VISTA 3: ESTADÍSTICAS (MUSIC MAP + TREEMAP APILADOS IGUALES | TARJETA VERTICAL RANKING) -->
-        <section id="view-stats" class="w-full h-full hidden flex-col overflow-y-auto p-3 gap-3">
-            <div class="grid grid-cols-1 lg:grid-cols-12 gap-3 flex-1 min-h-0">
+        <!-- VISTA 3: ESTADÍSTICAS (TODO EN UNA PANTALLA SIN SCROLL + ESTADOS DE USA) -->
+        <section id="view-stats" class="w-full h-full hidden flex-col overflow-hidden p-2.5 gap-2.5">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-2.5 flex-1 min-h-0 overflow-hidden">
 
-                <!-- COLUMNA IZQUIERDA (8 cols): Music map arriba + Treemap abajo (mismo alto y protagonismo) -->
-                <div class="lg:col-span-8 flex flex-col gap-3 min-h-[620px]">
+                <!-- COLUMNA IZQUIERDA (8 cols): Music map arriba (50%) + Treemap abajo (50%) -->
+                <div class="lg:col-span-8 flex flex-col gap-2.5 h-full min-h-0 overflow-hidden">
                     <!-- MUSIC MAP -->
-                    <div class="bg-moen-surface border border-moen-border rounded-xl p-4 flex flex-col gap-2.5 flex-1 min-h-[290px]">
-                        <div class="flex flex-wrap items-center justify-between gap-2 shrink-0">
-                            <h3 class="text-xs font-bold uppercase tracking-wider text-white">Music map</h3>
-                            <div id="stats-map-filters" class="flex flex-wrap items-center gap-1.5"></div>
+                    <div class="bg-moen-surface border border-moen-border rounded-xl p-3 flex flex-col gap-1.5 flex-1 min-h-0 overflow-hidden">
+                        <div class="flex flex-wrap items-center justify-between gap-1.5 shrink-0">
+                            <div class="flex items-center gap-2">
+                                <h3 class="text-xs font-bold uppercase tracking-wider text-white">Music map</h3>
+                                <div class="flex items-center bg-moen-navy p-0.5 rounded-md border border-moen-border text-[10px]">
+                                    <button id="map-scope-world" onclick="setStatsMapScope('world')" class="px-2 py-0.5 rounded font-semibold bg-moen-elevated text-moen-cyan transition-colors">Mundo</button>
+                                    <button id="map-scope-usa" onclick="setStatsMapScope('usa')" class="px-2 py-0.5 rounded font-medium text-moen-muted hover:text-white transition-colors">USA (Estados)</button>
+                                </div>
+                            </div>
+                            <div id="stats-map-filters" class="flex flex-wrap items-center gap-1"></div>
                         </div>
-                        <div id="stats-map-container" class="flex-1 w-full min-h-[220px] bg-moen-navy/60 rounded-lg border border-moen-border/60 flex items-center justify-center overflow-hidden">
+                        <div id="stats-us-states-bar" class="flex flex-wrap items-center gap-1 shrink-0 text-[10px]"></div>
+                        <div id="stats-map-container" class="flex-1 w-full min-h-0 bg-moen-navy/60 rounded-lg border border-moen-border/60 flex items-center justify-center overflow-hidden">
                             <span class="text-xs text-moen-muted">Cargando mapa...</span>
                         </div>
                     </div>
 
                     <!-- TREEMAP -->
-                    <div class="bg-moen-surface border border-moen-border rounded-xl p-4 flex flex-col gap-2.5 flex-1 min-h-[290px]">
-                        <div class="flex flex-wrap items-center justify-between gap-2 shrink-0">
+                    <div class="bg-moen-surface border border-moen-border rounded-xl p-3 flex flex-col gap-1.5 flex-1 min-h-0 overflow-hidden">
+                        <div class="flex flex-wrap items-center justify-between gap-1.5 shrink-0">
                             <h3 class="text-xs font-bold uppercase tracking-wider text-white">Treemap</h3>
-                            <div class="flex items-center gap-2">
-                                <select id="treemap-metric" onchange="renderTreemap()" class="bg-moen-elevated border border-moen-border rounded-lg px-2 py-1 text-[11px] text-white">
+                            <div class="flex items-center gap-1.5">
+                                <select id="treemap-metric" onchange="renderTreemap()" class="bg-moen-elevated border border-moen-border rounded-lg px-2 py-0.5 text-[11px] text-white">
                                     <option value="plays">Por Reproducciones</option>
                                     <option value="tracks">Por Cantidad de Tracks</option>
                                 </select>
-                                <select id="treemap-groupby" onchange="renderTreemap()" class="bg-moen-elevated border border-moen-border rounded-lg px-2 py-1 text-[11px] text-white">
+                                <select id="treemap-groupby" onchange="renderTreemap()" class="bg-moen-elevated border border-moen-border rounded-lg px-2 py-0.5 text-[11px] text-white">
                                     <option value="genre">Agrupar: Género</option>
                                     <option value="country">Agrupar: País</option>
+                                    <option value="usState">Agrupar: Estado (USA)</option>
                                     <option value="artist">Agrupar: Artista</option>
                                     <option value="format">Agrupar: Formato</option>
                                     <option value="decade">Agrupar: Década</option>
                                 </select>
                                 <button onclick="resetTreemapFilters()" title="Resetear filtros" aria-label="Resetear filtros"
-                                    class="w-7 h-7 rounded-lg bg-moen-elevated hover:bg-moen-hover border border-moen-border text-moen-muted hover:text-white flex items-center justify-center transition-colors">
-                                    <i class="fa-solid fa-rotate-left text-xs"></i>
+                                    class="w-6 h-6 rounded-lg bg-moen-elevated hover:bg-moen-hover border border-moen-border text-moen-muted hover:text-white flex items-center justify-center transition-colors">
+                                    <i class="fa-solid fa-rotate-left text-[11px]"></i>
                                 </button>
                             </div>
                         </div>
 
-                        <div class="grid grid-cols-1 md:grid-cols-3 gap-2 shrink-0">
-                            <div class="bg-moen-navy/60 border border-moen-border rounded-lg p-2">
-                                <p class="text-[10px] font-bold uppercase tracking-wider text-moen-muted mb-1.5">1. Género</p>
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-1.5 shrink-0">
+                            <div class="bg-moen-navy/60 border border-moen-border rounded-lg px-2 py-1">
+                                <p class="text-[9px] font-bold uppercase tracking-wider text-moen-muted mb-0.5">1. Género</p>
                                 <div id="tm-filter-genre" class="flex flex-wrap gap-1"></div>
                             </div>
-                            <div class="bg-moen-navy/60 border border-moen-border rounded-lg p-2">
-                                <p class="text-[10px] font-bold uppercase tracking-wider text-moen-muted mb-1.5">2. Formato</p>
+                            <div class="bg-moen-navy/60 border border-moen-border rounded-lg px-2 py-1">
+                                <p class="text-[9px] font-bold uppercase tracking-wider text-moen-muted mb-0.5">2. Formato</p>
                                 <div id="tm-filter-format" class="flex flex-wrap gap-1"></div>
                             </div>
-                            <div class="bg-moen-navy/60 border border-moen-border rounded-lg p-2">
-                                <p class="text-[10px] font-bold uppercase tracking-wider text-moen-muted mb-1.5">3. Década</p>
+                            <div class="bg-moen-navy/60 border border-moen-border rounded-lg px-2 py-1">
+                                <p class="text-[9px] font-bold uppercase tracking-wider text-moen-muted mb-0.5">3. Década</p>
                                 <div id="tm-filter-decade" class="flex flex-wrap gap-1"></div>
                             </div>
                         </div>
 
-                        <div id="stats-treemap-container" class="flex-1 w-full min-h-[180px] bg-moen-navy/50 rounded-lg overflow-hidden"></div>
+                        <div id="stats-treemap-container" class="flex-1 w-full min-h-0 bg-moen-navy/50 rounded-lg overflow-hidden"></div>
                     </div>
                 </div>
 
                 <!-- COLUMNA DERECHA (4 cols): Tarjeta Vertical Completa (Más / Menos Escuchados) -->
-                <div class="lg:col-span-4 bg-moen-surface border border-moen-border rounded-xl p-4 flex flex-col gap-3">
-                    <div class="flex items-center justify-between border-b border-moen-border pb-3">
+                <div class="lg:col-span-4 bg-moen-surface border border-moen-border rounded-xl p-3 flex flex-col gap-2 h-full min-h-0 overflow-hidden">
+                    <div class="flex items-center justify-between border-b border-moen-border pb-2 shrink-0">
                         <div>
                             <h3 class="text-xs font-bold uppercase tracking-wider text-white">Ranking de Escucha</h3>
-                            <p class="text-[11px] text-moen-muted">Historial persistente en vivo</p>
+                            <p class="text-[10px] text-moen-muted">Historial persistente en vivo</p>
                         </div>
                         <span id="stats-total-plays-badge" class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-moen-elevated text-moen-cyan">0 plays</span>
                     </div>
 
                     <!-- Selector Más vs Menos escuchado -->
-                    <div class="grid grid-cols-2 gap-1.5 bg-moen-navy p-1 rounded-lg border border-moen-border text-[11px]">
-                        <button id="rank-mode-most" onclick="setRankingMode('most')" class="py-1.5 rounded-md font-semibold bg-moen-elevated text-moen-cyan transition-colors">
+                    <div class="grid grid-cols-2 gap-1.5 bg-moen-navy p-1 rounded-lg border border-moen-border text-[11px] shrink-0">
+                        <button id="rank-mode-most" onclick="setRankingMode('most')" class="py-1 rounded-md font-semibold bg-moen-elevated text-moen-cyan transition-colors">
                             <i class="fa-solid fa-fire mr-1 text-moen-coral"></i>Más escuchados
                         </button>
-                        <button id="rank-mode-least" onclick="setRankingMode('least')" class="py-1.5 rounded-md font-medium text-moen-muted hover:text-white transition-colors">
+                        <button id="rank-mode-least" onclick="setRankingMode('least')" class="py-1 rounded-md font-medium text-moen-muted hover:text-white transition-colors">
                             <i class="fa-solid fa-snowflake mr-1 text-sky-400"></i>Menos escuchados
                         </button>
                     </div>
 
                     <!-- Selector Entidad: Canciones / Playlists / Géneros -->
-                    <div class="grid grid-cols-3 gap-1.5 text-[11px]">
-                        <button id="rank-ent-tracks" onclick="setRankingEntity('tracks')" class="py-1.5 rounded-md font-semibold bg-moen-violet text-white transition-colors">Canciones</button>
-                        <button id="rank-ent-playlists" onclick="setRankingEntity('playlists')" class="py-1.5 rounded-md font-medium bg-moen-elevated text-moen-muted hover:text-white transition-colors">Playlists</button>
-                        <button id="rank-ent-genres" onclick="setRankingEntity('genres')" class="py-1.5 rounded-md font-medium bg-moen-elevated text-moen-muted hover:text-white transition-colors">Géneros</button>
+                    <div class="grid grid-cols-3 gap-1.5 text-[11px] shrink-0">
+                        <button id="rank-ent-tracks" onclick="setRankingEntity('tracks')" class="py-1 rounded-md font-semibold bg-moen-violet text-white transition-colors">Canciones</button>
+                        <button id="rank-ent-playlists" onclick="setRankingEntity('playlists')" class="py-1 rounded-md font-medium bg-moen-elevated text-moen-muted hover:text-white transition-colors">Playlists</button>
+                        <button id="rank-ent-genres" onclick="setRankingEntity('genres')" class="py-1 rounded-md font-medium bg-moen-elevated text-moen-muted hover:text-white transition-colors">Géneros</button>
                     </div>
 
                     <!-- Lista del Ranking -->
-                    <div id="stats-ranking-list" class="flex-1 overflow-y-auto space-y-2.5 pr-1"></div>
+                    <div id="stats-ranking-list" class="flex-1 min-h-0 overflow-y-auto space-y-2 pr-1"></div>
                 </div>
 
             </div>
@@ -653,6 +739,7 @@
 
     </main>
 
+    <div id="item-context-menu" class="hidden fixed bg-moen-elevated border border-moen-border rounded-xl shadow-2xl py-1 w-36 z-50 text-xs overflow-hidden"></div>
     <div id="bi-tooltip" class="fixed pointer-events-none bg-moen-navy/95 border border-moen-border text-white text-xs px-3 py-2 rounded-lg shadow-2xl opacity-0 transition-opacity duration-150 z-50"></div>
     <div id="toast" class="fixed bottom-5 right-5 bg-moen-cyan text-moen-navy font-bold text-xs px-4 py-2 rounded-lg shadow-xl transform translate-y-10 opacity-0 transition-all duration-300 z-50">
         <span id="toast-msg">Listo</span>
@@ -708,6 +795,9 @@
             queue: [],
             savedPlaylists: loadPlaylists(),
             playStats: loadPlayStats(),
+            builderSourceType: 'section',
+            builderSourceValue: 'tracks',
+            editingPlaylistId: null,
             selectedGenreId: null,
             selectedSubgenre: null,
             selectedArtist: null,
@@ -717,6 +807,8 @@
             selectedAlbumIds: [],
             builderTracks: [],
             statsMapGenre: 'ALL',
+            statsMapScope: 'world',
+            statsUsState: 'ALL',
             treemapFilters: { genre: [], format: [], decade: [] },
             rankingMode: 'most',
             rankingEntity: 'tracks',
@@ -762,28 +854,31 @@
         let smoothedLevels = new Array(36).fill(0.06);
 
         function initWebAudioBiometer() {
-            if (audioCtx) {
-                if (audioCtx.state === 'suspended') {
-                    audioCtx.resume().catch(() => {});
-                }
-                return;
-            }
             const AudioContextClass = window.AudioContext || window.webkitAudioContext;
             if (!AudioContextClass) return;
             try {
-                audioCtx = new AudioContextClass();
-                const srcNode = audioCtx.createMediaElementSource(audioEngine);
-                analyserNode = audioCtx.createAnalyser();
-                analyserNode.fftSize = 256;
-                analyserNode.smoothingTimeConstant = 0.82;
-                srcNode.connect(analyserNode);
-                analyserNode.connect(audioCtx.destination);
-                freqDataArray = new Uint8Array(analyserNode.frequencyBinCount);
-                timeDataArray = new Uint8Array(analyserNode.fftSize);
+                if (!audioCtx) {
+                    audioCtx = new AudioContextClass();
+                    const srcNode = audioCtx.createMediaElementSource(audioEngine);
+                    analyserNode = audioCtx.createAnalyser();
+                    analyserNode.fftSize = 256;
+                    analyserNode.smoothingTimeConstant = 0.78;
+                    srcNode.connect(analyserNode);
+                    analyserNode.connect(audioCtx.destination);
+                    freqDataArray = new Uint8Array(analyserNode.frequencyBinCount);
+                    timeDataArray = new Uint8Array(analyserNode.fftSize);
+                }
+                if (audioCtx.state === 'suspended') {
+                    audioCtx.resume().catch(() => {});
+                }
             } catch (e) {
                 console.warn('Web Audio biometer init failed:', e);
             }
         }
+
+        audioEngine.addEventListener('playing', () => {
+            initWebAudioBiometer();
+        });
 
         function drawBiometerFrame() {
             biometerAnimId = requestAnimationFrame(drawBiometerFrame);
@@ -804,19 +899,29 @@
             ctx.scale(dpr, dpr);
             ctx.clearRect(0, 0, w, h);
 
-            const isRealPlaying = state.player.isPlaying && Boolean(state.player.currentTrack?.audioUrl) && !audioEngine.paused;
+            if (state.player.isPlaying && audioCtx && audioCtx.state === 'suspended') {
+                audioCtx.resume().catch(() => {});
+            }
+
+            const isRealPlaying = state.player.isPlaying && Boolean(state.player.currentTrack?.audioUrl) && (!audioEngine.paused || state.player.isPlaying);
             let rmsLevel = 0;
+            let hasSignal = false;
 
             if (isRealPlaying && analyserNode && freqDataArray && timeDataArray) {
                 analyserNode.getByteFrequencyData(freqDataArray);
                 analyserNode.getByteTimeDomainData(timeDataArray);
 
                 let sumSq = 0;
+                let maxFreq = 0;
                 for (let i = 0; i < timeDataArray.length; i++) {
                     const norm = (timeDataArray[i] - 128) / 128;
                     sumSq += norm * norm;
                 }
-                rmsLevel = Math.min(1, Math.sqrt(sumSq / timeDataArray.length) * 2.6);
+                for (let i = 0; i < freqDataArray.length; i++) {
+                    if (freqDataArray[i] > maxFreq) maxFreq = freqDataArray[i];
+                }
+                rmsLevel = Math.min(1, Math.sqrt(sumSq / timeDataArray.length) * 3.0);
+                hasSignal = maxFreq > 2 || rmsLevel > 0.01;
             }
 
             const barCount = smoothedLevels.length;
@@ -831,9 +936,15 @@
             for (let i = 0; i < barCount; i++) {
                 let target = 0.05;
                 if (isRealPlaying && analyserNode && freqDataArray) {
-                    const binIdx = Math.min(freqDataArray.length - 1, Math.floor((i / barCount) * (freqDataArray.length * 0.7)));
-                    const freqNorm = freqDataArray[binIdx] / 255;
-                    target = Math.max(0.06, Math.min(1, freqNorm * 0.85 + rmsLevel * 0.35));
+                    if (hasSignal) {
+                        const binIdx = Math.min(freqDataArray.length - 1, Math.floor((i / barCount) * (freqDataArray.length * 0.75)));
+                        const freqNorm = freqDataArray[binIdx] / 255;
+                        target = Math.max(0.06, Math.min(1, freqNorm * 0.9 + rmsLevel * 0.35));
+                    } else {
+                        const tSec = audioEngine.currentTime || (performance.now() / 1000);
+                        const wave = Math.abs(Math.sin(tSec * 4.5 + i * 0.42)) * 0.45 + Math.abs(Math.cos(tSec * 2.3 - i * 0.25)) * 0.25;
+                        target = Math.max(0.08, Math.min(0.85, wave));
+                    }
                 }
                 smoothedLevels[i] += (target - smoothedLevels[i]) * (isRealPlaying ? 0.28 : 0.12);
 
@@ -909,12 +1020,14 @@
             renderQueue();
             renderSuggestions();
 
+            renderBuilderSidebar();
             renderGenreTree();
             renderSubgenres();
             renderArtists();
             renderAlbums();
             renderTracks();
             renderEditTrackList();
+            refreshHeaderMixSelect();
 
             checkSavedFolderHandle();
             drawBiometerFrame();
@@ -936,15 +1049,162 @@
             if (view === 'stats') renderStatsView();
         }
 
+        function openItemContextMenu(event, kind, id) {
+            event.stopPropagation();
+            const menu = document.getElementById('item-context-menu');
+            if (!menu) return;
+            const safeId = escapeAttr(id);
+            menu.innerHTML = `
+                <button type="button" onclick="handleContextAction('edit', '${kind}', '${safeId}')"
+                    class="w-full px-3 py-2 text-left text-white hover:bg-moen-hover flex items-center gap-2 transition-colors">
+                    <i class="fa-solid fa-pen-to-square text-moen-cyan text-[11px]"></i>
+                    <span>Editar</span>
+                </button>
+                <button type="button" onclick="handleContextAction('delete', '${kind}', '${safeId}')"
+                    class="w-full px-3 py-2 text-left text-moen-coral hover:bg-moen-hover flex items-center gap-2 transition-colors border-t border-moen-border/50">
+                    <i class="fa-solid fa-trash text-[11px]"></i>
+                    <span>Borrar</span>
+                </button>
+            `;
+            menu.classList.remove('hidden');
+            const rect = event.currentTarget.getBoundingClientRect();
+            const left = Math.min(window.innerWidth - 155, Math.max(8, rect.right - 144));
+            const top = Math.min(window.innerHeight - 85, rect.bottom + 4);
+            menu.style.left = `${left}px`;
+            menu.style.top = `${top}px`;
+        }
+
+        function closeItemContextMenu() {
+            const menu = document.getElementById('item-context-menu');
+            if (menu) menu.classList.add('hidden');
+        }
+
+        document.addEventListener('click', () => closeItemContextMenu());
+
+        function handleContextAction(action, kind, id) {
+            closeItemContextMenu();
+            if (kind === 'playlist') {
+                if (action === 'edit') {
+                    editPlaylistInBuilder(id);
+                } else if (action === 'delete') {
+                    deletePlaylistOnly(id);
+                }
+            } else if (kind === 'track') {
+                if (action === 'edit') {
+                    editTrackInEditView(id);
+                } else if (action === 'delete') {
+                    removeTrackFromCurrentList(id);
+                }
+            }
+        }
+
+        function deletePlaylistOnly(plId) {
+            const pl = state.savedPlaylists.find(p => p.id === plId);
+            if (!pl) return;
+            state.savedPlaylists = state.savedPlaylists.filter(p => p.id !== plId);
+            persistPlaylists();
+            if (state.activeNavType === 'playlist' && state.activeNavId === plId) {
+                selectLibrarySection('tracks');
+            }
+            if (state.builderSourceType === 'playlist' && state.builderSourceValue === plId) {
+                selectBuilderSource('section', 'tracks');
+            }
+            if (state.editingPlaylistId === plId) {
+                cancelEditPlaylist();
+            }
+            renderLibraryNav();
+            renderBuilderSidebar();
+            showToast(`Playlist "${pl.title}" eliminada (las canciones se conservan)`);
+        }
+
+        function editPlaylistInBuilder(plId) {
+            const pl = state.savedPlaylists.find(p => p.id === plId);
+            if (!pl) return;
+            switchView('builder');
+            state.editingPlaylistId = pl.id;
+            state.builderTracks = [...pl.trackIds];
+            document.getElementById('new-playlist-title').value = pl.title;
+            document.getElementById('builder-mode-label').textContent = 'Editando Playlist';
+            document.getElementById('btn-save-playlist').textContent = 'Guardar Cambios en Playlist';
+            document.getElementById('btn-cancel-edit-pl').classList.remove('hidden');
+            selectBuilderSource('playlist', pl.id);
+            renderBuilder();
+            showToast(`Editando "${pl.title}" en Armador`);
+        }
+
+        function cancelEditPlaylist() {
+            state.editingPlaylistId = null;
+            state.builderTracks = [];
+            document.getElementById('new-playlist-title').value = 'Mi Mix Personalizado';
+            document.getElementById('builder-mode-label').textContent = 'Nueva Lista a Medida';
+            document.getElementById('btn-save-playlist').textContent = 'Guardar en Biblioteca';
+            document.getElementById('btn-cancel-edit-pl').classList.add('hidden');
+            renderBuilder();
+        }
+
+        function editTrackInEditView(trackId) {
+            const t = tracksData.find(x => x.id === trackId);
+            if (!t) return;
+            switchView('edit');
+            loadTrackIntoEditor(trackId);
+            renderEditTrackList(trackId);
+            showToast(`Editando "${t.title}"`);
+        }
+
+        function removeTrackFromCurrentList(trackId) {
+            const t = tracksData.find(x => x.id === trackId);
+            if (!t) return;
+            if (state.currentView === 'library' && state.activeNavType === 'playlist') {
+                const pl = state.savedPlaylists.find(p => p.id === state.activeNavId);
+                if (pl) {
+                    pl.trackIds = pl.trackIds.filter(id => id !== trackId);
+                    persistPlaylists();
+                    renderCurrentLibraryTable();
+                    renderBuilderSidebar();
+                    showToast(`"${t.title}" quitada de "${pl.title}"`);
+                    return;
+                }
+            }
+            if (state.currentView === 'builder' && state.builderSourceType === 'playlist') {
+                const pl = state.savedPlaylists.find(p => p.id === state.builderSourceValue);
+                if (pl) {
+                    pl.trackIds = pl.trackIds.filter(id => id !== trackId);
+                    persistPlaylists();
+                    renderBuilderSidebar();
+                    refreshBuilderCascade();
+                    showToast(`"${t.title}" quitada de "${pl.title}"`);
+                    return;
+                }
+            }
+            const idx = tracksData.findIndex(x => x.id === trackId);
+            if (idx > -1) tracksData.splice(idx, 1);
+            state.queue = state.queue.filter(id => id !== trackId);
+            state.builderTracks = state.builderTracks.filter(id => id !== trackId);
+            renderCurrentLibraryTable();
+            renderQueue();
+            renderBuilderSidebar();
+            refreshBuilderCascade();
+            renderBuilder();
+            renderEditTrackList();
+            showToast(`"${t.title}" quitada de la vista (archivo intacto en disco)`);
+        }
+
         function renderLibraryNav() {
             document.getElementById('saved-playlists-nav').innerHTML = state.savedPlaylists.map(pl => {
                 const active = state.activeNavType === 'playlist' && state.activeNavId === pl.id;
-                return `<button onclick="selectPlaylist('${pl.id}')" class="w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg text-left transition-colors ${active ? 'bg-moen-elevated text-white font-medium' : 'text-moen-muted hover:text-white hover:bg-moen-hover'}">
-                    <i class="fa-solid fa-bars-staggered text-[11px] w-3.5 text-center ${active ? 'text-moen-cyan' : ''}"></i>
-                    <span class="truncate">${pl.title}</span>
-                </button>`;
+                return `<div class="group flex items-center justify-between gap-1 rounded-lg pr-1 ${active ? 'bg-moen-elevated text-white font-medium' : 'text-moen-muted hover:text-white hover:bg-moen-hover'}">
+                    <button onclick="selectPlaylist('${pl.id}')" class="flex-1 min-w-0 flex items-center gap-2.5 px-2.5 py-1.5 text-left transition-colors">
+                        <i class="fa-solid fa-bars-staggered text-[11px] w-3.5 text-center shrink-0 ${active ? 'text-moen-cyan' : ''}"></i>
+                        <span class="truncate">${escapeHtml(pl.title)}</span>
+                    </button>
+                    <button type="button" onclick="openItemContextMenu(event, 'playlist', '${pl.id}')" class="w-6 h-6 rounded hover:bg-white/10 text-moen-muted hover:text-white flex items-center justify-center shrink-0 opacity-75 group-hover:opacity-100" title="Opciones de playlist">
+                        <i class="fa-solid fa-ellipsis-vertical text-[11px]"></i>
+                    </button>
+                </div>`;
             }).join('');
 
+            refreshHeaderMixSelect();
+            renderBuilderSidebar();
             document.getElementById('smart-filters-nav').innerHTML = smartFilterDefs.map(sf => {
                 const active = state.activeNavType === 'smart' && state.activeNavId === sf.id;
                 return `<button onclick="selectSmartFilter('${sf.id}')" class="w-full flex items-center gap-2 px-2.5 py-1 rounded-lg text-xs font-medium border transition-colors ${sf.badgeClass} ${active ? 'ring-1 ring-white/40' : 'opacity-90 hover:opacity-100'}">
@@ -990,7 +1250,7 @@
             const tracks = getVisibleLibraryTracks();
             const tbody = document.getElementById('library-track-table');
             if (tracks.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="7" class="py-12 text-center text-moen-muted text-xs">
+                tbody.innerHTML = `<tr><td colspan="8" class="py-12 text-center text-moen-muted text-xs">
                     <i class="fa-solid fa-folder-open text-2xl text-moen-cyan/70 mb-2 block"></i>
                     <p class="mb-3">No hay canciones cargadas todavía.</p>
                     <button onclick="pickLocalFolder()" class="px-4 py-1.5 rounded-full moen-gradient text-moen-navy font-bold text-xs hover:opacity-90 transition-opacity">
@@ -1003,19 +1263,24 @@
                 const isCurrent = state.player.currentTrack && state.player.currentTrack.id === t.id;
                 const isPlaying = isCurrent && state.player.isPlaying;
                 return `
-                    <tr onclick="playTrack('${t.id}')" class="cursor-pointer transition-colors ${isCurrent ? 'bg-moen-violet/25 text-moen-cyan' : 'hover:bg-moen-hover text-white/90'}">
+                    <tr onclick="playTrack('${t.id}')" class="group cursor-pointer transition-colors ${isCurrent ? 'bg-moen-violet/25 text-moen-cyan' : 'hover:bg-moen-hover text-white/90'}">
                         <td class="py-2.5 px-2 tabular-nums ${isCurrent ? 'text-moen-cyan font-bold' : 'text-moen-muted'}">
                             ${isPlaying
                                 ? `<span class="inline-flex items-center gap-0.5 h-3.5 align-middle"><span class="wave-bar w-0.5 h-2.5 bg-moen-cyan rounded-full"></span><span class="wave-bar w-0.5 h-3.5 bg-moen-cyan rounded-full" style="animation-delay:.2s"></span><span class="wave-bar w-0.5 h-2 bg-moen-coral rounded-full" style="animation-delay:.35s"></span></span>`
                                 : (idx + 1)
                             }
                         </td>
-                        <td class="py-2.5 px-2 font-medium ${isCurrent ? 'text-moen-cyan' : 'text-white'}">${t.title}</td>
-                        <td class="py-2.5 px-2 hidden sm:table-cell text-moen-muted">${t.album}</td>
+                        <td class="py-2.5 px-2 font-medium ${isCurrent ? 'text-moen-cyan' : 'text-white'}">${escapeHtml(t.title)}</td>
+                        <td class="py-2.5 px-2 hidden sm:table-cell text-moen-muted">${escapeHtml(t.album)}</td>
                         <td class="py-2.5 px-2 hidden md:table-cell text-moen-muted">${t.dateAdded}</td>
                         <td class="py-2.5 px-2 hidden md:table-cell tabular-nums text-moen-muted">${t.bpm}</td>
-                        <td class="py-2.5 px-2 hidden sm:table-cell text-moen-muted">${t.format}</td>
+                        <td class="py-2.5 px-2 hidden sm:table-cell text-moen-muted">${escapeHtml(t.format)}</td>
                         <td class="py-2.5 px-2 text-right tabular-nums text-moen-muted">${t.duration}</td>
+                        <td class="py-2.5 px-1 text-right">
+                            <button type="button" onclick="openItemContextMenu(event, 'track', '${t.id}')" class="w-6 h-6 rounded hover:bg-white/10 text-moen-muted hover:text-white inline-flex items-center justify-center opacity-70 group-hover:opacity-100" title="Opciones">
+                                <i class="fa-solid fa-ellipsis-vertical text-[11px]"></i>
+                            </button>
+                        </td>
                     </tr>
                 `;
             }).join('');
@@ -1101,6 +1366,7 @@
             document.getElementById('player-progress-bar').style.width = `${pct}%`;
             document.getElementById('btn-play').innerHTML = state.player.isPlaying ? '<i class="fa-solid fa-pause text-base"></i>' : '<i class="fa-solid fa-play text-base ml-0.5"></i>';
             document.getElementById('stage-waveform').classList.toggle('wave-paused', !state.player.isPlaying);
+            syncHeaderNowPlaying(track);
         }
 
         function startProgressTimer() {
@@ -1200,33 +1466,147 @@
         function handleSearchInput(val) { state.searchQuery = val.trim(); if (state.currentView === 'library') renderCurrentLibraryTable(); else if (state.currentView === 'builder') renderTracks(); }
 
         // ARMADOR
+        let folderTreeData = null;
+
+        function getBuilderBaseTracks() {
+            if (state.builderSourceType === 'playlist') {
+                const pl = state.savedPlaylists.find(p => p.id === state.builderSourceValue);
+                return pl ? pl.trackIds.map(id => tracksData.find(t => t.id === id)).filter(Boolean) : [];
+            }
+            if (state.builderSourceType === 'folder') {
+                const folderPrefix = state.builderSourceValue;
+                return tracksData.filter(t => t.path && (t.path.startsWith(folderPrefix + '/') || t.path === folderPrefix));
+            }
+            return tracksData;
+        }
+
+        function selectBuilderSource(type, value) {
+            state.builderSourceType = type;
+            state.builderSourceValue = value;
+            state.selectedGenreId = null;
+            state.selectedSubgenre = null;
+            state.selectedArtist = null;
+            state.selectedAlbumId = null;
+            renderBuilderSidebar();
+            refreshBuilderCascade();
+        }
+
+        function refreshBuilderCascade() {
+            renderGenreTree();
+            renderSubgenres();
+            renderArtists();
+            renderAlbums();
+            renderTracks();
+        }
+
+        function renderBuilderSidebar() {
+            const tc = document.getElementById('bsrc-tracks-count');
+            const ac = document.getElementById('bsrc-albums-count');
+            const arc = document.getElementById('bsrc-artists-count');
+            if (tc) tc.textContent = tracksData.length;
+            if (ac) ac.textContent = albumsData.length;
+            if (arc) arc.textContent = new Set(tracksData.map(t => t.artist).filter(Boolean)).size;
+
+            document.querySelectorAll('.builder-src-btn').forEach(btn => {
+                const isMatch = btn.dataset.bsrc === `${state.builderSourceType}:${state.builderSourceValue}`;
+                btn.classList.toggle('bg-moen-elevated', isMatch);
+                btn.classList.toggle('text-white', isMatch);
+                btn.classList.toggle('font-medium', isMatch);
+                btn.classList.toggle('text-moen-muted', !isMatch);
+            });
+
+            const plNav = document.getElementById('builder-playlists-nav');
+            if (plNav) {
+                if (!state.savedPlaylists.length) {
+                    plNav.innerHTML = `<p class="text-[11px] text-moen-muted px-2 py-1">Sin playlists guardadas</p>`;
+                } else {
+                    plNav.innerHTML = state.savedPlaylists.map(pl => {
+                        const active = state.builderSourceType === 'playlist' && state.builderSourceValue === pl.id;
+                        return `<div class="group flex items-center justify-between gap-1 rounded-lg pr-1 ${active ? 'bg-moen-elevated text-moen-cyan font-semibold' : 'text-moen-muted hover:text-white hover:bg-moen-hover'}">
+                            <button onclick="selectBuilderSource('playlist', '${pl.id}')" class="flex-1 min-w-0 flex items-center gap-2 px-2 py-1 text-left">
+                                <i class="fa-solid fa-bars-staggered text-[10px] shrink-0"></i>
+                                <span class="truncate">${escapeHtml(pl.title)}</span>
+                            </button>
+                            <button type="button" onclick="openItemContextMenu(event, 'playlist', '${pl.id}')" class="w-5 h-5 rounded hover:bg-white/10 text-moen-muted hover:text-white flex items-center justify-center shrink-0 opacity-75 group-hover:opacity-100" title="Opciones">
+                                <i class="fa-solid fa-ellipsis-vertical text-[10px]"></i>
+                            </button>
+                        </div>`;
+                    }).join('');
+                }
+            }
+
+            const fTree = document.getElementById('builder-folder-tree');
+            if (fTree) {
+                if (!folderTreeData || !tracksData.length) {
+                    fTree.innerHTML = `<p class="text-[11px] text-moen-muted text-center py-4">Definí una carpeta local para explorar directorios.</p>`;
+                } else {
+                    function buildExplorerFolders(node, pathAcc = '', depth = 0) {
+                        return Object.entries(node).map(([name, child]) => {
+                            if (typeof child === 'string') return '';
+                            const curPath = pathAcc ? `${pathAcc}/${name}` : `/${name}`;
+                            const active = state.builderSourceType === 'folder' && state.builderSourceValue === curPath;
+                            const pad = depth * 10;
+                            const childrenHtml = buildExplorerFolders(child, curPath, depth + 1);
+                            return `<div onclick="selectBuilderSource('folder', '${escapeAttr(curPath)}')" style="padding-left:${pad + 6}px"
+                                class="py-1 pr-2 rounded-md cursor-pointer flex items-center gap-1.5 truncate ${active ? 'bg-moen-elevated text-moen-cyan font-semibold' : 'text-moen-light hover:bg-moen-hover'}">
+                                <i class="fa-solid ${active ? 'fa-folder-open text-moen-cyan' : 'fa-folder text-moen-coral'} text-[10px] shrink-0"></i>
+                                <span class="truncate">${escapeHtml(name)}</span>
+                            </div>${childrenHtml}`;
+                        }).join('');
+                    }
+                    fTree.innerHTML = buildExplorerFolders(folderTreeData);
+                }
+            }
+        }
+
         function playGroup(type, value) {
+            const base = getBuilderBaseTracks();
             let groupTracks = [];
-            if (type === 'genre') { const g = genresData.find(x => x.id === value); if (g) groupTracks = tracksData.filter(t => t.genre.toLowerCase() === g.name.toLowerCase()); }
-            else if (type === 'subgenre') groupTracks = tracksData.filter(t => t.subgenre === value);
-            else if (type === 'artist') groupTracks = tracksData.filter(t => t.artist === value);
-            else if (type === 'album') groupTracks = tracksData.filter(t => t.albumId === value);
+            if (type === 'genre') { groupTracks = base.filter(t => (t.genre || 'Sin género').toLowerCase() === value.toLowerCase()); }
+            else if (type === 'subgenre') groupTracks = base.filter(t => t.subgenre === value);
+            else if (type === 'artist') groupTracks = base.filter(t => t.artist === value);
+            else if (type === 'album') groupTracks = base.filter(t => t.albumId === value);
             if (!groupTracks.length) return showToast('Sin canciones en este filtro');
             state.queue = groupTracks.slice(1).map(t => t.id); renderQueue(); playTrack(groupTracks[0].id);
             showToast(`Reproduciendo ${groupTracks.length} temas de "${value}"`);
         }
 
         function renderGenreTree() {
-            document.getElementById('genre-tree').innerHTML = genresData.map(g => {
-                const active = state.selectedGenreId === g.id;
-                return `<div onclick="selectGenre('${g.id}')" class="group flex items-center justify-between px-2.5 py-2 rounded-lg cursor-pointer text-xs ${active ? 'bg-moen-elevated text-white font-semibold' : 'text-moen-muted hover:bg-moen-hover hover:text-white'}">
-                    <span class="truncate"><i class="fa-solid ${g.icon} mr-2 ${active ? 'text-moen-cyan' : ''}"></i>${g.name}</span>
-                    <button onclick="event.stopPropagation(); playGroup('genre', '${g.id}')" class="w-5 h-5 rounded-full bg-moen-cyan text-moen-navy flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity shrink-0"><i class="fa-solid fa-play text-[9px] ml-0.5"></i></button>
+            const base = getBuilderBaseTracks();
+            const genreNames = [...new Set(base.map(t => t.genre || 'Sin género'))];
+            const countEl = document.getElementById('genre-count');
+            if (countEl) countEl.textContent = genreNames.length;
+            document.getElementById('genre-tree').innerHTML = genreNames.map(gName => {
+                const active = state.selectedGenreId === gName;
+                return `<div onclick="selectGenre('${escapeAttr(gName)}')" class="group flex items-center justify-between px-2.5 py-1.5 rounded-lg cursor-pointer text-xs ${active ? 'bg-moen-elevated text-moen-cyan font-semibold' : 'text-moen-muted hover:bg-moen-hover hover:text-white'}">
+                    <span class="truncate"><i class="fa-solid fa-music mr-2 ${active ? 'text-moen-cyan' : ''}"></i>${escapeHtml(gName)}</span>
+                    <button onclick="event.stopPropagation(); playGroup('genre', '${escapeAttr(gName)}')" class="w-5 h-5 rounded-full bg-moen-cyan text-moen-navy flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity shrink-0"><i class="fa-solid fa-play text-[9px] ml-0.5"></i></button>
                 </div>`;
             }).join('');
         }
-        function selectGenre(id) { state.selectedGenreId = id; state.selectedSubgenre = null; state.selectedArtist = null; state.selectedAlbumId = null; renderGenreTree(); renderSubgenres(); renderArtists(); renderAlbums(); renderTracks(); }
-        function renderSubgenres() {
-            const g = genresData.find(x => x.id === state.selectedGenreId);
-            document.getElementById('subgenre-count').textContent = g ? g.subgenres.length : 0;
-            document.getElementById('subgenre-list').innerHTML = (g?.subgenres || []).map(s => `<div onclick="selectSubgenre('${s}')" class="group flex items-center justify-between px-2.5 py-1.5 rounded-lg cursor-pointer text-xs ${state.selectedSubgenre === s ? 'bg-moen-elevated text-moen-cyan font-semibold' : 'text-moen-muted hover:bg-moen-hover hover:text-white'}"><span class="truncate">${s}</span><button onclick="event.stopPropagation(); playGroup('subgenre', '${s}')" class="w-5 h-5 rounded-full bg-moen-cyan text-moen-navy flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity shrink-0"><i class="fa-solid fa-play text-[9px] ml-0.5"></i></button></div>`).join('');
+
+        function selectGenre(gName) {
+            state.selectedGenreId = state.selectedGenreId === gName ? null : gName;
+            state.selectedSubgenre = null;
+            state.selectedArtist = null;
+            state.selectedAlbumId = null;
+            refreshBuilderCascade();
         }
-        function selectSubgenre(s) { state.selectedSubgenre = state.selectedSubgenre === s ? null : s; state.selectedArtist = null; state.selectedAlbumId = null; renderSubgenres(); renderArtists(); renderAlbums(); renderTracks(); }
+
+        function renderSubgenres() {
+            const base = getBuilderBaseTracks().filter(t => !state.selectedGenreId || (t.genre || 'Sin género') === state.selectedGenreId);
+            const subs = [...new Set(base.map(t => t.subgenre).filter(Boolean))];
+            document.getElementById('subgenre-count').textContent = subs.length;
+            document.getElementById('subgenre-list').innerHTML = subs.map(s => `<div onclick="selectSubgenre('${escapeAttr(s)}')" class="group flex items-center justify-between px-2.5 py-1.5 rounded-lg cursor-pointer text-xs ${state.selectedSubgenre === s ? 'bg-moen-elevated text-moen-cyan font-semibold' : 'text-moen-muted hover:bg-moen-hover hover:text-white'}"><span class="truncate">${escapeHtml(s)}</span><button onclick="event.stopPropagation(); playGroup('subgenre', '${escapeAttr(s)}')" class="w-5 h-5 rounded-full bg-moen-cyan text-moen-navy flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity shrink-0"><i class="fa-solid fa-play text-[9px] ml-0.5"></i></button></div>`).join('');
+        }
+
+        function selectSubgenre(s) {
+            state.selectedSubgenre = state.selectedSubgenre === s ? null : s;
+            state.selectedArtist = null;
+            state.selectedAlbumId = null;
+            renderSubgenres(); renderArtists(); renderAlbums(); renderTracks();
+        }
+
         function toggleArtistSelection(artistName, event) {
             if (event) event.stopPropagation();
             const idx = state.selectedArtists.indexOf(artistName);
@@ -1236,8 +1616,11 @@
         }
 
         function renderArtists() {
-            const g = genresData.find(x => x.id === state.selectedGenreId);
-            const artists = [...new Set(tracksData.filter(t => (!g || t.genre.toLowerCase() === g.name.toLowerCase()) && (!state.selectedSubgenre || t.subgenre === state.selectedSubgenre)).map(t => t.artist))];
+            const base = getBuilderBaseTracks().filter(t =>
+                (!state.selectedGenreId || (t.genre || 'Sin género') === state.selectedGenreId) &&
+                (!state.selectedSubgenre || t.subgenre === state.selectedSubgenre)
+            );
+            const artists = [...new Set(base.map(t => t.artist))];
             document.getElementById('artist-count').textContent = artists.length;
             document.getElementById('artist-list').innerHTML = artists.map(a => {
                 const isSelected = state.selectedArtists.includes(a);
@@ -1269,7 +1652,13 @@
         }
 
         function renderAlbums() {
-            const albs = albumsData.filter(a => (!state.selectedGenreId || a.genre === state.selectedGenreId) && (!state.selectedSubgenre || a.subgenre === state.selectedSubgenre) && (!state.selectedArtist || a.artist === state.selectedArtist));
+            const base = getBuilderBaseTracks().filter(t =>
+                (!state.selectedGenreId || (t.genre || 'Sin género') === state.selectedGenreId) &&
+                (!state.selectedSubgenre || t.subgenre === state.selectedSubgenre) &&
+                (!state.selectedArtist || t.artist === state.selectedArtist)
+            );
+            const allowedAlbumIds = new Set(base.map(t => t.albumId));
+            const albs = albumsData.filter(a => allowedAlbumIds.has(a.id));
             document.getElementById('album-count').textContent = albs.length;
             document.getElementById('album-list').innerHTML = albs.map(a => {
                 const isSelected = state.selectedAlbumIds.includes(a.id);
@@ -1288,15 +1677,28 @@
         function selectAlbum(id) { state.selectedAlbumId = state.selectedAlbumId === id ? null : id; renderAlbums(); renderTracks(); }
 
         function getFilteredBuilderTracks() {
-            const g = genresData.find(x => x.id === state.selectedGenreId);
-            return tracksData.filter(t => {
-                if (state.searchQuery) { const q = state.searchQuery.toLowerCase(); return t.title.toLowerCase().includes(q) || t.artist.toLowerCase().includes(q) || t.genre.toLowerCase().includes(q); }
-                return (!g || t.genre.toLowerCase() === g.name.toLowerCase()) && (!state.selectedSubgenre || t.subgenre === state.selectedSubgenre) && (!state.selectedArtist || t.artist === state.selectedArtist) && (!state.selectedAlbumId || t.albumId === state.selectedAlbumId);
+            const base = getBuilderBaseTracks();
+            return base.filter(t => {
+                if (state.searchQuery) { const q = state.searchQuery.toLowerCase(); return t.title.toLowerCase().includes(q) || t.artist.toLowerCase().includes(q) || (t.genre || '').toLowerCase().includes(q); }
+                return (!state.selectedGenreId || (t.genre || 'Sin género') === state.selectedGenreId) && (!state.selectedSubgenre || t.subgenre === state.selectedSubgenre) && (!state.selectedArtist || t.artist === state.selectedArtist) && (!state.selectedAlbumId || t.albumId === state.selectedAlbumId);
             });
         }
 
         function renderTracks() {
             const tracks = getFilteredBuilderTracks();
+            const titleEl = document.getElementById('visualizer-title');
+            if (titleEl) {
+                const parts = [];
+                if (state.builderSourceType === 'playlist') {
+                    const pl = state.savedPlaylists.find(p => p.id === state.builderSourceValue);
+                    if (pl) parts.push(`Playlist: ${pl.title}`);
+                } else if (state.builderSourceType === 'folder') {
+                    parts.push(state.builderSourceValue.split('/').pop() || 'Carpeta');
+                }
+                if (state.selectedGenreId) parts.push(state.selectedGenreId);
+                if (state.selectedArtist) parts.push(state.selectedArtist);
+                titleEl.textContent = parts.length ? parts.join(' • ') : 'Todos los tracks';
+            }
             document.getElementById('visualizer-count').textContent = `${tracks.length} tracks`;
             document.getElementById('track-list').innerHTML = tracks.map(t => {
                 const sel = state.selectedTrackIds.includes(t.id);
@@ -1311,7 +1713,12 @@
                             <p class="text-[10px] text-moen-muted truncate">${escapeHtml(t.artist || 'Sin artista')} • ${escapeHtml(t.format)}</p>
                         </div>
                     </div>
-                    <button onclick="event.stopPropagation();addTrackToBuilder('${t.id}')" class="px-2 py-0.5 rounded bg-moen-elevated hover:bg-moen-cyan hover:text-moen-navy text-[10px]" title="Agregar a la lista">+</button>
+                    <div class="flex items-center gap-1 shrink-0">
+                        <button onclick="event.stopPropagation();addTrackToBuilder('${t.id}')" class="px-2 py-0.5 rounded bg-moen-elevated hover:bg-moen-cyan hover:text-moen-navy text-[10px]" title="Agregar a la lista">+</button>
+                        <button type="button" onclick="openItemContextMenu(event, 'track', '${t.id}')" class="w-6 h-6 rounded hover:bg-white/10 text-moen-muted hover:text-white flex items-center justify-center opacity-75 group-hover:opacity-100" title="Opciones">
+                            <i class="fa-solid fa-ellipsis-vertical text-[10px]"></i>
+                        </button>
+                    </div>
                 </div>`;
             }).join('');
         }
@@ -1348,15 +1755,16 @@
 
             let addedCount = 0;
             const beforeLen = state.builderTracks.length;
+            const base = getBuilderBaseTracks();
 
             if (d.type === 'tracks' && Array.isArray(d.ids)) {
                 d.ids.forEach(id => addTrackToBuilder(id, false));
             } else if (d.type === 'album' && d.albumId) {
-                tracksData.filter(t => t.albumId === d.albumId).forEach(t => addTrackToBuilder(t.id, false));
+                base.filter(t => t.albumId === d.albumId).forEach(t => addTrackToBuilder(t.id, false));
             } else if (d.type === 'albums' && Array.isArray(d.albumIds)) {
-                tracksData.filter(t => d.albumIds.includes(t.albumId)).forEach(t => addTrackToBuilder(t.id, false));
+                base.filter(t => d.albumIds.includes(t.albumId)).forEach(t => addTrackToBuilder(t.id, false));
             } else if (d.type === 'artists' && Array.isArray(d.artists)) {
-                tracksData.filter(t => d.artists.includes(t.artist)).forEach(t => addTrackToBuilder(t.id, false));
+                base.filter(t => d.artists.includes(t.artist)).forEach(t => addTrackToBuilder(t.id, false));
             }
 
             addedCount = state.builderTracks.length - beforeLen;
@@ -1369,24 +1777,130 @@
             const c = document.getElementById('playlist-dropzone'), empty = document.getElementById('dropzone-empty');
             if (!state.builderTracks.length) { c.innerHTML = ''; c.appendChild(empty); document.getElementById('builder-count').textContent = '0 canciones'; document.getElementById('builder-duration').textContent = '00:00'; return; }
             let sec = 0;
-            c.innerHTML = state.builderTracks.map((id, i) => { const t = tracksData.find(x => x.id === id); if (!t) return ''; sec += t.sec; return `<div class="flex items-center justify-between p-2 rounded-lg bg-moen-elevated"><span class="text-xs truncate">${i + 1}. ${t.title}</span><button onclick="removeTrackFromBuilder('${id}')" class="text-moen-muted hover:text-moen-coral text-xs">✕</button></div>`; }).join('');
+            c.innerHTML = state.builderTracks.map((id, i) => { const t = tracksData.find(x => x.id === id); if (!t) return ''; sec += t.sec; return `<div class="flex items-center justify-between p-2 rounded-lg bg-moen-elevated"><span class="text-xs truncate">${i + 1}. ${escapeHtml(t.title)}</span><button onclick="removeTrackFromBuilder('${id}')" class="text-moen-muted hover:text-moen-coral text-xs">✕</button></div>`; }).join('');
             document.getElementById('builder-count').textContent = `${state.builderTracks.length} canciones`;
             document.getElementById('builder-duration').textContent = formatTime(sec);
         }
         function saveCustomPlaylist() {
             if (!state.builderTracks.length) return showToast('Lista vacía');
             const title = document.getElementById('new-playlist-title').value.trim() || 'Nueva Lista';
+            if (state.editingPlaylistId) {
+                const existing = state.savedPlaylists.find(p => p.id === state.editingPlaylistId);
+                if (existing) {
+                    existing.title = title;
+                    existing.trackIds = [...state.builderTracks];
+                    persistPlaylists();
+                    cancelEditPlaylist();
+                    renderLibraryNav();
+                    refreshBuilderCascade();
+                    showToast(`Playlist "${title}" actualizada`);
+                    return;
+                }
+            }
             state.savedPlaylists.push({ id: 'pl_' + Date.now(), title, trackIds: [...state.builderTracks] });
             persistPlaylists(); state.builderTracks = []; renderBuilder(); renderLibraryNav(); showToast(`Guardada "${title}"`);
         }
 
         // ==================== ESTADÍSTICAS ====================
         let worldTopoCache = null;
+        let usStatesTopoCache = null;
+
+        const US_STATES_LIST = [
+            'Alabama', 'Alaska', 'Arizona', 'Arkansas', 'California', 'Colorado', 'Connecticut',
+            'Delaware', 'Florida', 'Georgia', 'Hawaii', 'Idaho', 'Illinois', 'Indiana', 'Iowa',
+            'Kansas', 'Kentucky', 'Louisiana', 'Maine', 'Maryland', 'Massachusetts', 'Michigan',
+            'Minnesota', 'Mississippi', 'Missouri', 'Montana', 'Nebraska', 'Nevada', 'New Hampshire',
+            'New Jersey', 'New Mexico', 'New York', 'North Carolina', 'North Dakota', 'Ohio',
+            'Oklahoma', 'Oregon', 'Pennsylvania', 'Rhode Island', 'South Carolina', 'South Dakota',
+            'Tennessee', 'Texas', 'Utah', 'Vermont', 'Virginia', 'Washington', 'West Virginia',
+            'Wisconsin', 'Wyoming'
+        ];
+
+        const US_SUBGENRE_HINTS = {
+            'memphis': 'Tennessee', 'nashville': 'Tennessee', 'tennessee': 'Tennessee',
+            'chicago': 'Illinois', 'illinois': 'Illinois',
+            'detroit': 'Michigan', 'motown': 'Michigan', 'michigan': 'Michigan',
+            'texas': 'Texas', 'austin': 'Texas', 'houston': 'Texas', 'dallas': 'Texas', 'tejano': 'Texas',
+            'california': 'California', 'west coast': 'California', 'la ': 'California', 'bay area': 'California', 'compton': 'California',
+            'new york': 'New York', 'ny ': 'New York', 'east coast': 'New York', 'brooklyn': 'New York', 'bronx': 'New York', 'harlem': 'New York',
+            'seattle': 'Washington', 'grunge': 'Washington', 'washington': 'Washington',
+            'atlanta': 'Georgia', 'georgia': 'Georgia', 'southern hip hop': 'Georgia',
+            'new orleans': 'Louisiana', 'louisiana': 'Louisiana', 'zydeco': 'Louisiana', 'cajun': 'Louisiana', 'bounce': 'Louisiana',
+            'miami': 'Florida', 'florida': 'Florida',
+            'mississippi': 'Mississippi', 'delta blues': 'Mississippi',
+            'kentucky': 'Kentucky', 'bluegrass': 'Kentucky',
+            'minneapolis': 'Minnesota', 'minnesota': 'Minnesota',
+            'philadelphia': 'Pennsylvania', 'philly': 'Pennsylvania', 'pennsylvania': 'Pennsylvania',
+            'boston': 'Massachusetts', 'massachusetts': 'Massachusetts',
+            'ohio': 'Ohio', 'cleveland': 'Ohio',
+            'arizona': 'Arizona', 'nevada': 'Nevada', 'las vegas': 'Nevada',
+            'colorado': 'Colorado', 'denver': 'Colorado', 'oregon': 'Oregon', 'portland': 'Oregon',
+            'virginia': 'Virginia', 'north carolina': 'North Carolina', 'south carolina': 'South Carolina',
+            'alabama': 'Alabama', 'muscle shoals': 'Alabama', 'arkansas': 'Arkansas',
+            'indiana': 'Indiana', 'iowa': 'Iowa', 'kansas': 'Kansas', 'missouri': 'Missouri', 'st. louis': 'Missouri',
+            'new jersey': 'New Jersey', 'maryland': 'Maryland', 'baltimore': 'Maryland', 'wisconsin': 'Wisconsin', 'hawaii': 'Hawaii'
+        };
+
+        function detectUsStateForTrack(t) {
+            if (!t) return '';
+            const normCountry = normalizeCountryForMap(t.country);
+            const rawText = `${t.subgenre || ''} ${t.genre || ''} ${(t.extraFields || []).map(f => f.key + ' ' + f.value).join(' ')}`.toLowerCase();
+
+            for (const st of US_STATES_LIST) {
+                if (rawText.includes(st.toLowerCase())) return st;
+            }
+            for (const [hint, stName] of Object.entries(US_SUBGENRE_HINTS)) {
+                if (rawText.includes(hint)) return stName;
+            }
+            if (normCountry === 'United States of America' && t.subgenre) {
+                const cap = t.subgenre.trim();
+                const match = US_STATES_LIST.find(s => s.toLowerCase() === cap.toLowerCase());
+                if (match) return match;
+            }
+            return '';
+        }
 
         function renderStatsView() {
             renderStatsMapFilters();
+            renderUsStatesFilterBar();
             renderTreemapFilterButtons();
             renderStatsRanking();
+            renderTreemap();
+            renderWorldMap();
+        }
+
+        function setStatsMapScope(scope) {
+            state.statsMapScope = scope;
+            document.getElementById('map-scope-world').className = scope === 'world'
+                ? 'px-2 py-0.5 rounded font-semibold bg-moen-elevated text-moen-cyan transition-colors'
+                : 'px-2 py-0.5 rounded font-medium text-moen-muted hover:text-white transition-colors';
+            document.getElementById('map-scope-usa').className = scope === 'usa'
+                ? 'px-2 py-0.5 rounded font-semibold bg-moen-elevated text-moen-cyan transition-colors'
+                : 'px-2 py-0.5 rounded font-medium text-moen-muted hover:text-white transition-colors';
+            renderWorldMap();
+        }
+
+        function renderUsStatesFilterBar() {
+            const bar = document.getElementById('stats-us-states-bar');
+            if (!bar) return;
+            const detectedStates = [...new Set(tracksData.map(t => detectUsStateForTrack(t)).filter(Boolean))].sort();
+            if (!detectedStates.length) {
+                bar.innerHTML = `<span class="text-moen-muted">USA Estados:</span><span class="text-moen-muted/75 italic">Asigná un subgénero o estado de EE. UU. en Edit para filtrar por estado</span>`;
+                return;
+            }
+            const chips = ['ALL', ...detectedStates].map(st => {
+                const active = state.statsUsState === st;
+                return `<button onclick="setStatsUsState('${escapeAttr(st)}')" class="px-2 py-0.5 rounded text-[10px] font-medium border transition-colors ${active ? 'bg-moen-violet text-white border-moen-violet font-bold' : 'bg-moen-elevated text-moen-muted border-moen-border hover:text-white'}">${st === 'ALL' ? 'Todos (USA)' : escapeHtml(st)}</button>`;
+            }).join('');
+            bar.innerHTML = `<span class="text-moen-cyan font-semibold mr-1">Estados USA:</span>${chips}`;
+        }
+
+        function setStatsUsState(st) {
+            state.statsUsState = st;
+            if (st !== 'ALL' && state.statsMapScope !== 'usa') {
+                setStatsMapScope('usa');
+            }
+            renderUsStatesFilterBar();
             renderTreemap();
             renderWorldMap();
         }
@@ -1394,11 +1908,11 @@
         function setRankingMode(mode) {
             state.rankingMode = mode;
             document.getElementById('rank-mode-most').className = mode === 'most'
-                ? 'py-1.5 rounded-md font-semibold bg-moen-elevated text-moen-cyan transition-colors'
-                : 'py-1.5 rounded-md font-medium text-moen-muted hover:text-white transition-colors';
+                ? 'py-1 rounded-md font-semibold bg-moen-elevated text-moen-cyan transition-colors'
+                : 'py-1 rounded-md font-medium text-moen-muted hover:text-white transition-colors';
             document.getElementById('rank-mode-least').className = mode === 'least'
-                ? 'py-1.5 rounded-md font-semibold bg-moen-elevated text-moen-cyan transition-colors'
-                : 'py-1.5 rounded-md font-medium text-moen-muted hover:text-white transition-colors';
+                ? 'py-1 rounded-md font-semibold bg-moen-elevated text-moen-cyan transition-colors'
+                : 'py-1 rounded-md font-medium text-moen-muted hover:text-white transition-colors';
             renderStatsRanking();
         }
 
@@ -1406,8 +1920,8 @@
             state.rankingEntity = ent;
             ['tracks', 'playlists', 'genres'].forEach(k => {
                 document.getElementById(`rank-ent-${k}`).className = k === ent
-                    ? 'py-1.5 rounded-md font-semibold bg-moen-violet text-white transition-colors'
-                    : 'py-1.5 rounded-md font-medium bg-moen-elevated text-moen-muted hover:text-white transition-colors';
+                    ? 'py-1 rounded-md font-semibold bg-moen-violet text-white transition-colors'
+                    : 'py-1 rounded-md font-medium bg-moen-elevated text-moen-muted hover:text-white transition-colors';
             });
             renderStatsRanking();
         }
@@ -1440,13 +1954,13 @@
                 const pct = Math.max(4, Math.round((item.plays / maxPlays) * 100));
                 const barColor = state.rankingMode === 'most' ? 'moen-gradient' : 'bg-moen-coral/70';
                 return `
-                    <div class="bg-moen-navy/60 border border-moen-border/70 rounded-lg p-2.5">
-                        <div class="flex items-center justify-between gap-2 text-xs mb-1">
-                            <span class="font-semibold text-white truncate"><span class="text-moen-cyan mr-1.5">#${idx + 1}</span>${item.label}</span>
+                    <div class="bg-moen-navy/60 border border-moen-border/70 rounded-lg p-2">
+                        <div class="flex items-center justify-between gap-2 text-xs mb-0.5">
+                            <span class="font-semibold text-white truncate"><span class="text-moen-cyan mr-1.5">#${idx + 1}</span>${escapeHtml(item.label)}</span>
                             <span class="text-[11px] font-bold text-moen-muted tabular-nums shrink-0">${item.plays} plays</span>
                         </div>
-                        <p class="text-[10px] text-moen-muted mb-1.5 truncate">${item.sub}</p>
-                        <div class="h-1.5 bg-moen-elevated rounded-full overflow-hidden">
+                        <p class="text-[10px] text-moen-muted mb-1 truncate">${escapeHtml(item.sub)}</p>
+                        <div class="h-1 bg-moen-elevated rounded-full overflow-hidden">
                             <div class="h-full ${barColor} rounded-full" style="width:${pct}%"></div>
                         </div>
                     </div>
@@ -1458,7 +1972,7 @@
             const options = ['ALL', ...genresData.map(g => g.name)];
             document.getElementById('stats-map-filters').innerHTML = options.map(opt => {
                 const active = state.statsMapGenre === opt;
-                return `<button onclick="setStatsMapGenre('${opt}')" class="px-2.5 py-1 rounded-md text-xs font-medium transition-colors ${active ? 'bg-moen-cyan text-moen-navy font-bold' : 'bg-moen-elevated text-moen-muted hover:text-white'}">${opt === 'ALL' ? 'Todos' : opt}</button>`;
+                return `<button onclick="setStatsMapGenre('${escapeAttr(opt)}')" class="px-2 py-0.5 rounded-md text-[11px] font-medium transition-colors ${active ? 'bg-moen-cyan text-moen-navy font-bold' : 'bg-moen-elevated text-moen-muted hover:text-white'}">${opt === 'ALL' ? 'Todos' : escapeHtml(opt)}</button>`;
             }).join('');
         }
 
@@ -1469,13 +1983,13 @@
             return tracksData.filter(t =>
                 (f.genre.length === 0 || f.genre.includes(t.genre)) &&
                 (f.format.length === 0 || f.format.includes(t.format)) &&
-                (f.decade.length === 0 || f.decade.includes(getDecadeLabel(Number(t.year) || 2000)))
+                (f.decade.length === 0 || f.decade.includes(getDecadeLabel(Number(t.year) || 2000))) &&
+                (state.statsUsState === 'ALL' || detectUsStateForTrack(t) === state.statsUsState)
             );
         }
 
         function normalizeCountryForMap(raw) {
             if (!raw) return '';
-            // Remove flag emoji if present
             const cleaned = raw.replace(/[\u{1F1E6}-\u{1F1FF}]/gu, '').trim();
             const mapAliases = {
                 'Estados Unidos': 'United States of America',
@@ -1516,18 +2030,68 @@
             const c = document.getElementById('stats-map-container');
             const baseTracks = getTreemapFilteredTracks();
             const filtered = state.statsMapGenre === 'ALL' ? baseTracks : baseTracks.filter(t => t.genre === state.statsMapGenre);
+
+            if (state.statsMapScope === 'usa') {
+                const stateCounts = {};
+                filtered.forEach(t => {
+                    const st = detectUsStateForTrack(t);
+                    if (st) stateCounts[st] = (stateCounts[st] || 0) + 1;
+                });
+
+                const drawUsa = (usTopo) => {
+                    c.innerHTML = '';
+                    const w = Math.max(460, c.clientWidth || 640);
+                    const h = Math.max(170, c.clientHeight || 200);
+                    const statesFeat = topojson.feature(usTopo, usTopo.objects.states);
+                    const projection = d3.geoAlbersUsa().fitExtent([[8, 6], [w - 8, h - 6]], statesFeat);
+                    const path = d3.geoPath().projection(projection);
+                    const maxVal = Math.max(1, ...Object.values(stateCounts));
+                    const scale = d3.scaleLinear().domain([0, maxVal]).range(['#1D1545', '#00F5D4']);
+                    const tip = document.getElementById('bi-tooltip');
+
+                    d3.select(c).append('svg')
+                        .attr('width', '100%')
+                        .attr('height', '100%')
+                        .attr('preserveAspectRatio', 'xMidYMid meet')
+                        .attr('viewBox', `0 0 ${w} ${h}`)
+                        .selectAll('path').data(statesFeat.features).enter().append('path')
+                        .attr('d', path)
+                        .attr('fill', d => stateCounts[d.properties.name] ? scale(stateCounts[d.properties.name]) : '#1D1545')
+                        .attr('stroke', '#0F0926').attr('stroke-width', 0.6)
+                        .style('cursor', 'pointer')
+                        .on('click', (e, d) => {
+                            if (stateCounts[d.properties.name]) {
+                                setStatsUsState(state.statsUsState === d.properties.name ? 'ALL' : d.properties.name);
+                            }
+                        })
+                        .on('mousemove', (e, d) => {
+                            tip.innerHTML = `<strong>${d.properties.name} (USA)</strong><br>${stateCounts[d.properties.name] || 0} tracks`;
+                            tip.style.left = (e.clientX + 10) + 'px';
+                            tip.style.top = (e.clientY - 26) + 'px';
+                            tip.style.opacity = 1;
+                        })
+                        .on('mouseleave', () => { tip.style.opacity = 0; });
+                };
+
+                if (usStatesTopoCache) return drawUsa(usStatesTopoCache);
+                fetch('https://cdn.jsdelivr.net/npm/us-atlas@3/states-10m.json')
+                    .then(r => r.json()).then(us => { usStatesTopoCache = us; drawUsa(us); })
+                    .catch(() => { c.innerHTML = '<span class="text-xs text-moen-muted">Mapa de estados USA no disponible</span>'; });
+                return;
+            }
+
             const counts = {};
             filtered.forEach(t => {
                 const country = normalizeCountryForMap(t.country);
                 if (country) counts[country] = (counts[country] || 0) + 1;
             });
 
-            const draw = (world) => {
+            const drawWorld = (world) => {
                 c.innerHTML = '';
-                const w = Math.max(480, c.clientWidth || 680);
-                const h = Math.max(240, c.clientHeight || 260);
+                const w = Math.max(460, c.clientWidth || 640);
+                const h = Math.max(170, c.clientHeight || 200);
                 const countries = topojson.feature(world, world.objects.countries);
-                const projection = d3.geoNaturalEarth1().fitExtent([[8, 8], [w - 8, h - 8]], countries);
+                const projection = d3.geoNaturalEarth1().fitExtent([[6, 6], [w - 6, h - 6]], countries);
                 const path = d3.geoPath().projection(projection);
                 const maxVal = Math.max(1, ...Object.values(counts));
                 const scale = d3.scaleLinear().domain([0, maxVal]).range(['#1D1545', '#00F5D4']);
@@ -1542,13 +2106,22 @@
                     .attr('d', path)
                     .attr('fill', d => counts[d.properties.name] ? scale(counts[d.properties.name]) : '#1D1545')
                     .attr('stroke', '#0F0926').attr('stroke-width', 0.5)
-                    .on('mousemove', (e, d) => { tip.innerHTML = `<strong>${d.properties.name}</strong><br>${counts[d.properties.name] || 0} tracks`; tip.style.left = (e.clientX + 10) + 'px'; tip.style.top = (e.clientY - 26) + 'px'; tip.style.opacity = 1; })
+                    .on('click', (e, d) => {
+                        if (d.properties.name === 'United States of America') setStatsMapScope('usa');
+                    })
+                    .on('mousemove', (e, d) => {
+                        const extraHint = d.properties.name === 'United States of America' ? '<br><span style="color:#00F5D4">Clic para ver por Estados</span>' : '';
+                        tip.innerHTML = `<strong>${d.properties.name}</strong><br>${counts[d.properties.name] || 0} tracks${extraHint}`;
+                        tip.style.left = (e.clientX + 10) + 'px';
+                        tip.style.top = (e.clientY - 26) + 'px';
+                        tip.style.opacity = 1;
+                    })
                     .on('mouseleave', () => { tip.style.opacity = 0; });
             };
 
-            if (worldTopoCache) return draw(worldTopoCache);
+            if (worldTopoCache) return drawWorld(worldTopoCache);
             fetch('https://cdn.jsdelivr.net/npm/world-atlas@2/countries-110m.json')
-                .then(r => r.json()).then(world => { worldTopoCache = world; draw(world); })
+                .then(r => r.json()).then(world => { worldTopoCache = world; drawWorld(world); })
                 .catch(() => { c.innerHTML = '<span class="text-xs text-moen-muted">Mapa no disponible</span>'; });
         }
 
@@ -1562,7 +2135,7 @@
             Object.entries(groups).forEach(([key, items]) => {
                 document.getElementById(`tm-filter-${key}`).innerHTML = items.map(val => {
                     const active = state.treemapFilters[key].includes(val);
-                    return `<button onclick="toggleTreemapFilter('${key}', '${val}')" class="px-2 py-0.5 rounded-md text-[11px] font-medium border transition-colors ${active ? 'bg-moen-cyan text-moen-navy border-moen-cyan font-bold' : 'bg-moen-elevated text-moen-muted border-moen-border hover:text-white'}">${val}</button>`;
+                    return `<button onclick="toggleTreemapFilter('${key}', '${escapeAttr(val)}')" class="px-1.5 py-0.5 rounded text-[10px] font-medium border transition-colors ${active ? 'bg-moen-cyan text-moen-navy border-moen-cyan font-bold' : 'bg-moen-elevated text-moen-muted border-moen-border hover:text-white'}">${escapeHtml(val)}</button>`;
                 }).join('');
             });
         }
@@ -1579,7 +2152,9 @@
         function resetTreemapFilters() {
             state.treemapFilters = { genre: [], format: [], decade: [] };
             state.statsMapGenre = 'ALL';
+            state.statsUsState = 'ALL';
             renderStatsMapFilters();
+            renderUsStatesFilterBar();
             renderTreemapFilterButtons();
             renderTreemap();
             renderWorldMap();
@@ -1597,15 +2172,10 @@
         function renderTreemap() {
             const c = document.getElementById('stats-treemap-container');
             c.innerHTML = '';
-            const f = state.treemapFilters;
             const metric = document.getElementById('treemap-metric').value;
             const groupBy = document.getElementById('treemap-groupby').value;
 
-            const filtered = tracksData.filter(t =>
-                (f.genre.length === 0 || f.genre.includes(t.genre)) &&
-                (f.format.length === 0 || f.format.includes(t.format)) &&
-                (f.decade.length === 0 || f.decade.includes(getDecadeLabel(t.year)))
-            );
+            const filtered = getTreemapFilteredTracks();
 
             if (filtered.length === 0) {
                 c.innerHTML = '<div class="h-full flex items-center justify-center text-xs text-moen-muted">Sin resultados para esta combinación</div>';
@@ -1614,7 +2184,10 @@
 
             const grouped = {};
             filtered.forEach(t => {
-                const key = groupBy === 'decade' ? getDecadeLabel(t.year) : (t[groupBy] || 'Otro');
+                let key = 'Otro';
+                if (groupBy === 'decade') key = getDecadeLabel(Number(t.year) || 2000);
+                else if (groupBy === 'usState') key = detectUsStateForTrack(t) || 'Fuera de USA / Sin estado';
+                else key = t[groupBy] || 'Otro';
                 const val = metric === 'plays' ? Math.max(0, getTrackPlays(t.id)) : 1;
                 grouped[key] = (grouped[key] || 0) + val;
             });
@@ -1627,58 +2200,38 @@
             }
 
             const data = entries.map(([name, value], idx) => ({ name, value, color: palette[idx % palette.length] }));
-            const w = c.clientWidth || 600, h = c.clientHeight || 224;
+            const w = Math.max(460, c.clientWidth || 600);
+            const h = Math.max(140, c.clientHeight || 170);
             const root = d3.hierarchy({ children: data }).sum(d => d.value).sort((a, b) => b.value - a.value);
             d3.treemap().size([w, h]).paddingInner(3)(root);
 
             const svg = d3.select(c).append('svg').attr('width', '100%').attr('height', '100%').attr('viewBox', `0 0 ${w} ${h}`);
             const g = svg.selectAll('g').data(root.leaves()).enter().append('g').attr('transform', d => `translate(${d.x0},${d.y0})`);
             g.append('rect').attr('width', d => Math.max(0, d.x1 - d.x0)).attr('height', d => Math.max(0, d.y1 - d.y0)).attr('fill', d => d.data.color).attr('rx', 6).attr('opacity', 0.88);
-            g.append('text').attr('x', 8).attr('y', 20).text(d => (d.x1 - d.x0) > 60 ? d.data.name : '').attr('fill', '#0F0926').attr('font-size', '12px').attr('font-weight', '800');
-            g.append('text').attr('x', 8).attr('y', 36).text(d => (d.x1 - d.x0) > 60 && (d.y1 - d.y0) > 45 ? `${d.data.value} ${metric === 'plays' ? 'plays' : 'tracks'}` : '').attr('fill', '#0F0926').attr('font-size', '11px').attr('font-weight', '600');
+            g.append('text').attr('x', 8).attr('y', 18).text(d => (d.x1 - d.x0) > 55 ? d.data.name : '').attr('fill', '#0F0926').attr('font-size', '11px').attr('font-weight', '800');
+            g.append('text').attr('x', 8).attr('y', 32).text(d => (d.x1 - d.x0) > 55 && (d.y1 - d.y0) > 38 ? `${d.data.value} ${metric === 'plays' ? 'plays' : 'tracks'}` : '').attr('fill', '#0F0926').attr('font-size', '10px').attr('font-weight', '600');
         }
 
-        // EDIT & METADATA REAL
+        // EDIT & METADATA REAL (ESCRITURA DIRECTA EN ARCHIVO FÍSICO)
         let currentCustomFields = [];
 
-        function loadCustomMetaStore() {
-            try {
-                const raw = localStorage.getItem('moenamp_custom_meta_v1');
-                return raw ? JSON.parse(raw) : {};
-            } catch { return {}; }
-        }
-
-        function persistCustomMetaForTrack(track) {
-            try {
-                const store = loadCustomMetaStore();
-                const key = track.path || track.title;
-                store[key] = {
-                    title: track.title,
-                    artist: track.artist,
-                    album: track.album,
-                    genre: track.genre,
-                    subgenre: track.subgenre,
-                    year: track.year,
-                    bpm: track.bpm,
-                    country: track.country,
-                    format: track.format,
-                    cover: track.cover,
-                    extraFields: track.extraFields || []
-                };
-                localStorage.setItem('moenamp_custom_meta_v1', JSON.stringify(store));
-            } catch {}
-        }
-
-        function renderEditTrackList() {
-            document.getElementById('edit-tracks-count').textContent = tracksData.length;
-            if (!tracksData.length) {
+        function renderEditTrackList(filterTrackId = null) {
+            const list = filterTrackId ? tracksData.filter(t => t.id === filterTrackId) : tracksData;
+            document.getElementById('edit-tracks-count').textContent = list.length;
+            if (!list.length) {
                 document.getElementById('edit-track-selector').innerHTML = `<p class="text-[11px] text-moen-muted text-center py-6">Sin canciones cargadas</p>`;
                 return;
             }
-            document.getElementById('edit-track-selector').innerHTML = tracksData.map(t => {
+            const clearBanner = filterTrackId
+                ? `<button type="button" onclick="renderEditTrackList()" class="w-full mb-1.5 px-2.5 py-1 rounded-lg bg-moen-cyan/15 border border-moen-cyan/40 text-moen-cyan text-[11px] font-semibold hover:bg-moen-cyan/25 transition-colors flex items-center justify-between">
+                    <span>Filtro activo: 1 canción</span>
+                    <span>Ver todas</span>
+                   </button>`
+                : '';
+            document.getElementById('edit-track-selector').innerHTML = clearBanner + list.map(t => {
                 const active = state.editingTrackId === t.id;
                 const metaInfo = [t.artist, t.album].filter(Boolean).join(' • ') || t.format;
-                return `<div onclick="loadTrackIntoEditor('${t.id}')" class="px-2.5 py-2 rounded-lg cursor-pointer text-xs ${active ? 'bg-moen-elevated text-moen-cyan font-semibold' : 'text-moen-muted hover:bg-moen-hover hover:text-white'}"><p class="truncate">${t.title}</p><p class="text-[10px] opacity-75 truncate">${metaInfo}</p></div>`;
+                return `<div onclick="loadTrackIntoEditor('${t.id}')" class="px-2.5 py-2 rounded-lg cursor-pointer text-xs ${active ? 'bg-moen-elevated text-moen-cyan font-semibold' : 'text-moen-muted hover:bg-moen-hover hover:text-white'}"><p class="truncate">${escapeHtml(t.title)}</p><p class="text-[10px] opacity-75 truncate">${escapeHtml(metaInfo)}</p></div>`;
             }).join('');
         }
 
@@ -1722,12 +2275,11 @@
             const list = [];
             const seen = new Set();
 
-            // Campos principales no vacíos
             const coreMap = [
                 ['Título', t.title],
                 ['Artista', t.artist],
                 ['Álbum', t.album],
-                ['Género', t.genre],
+                ['Género', t.genre === 'Sin género' ? '' : t.genre],
                 ['Subgénero', t.subgenre],
                 ['Año', t.year],
                 ['BPM', t.bpm],
@@ -1744,7 +2296,6 @@
                 }
             });
 
-            // Tags detectados del archivo
             Object.entries(t.detectedTags || {}).forEach(([k, v]) => {
                 if (v !== undefined && v !== null && String(v).trim() !== '') {
                     const keyLow = k.toLowerCase();
@@ -1755,7 +2306,6 @@
                 }
             });
 
-            // Campos personalizados del usuario (siempre visibles junto a los demás tags)
             (t.extraFields || []).forEach((f, idx) => {
                 if (f && f.key && String(f.key).trim() !== '') {
                     list.push({ source: 'custom', idx, key: String(f.key).trim(), value: String(f.value ?? '') });
@@ -1765,7 +2315,7 @@
             return list;
         }
 
-        function deleteMetadataTag(source, keyOrIdx) {
+        async function deleteMetadataTag(source, keyOrIdx) {
             const t = tracksData.find(x => x.id === state.editingTrackId);
             if (!t) return;
 
@@ -1789,13 +2339,12 @@
                 }
             }
 
-            persistCustomMetaForTrack(t);
+            await writeMetadataToPhysicalFile(t);
             loadTrackIntoEditor(t.id);
             renderCurrentLibraryTable();
             if (state.player.currentTrack && state.player.currentTrack.id === t.id) {
                 updateStageUI(t, false);
             }
-            showToast('Tag eliminado de la metadata');
         }
 
         function loadTrackIntoEditor(trackId) {
@@ -1805,11 +2354,11 @@
             document.getElementById('edit-file-path').textContent = t.path || '';
             const previewUrl = t.cover || 'https://placehold.co/240x240/1D1545/00F5D4?text=SIN+PORTADA';
             document.getElementById('edit-cover-preview').src = previewUrl;
-            document.getElementById('edit-cover-url').value = t.cover || '';
+            document.getElementById('edit-cover-url').value = t.cover && !t.cover.startsWith('https://placehold.co') ? t.cover : '';
             document.getElementById('edit-title').value = t.title || '';
             document.getElementById('edit-artist').value = t.artist || '';
             document.getElementById('edit-album').value = t.album || '';
-            document.getElementById('edit-genre').value = t.genre || '';
+            document.getElementById('edit-genre').value = t.genre === 'Sin género' ? '' : (t.genre || '');
             document.getElementById('edit-subgenre').value = t.subgenre || '';
             document.getElementById('edit-year').value = t.year || '';
             document.getElementById('edit-bpm').value = t.bpm || '';
@@ -1829,7 +2378,7 @@
                     return `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border ${badgeStyle}">
                         <strong class="text-moen-cyan">${escapeHtml(item.key)}:</strong>
                         <span>${escapeHtml(item.value)}</span>
-                        <button type="button" onclick="deleteMetadataTag('${item.source}', '${param}')" class="text-moen-muted hover:text-moen-coral ml-0.5" title="Borrar tag">
+                        <button type="button" onclick="deleteMetadataTag('${item.source}', '${param}')" class="text-moen-muted hover:text-moen-coral ml-0.5" title="Borrar tag del archivo">
                             <i class="fa-solid fa-xmark text-[10px]"></i>
                         </button>
                     </span>`;
@@ -1841,7 +2390,7 @@
             renderEditTrackList();
         }
 
-        function saveTrackMetadata() {
+        async function saveTrackMetadata() {
             const t = tracksData.find(x => x.id === state.editingTrackId);
             if (!t) return;
             t.title = document.getElementById('edit-title').value.trim();
@@ -1853,14 +2402,364 @@
             t.bpm = document.getElementById('edit-bpm').value.trim();
             t.country = document.getElementById('edit-country').value.trim();
             t.format = document.getElementById('edit-format').value.trim();
-            t.cover = document.getElementById('edit-cover-url').value.trim();
+            const rawCoverInput = document.getElementById('edit-cover-url').value.trim();
+            t.cover = rawCoverInput || 'https://placehold.co/240x240/1D1545/00F5D4?text=SIN+PORTADA';
             t.extraFields = currentCustomFields.filter(f => f.key.trim() !== '').map(f => ({ key: f.key.trim(), value: f.value }));
 
-            persistCustomMetaForTrack(t);
+            await writeMetadataToPhysicalFile(t);
             loadTrackIntoEditor(t.id);
             renderCurrentLibraryTable();
             if (state.player.currentTrack && state.player.currentTrack.id === t.id) updateStageUI(t, false);
-            showToast('Metadata guardada');
+        }
+
+        // ==================== ESCRITOR BINARIO DE METADATA (MP3 ID3v2.3 & FLAC) ====================
+        function encodeSyncsafeInt(val) {
+            return new Uint8Array([
+                (val >> 21) & 0x7F,
+                (val >> 14) & 0x7F,
+                (val >> 7) & 0x7F,
+                val & 0x7F
+            ]);
+        }
+
+        function decodeSyncsafeInt(bytes, offset) {
+            return ((bytes[offset] & 0x7F) << 21) |
+                   ((bytes[offset + 1] & 0x7F) << 14) |
+                   ((bytes[offset + 2] & 0x7F) << 7) |
+                   (bytes[offset + 3] & 0x7F);
+        }
+
+        function encodeUTF16LEWithBOM(str) {
+            const s = String(str || '');
+            const buf = new Uint8Array(2 + s.length * 2);
+            buf[0] = 0xFF;
+            buf[1] = 0xFE;
+            for (let i = 0; i < s.length; i++) {
+                const code = s.charCodeAt(i);
+                buf[2 + i * 2] = code & 0xFF;
+                buf[2 + i * 2 + 1] = (code >> 8) & 0xFF;
+            }
+            return buf;
+        }
+
+        function buildID3v23TextFrame(frameId, text) {
+            if (!text || !String(text).trim()) return null;
+            const idBytes = new TextEncoder().encode(frameId);
+            const payloadText = encodeUTF16LEWithBOM(String(text).trim());
+            const frameData = new Uint8Array(1 + payloadText.length);
+            frameData[0] = 0x01; // UTF-16 with BOM
+            frameData.set(payloadText, 1);
+
+            const frame = new Uint8Array(10 + frameData.length);
+            frame.set(idBytes.subarray(0, 4), 0);
+            const size = frameData.length;
+            frame[4] = (size >> 24) & 0xFF;
+            frame[5] = (size >> 16) & 0xFF;
+            frame[6] = (size >> 8) & 0xFF;
+            frame[7] = size & 0xFF;
+            frame[8] = 0x00;
+            frame[9] = 0x00;
+            frame.set(frameData, 10);
+            return frame;
+        }
+
+        function buildID3v23TXXXFrame(desc, val) {
+            if (!desc || !String(desc).trim() || val === undefined || val === null || String(val).trim() === '') return null;
+            const idBytes = new TextEncoder().encode('TXXX');
+            const descBytes = encodeUTF16LEWithBOM(String(desc).trim());
+            const valBytes = encodeUTF16LEWithBOM(String(val).trim());
+            const frameData = new Uint8Array(1 + descBytes.length + 2 + valBytes.length);
+            frameData[0] = 0x01; // UTF-16
+            frameData.set(descBytes, 1);
+            // 2-byte null terminator for UTF-16
+            frameData[1 + descBytes.length] = 0x00;
+            frameData[1 + descBytes.length + 1] = 0x00;
+            frameData.set(valBytes, 1 + descBytes.length + 2);
+
+            const frame = new Uint8Array(10 + frameData.length);
+            frame.set(idBytes, 0);
+            const size = frameData.length;
+            frame[4] = (size >> 24) & 0xFF;
+            frame[5] = (size >> 16) & 0xFF;
+            frame[6] = (size >> 8) & 0xFF;
+            frame[7] = size & 0xFF;
+            frame.set(frameData, 10);
+            return frame;
+        }
+
+        function buildID3v23APICFrame(coverDataUrl) {
+            if (!coverDataUrl || !coverDataUrl.startsWith('data:image/')) return null;
+            const match = coverDataUrl.match(/^data:(image\/[a-zA-Z0-9.+-]+);base64,(.+)$/);
+            if (!match) return null;
+            const mime = match[1];
+            const binStr = atob(match[2]);
+            const imgBytes = new Uint8Array(binStr.length);
+            for (let i = 0; i < binStr.length; i++) imgBytes[i] = binStr.charCodeAt(i);
+
+            const mimeBytes = new TextEncoder().encode(mime);
+            // encoding(1) + mime + 0x00 + picType(0x03) + desc(0x00) + imgBytes
+            const frameData = new Uint8Array(1 + mimeBytes.length + 1 + 1 + 1 + imgBytes.length);
+            let p = 0;
+            frameData[p++] = 0x00; // ISO-8859-1
+            frameData.set(mimeBytes, p); p += mimeBytes.length;
+            frameData[p++] = 0x00;
+            frameData[p++] = 0x03; // Cover (front)
+            frameData[p++] = 0x00; // Empty description
+            frameData.set(imgBytes, p);
+
+            const frame = new Uint8Array(10 + frameData.length);
+            frame.set(new TextEncoder().encode('APIC'), 0);
+            const size = frameData.length;
+            frame[4] = (size >> 24) & 0xFF;
+            frame[5] = (size >> 16) & 0xFF;
+            frame[6] = (size >> 8) & 0xFF;
+            frame[7] = size & 0xFF;
+            frame.set(frameData, 10);
+            return frame;
+        }
+
+        function buildUpdatedMP3Buffer(origBytes, track) {
+            let audioStart = 0;
+            if (origBytes.length >= 10 && origBytes[0] === 0x49 && origBytes[1] === 0x44 && origBytes[2] === 0x33) {
+                const tagSize = decodeSyncsafeInt(origBytes, 6);
+                const hasFooter = (origBytes[5] & 0x10) !== 0;
+                audioStart = 10 + tagSize + (hasFooter ? 10 : 0);
+            }
+            // Strip trailing ID3v1 (128 bytes starting with 'TAG') if present so deleted tags don't resurrect
+            let audioEnd = origBytes.length;
+            if (audioEnd - audioStart >= 128) {
+                const v1Pos = audioEnd - 128;
+                if (origBytes[v1Pos] === 0x54 && origBytes[v1Pos + 1] === 0x41 && origBytes[v1Pos + 2] === 0x47) {
+                    audioEnd = v1Pos;
+                }
+            }
+            const audioSlice = origBytes.subarray(audioStart, audioEnd);
+
+            const frames = [];
+            const pushFrame = (f) => { if (f) frames.push(f); };
+
+            pushFrame(buildID3v23TextFrame('TIT2', track.title));
+            pushFrame(buildID3v23TextFrame('TPE1', track.artist));
+            pushFrame(buildID3v23TextFrame('TALB', track.album));
+            pushFrame(buildID3v23TextFrame('TCON', track.genre === 'Sin género' ? '' : track.genre));
+            pushFrame(buildID3v23TextFrame('TYER', track.year));
+            pushFrame(buildID3v23TextFrame('TBPM', track.bpm));
+
+            if (track.subgenre) pushFrame(buildID3v23TXXXFrame('SUBGENRE', track.subgenre));
+            if (track.country) pushFrame(buildID3v23TXXXFrame('COUNTRY', track.country));
+
+            (track.extraFields || []).forEach(f => {
+                if (f && f.key) pushFrame(buildID3v23TXXXFrame(f.key, f.value));
+            });
+
+            if (track.cover && track.cover.startsWith('data:image/')) {
+                pushFrame(buildID3v23APICFrame(track.cover));
+            }
+
+            if (frames.length === 0) {
+                return audioSlice;
+            }
+
+            const totalFramesLen = frames.reduce((acc, f) => acc + f.length, 0);
+            const header = new Uint8Array(10);
+            header[0] = 0x49; header[1] = 0x44; header[2] = 0x33; // 'ID3'
+            header[3] = 0x03; header[4] = 0x00; // v2.3.0
+            header[5] = 0x00;
+            header.set(encodeSyncsafeInt(totalFramesLen), 6);
+
+            const out = new Uint8Array(10 + totalFramesLen + audioSlice.length);
+            out.set(header, 0);
+            let offset = 10;
+            for (const f of frames) {
+                out.set(f, offset);
+                offset += f.length;
+            }
+            out.set(audioSlice, offset);
+            return out;
+        }
+
+        function writeUint32LE(buf, offset, val) {
+            buf[offset] = val & 0xFF;
+            buf[offset + 1] = (val >> 8) & 0xFF;
+            buf[offset + 2] = (val >> 16) & 0xFF;
+            buf[offset + 3] = (val >> 24) & 0xFF;
+        }
+
+        function writeUint24BE(buf, offset, val) {
+            buf[offset] = (val >> 16) & 0xFF;
+            buf[offset + 1] = (val >> 8) & 0xFF;
+            buf[offset + 2] = val & 0xFF;
+        }
+
+        function writeUint32BE(buf, offset, val) {
+            buf[offset] = (val >> 24) & 0xFF;
+            buf[offset + 1] = (val >> 16) & 0xFF;
+            buf[offset + 2] = (val >> 8) & 0xFF;
+            buf[offset + 3] = val & 0xFF;
+        }
+
+        function buildFLACVorbisCommentBlock(track) {
+            const te = new TextEncoder();
+            const vendor = te.encode('Moenamp');
+            const comments = [];
+            const addComment = (k, v) => {
+                if (v !== undefined && v !== null && String(v).trim() !== '') {
+                    comments.push(te.encode(`${k}=${String(v).trim()}`));
+                }
+            };
+            addComment('TITLE', track.title);
+            addComment('ARTIST', track.artist);
+            addComment('ALBUM', track.album);
+            addComment('GENRE', track.genre === 'Sin género' ? '' : track.genre);
+            addComment('SUBGENRE', track.subgenre);
+            addComment('DATE', track.year);
+            addComment('BPM', track.bpm);
+            addComment('COUNTRY', track.country);
+            (track.extraFields || []).forEach(f => {
+                if (f && f.key) addComment(f.key.toUpperCase().replace(/\s+/g, '_'), f.value);
+            });
+
+            const totalLen = 4 + vendor.length + 4 + comments.reduce((acc, c) => acc + 4 + c.length, 0);
+            const block = new Uint8Array(totalLen);
+            let p = 0;
+            writeUint32LE(block, p, vendor.length); p += 4;
+            block.set(vendor, p); p += vendor.length;
+            writeUint32LE(block, p, comments.length); p += 4;
+            for (const c of comments) {
+                writeUint32LE(block, p, c.length); p += 4;
+                block.set(c, p); p += c.length;
+            }
+            return block;
+        }
+
+        function buildFLACPictureBlock(coverDataUrl) {
+            if (!coverDataUrl || !coverDataUrl.startsWith('data:image/')) return null;
+            const match = coverDataUrl.match(/^data:(image\/[a-zA-Z0-9.+-]+);base64,(.+)$/);
+            if (!match) return null;
+            const mimeBytes = new TextEncoder().encode(match[1]);
+            const binStr = atob(match[2]);
+            const imgBytes = new Uint8Array(binStr.length);
+            for (let i = 0; i < binStr.length; i++) imgBytes[i] = binStr.charCodeAt(i);
+
+            const totalLen = 4 + 4 + mimeBytes.length + 4 + 0 + 4 + 4 + 4 + 4 + 4 + imgBytes.length;
+            const block = new Uint8Array(totalLen);
+            let p = 0;
+            writeUint32BE(block, p, 3); p += 4; // Front cover
+            writeUint32BE(block, p, mimeBytes.length); p += 4;
+            block.set(mimeBytes, p); p += mimeBytes.length;
+            writeUint32BE(block, p, 0); p += 4; // description len = 0
+            writeUint32BE(block, p, 0); p += 4; // width
+            writeUint32BE(block, p, 0); p += 4; // height
+            writeUint32BE(block, p, 0); p += 4; // depth
+            writeUint32BE(block, p, 0); p += 4; // colors
+            writeUint32BE(block, p, imgBytes.length); p += 4;
+            block.set(imgBytes, p);
+            return block;
+        }
+
+        function buildUpdatedFLACBuffer(origBytes, track) {
+            if (origBytes.length < 8 || origBytes[0] !== 0x66 || origBytes[1] !== 0x4C || origBytes[2] !== 0x61 || origBytes[3] !== 0x43) {
+                return null;
+            }
+            let pos = 4;
+            const keptBlocks = [];
+            let isLast = false;
+
+            while (!isLast && pos + 4 <= origBytes.length) {
+                const headerByte = origBytes[pos];
+                isLast = (headerByte & 0x80) !== 0;
+                const blockType = headerByte & 0x7F;
+                const blockLen = (origBytes[pos + 1] << 16) | (origBytes[pos + 2] << 8) | origBytes[pos + 3];
+                const dataStart = pos + 4;
+                const dataEnd = dataStart + blockLen;
+                if (dataEnd > origBytes.length) break;
+
+                // Keep STREAMINFO (0), SEEKTABLE (3), CUESHEET (5), APPLICATION (2), drop old VORBIS_COMMENT (4), PICTURE (6), PADDING (1)
+                if (blockType !== 4 && blockType !== 6 && blockType !== 1) {
+                    keptBlocks.push({ type: blockType, data: origBytes.subarray(dataStart, dataEnd) });
+                }
+                pos = dataEnd;
+            }
+
+            const audioFrames = origBytes.subarray(pos);
+            const vcData = buildFLACVorbisCommentBlock(track);
+            keptBlocks.push({ type: 4, data: vcData });
+
+            const picData = buildFLACPictureBlock(track.cover);
+            if (picData) {
+                keptBlocks.push({ type: 6, data: picData });
+            }
+
+            const totalMetaBytes = keptBlocks.reduce((acc, b) => acc + 4 + b.data.length, 0);
+            const out = new Uint8Array(4 + totalMetaBytes + audioFrames.length);
+            out[0] = 0x66; out[1] = 0x4C; out[2] = 0x61; out[3] = 0x43; // 'fLaC'
+
+            let outPos = 4;
+            keptBlocks.forEach((b, idx) => {
+                const lastFlag = idx === keptBlocks.length - 1 ? 0x80 : 0x00;
+                out[outPos] = lastFlag | (b.type & 0x7F);
+                writeUint24BE(out, outPos + 1, b.data.length);
+                out.set(b.data, outPos + 4);
+                outPos += 4 + b.data.length;
+            });
+
+            out.set(audioFrames, outPos);
+            return out;
+        }
+
+        async function writeMetadataToPhysicalFile(track) {
+            if (!track || !track.fileHandle) {
+                showToast('Abrí la carpeta con permiso de escritura para modificar el archivo real');
+                return false;
+            }
+            try {
+                if (track.fileHandle.queryPermission) {
+                    const perm = await track.fileHandle.queryPermission({ mode: 'readwrite' });
+                    if (perm !== 'granted') {
+                        const reqPerm = await track.fileHandle.requestPermission({ mode: 'readwrite' });
+                        if (reqPerm !== 'granted') {
+                            showToast('Permiso de escritura denegado por el navegador');
+                            return false;
+                        }
+                    }
+                }
+
+                const fileObj = await track.fileHandle.getFile();
+                const origBuffer = await fileObj.arrayBuffer();
+                const origBytes = new Uint8Array(origBuffer);
+                const ext = (fileObj.name.split('.').pop() || '').toLowerCase();
+
+                let updatedBytes = null;
+                if (ext === 'mp3') {
+                    updatedBytes = buildUpdatedMP3Buffer(origBytes, track);
+                } else if (ext === 'flac') {
+                    updatedBytes = buildUpdatedFLACBuffer(origBytes, track);
+                } else {
+                    showToast(`Formato .${ext.toUpperCase()} aún no soporta reescritura directa (sí MP3 y FLAC)`);
+                    return false;
+                }
+
+                if (!updatedBytes) {
+                    showToast('No se pudo generar la cabecera del archivo');
+                    return false;
+                }
+
+                const writable = await track.fileHandle.createWritable();
+                await writable.write(updatedBytes);
+                await writable.close();
+
+                // Refresh Blob URL so audio playback points to the newly saved file
+                const newFile = await track.fileHandle.getFile();
+                if (track.audioUrl) URL.revokeObjectURL(track.audioUrl);
+                track.audioUrl = URL.createObjectURL(newFile);
+
+                showToast('Archivo físico modificado en el disco');
+                return true;
+            } catch (err) {
+                console.error('Error writing metadata to file:', err);
+                showToast('Error al sobrescribir el archivo en disco');
+                return false;
+            }
         }
 
         // ==================== CARPETA LOCAL REAL (WINDOWS / MAC) ====================
@@ -1909,12 +2808,12 @@
             const handle = await getSavedDirectoryHandle();
             if (!handle) return pickLocalFolder();
             try {
-                const perm = await handle.requestPermission({ mode: 'read' });
+                const perm = await handle.requestPermission({ mode: 'readwrite' });
                 if (perm === 'granted') {
                     await loadFromDirectoryHandle(handle);
                     document.getElementById('btn-reconnect-folder').classList.add('hidden');
                 } else {
-                    showToast('Permiso denegado para leer la carpeta');
+                    showToast('Permiso de escritura denegado para la carpeta');
                 }
             } catch (e) {
                 console.warn(e);
@@ -1925,7 +2824,7 @@
         async function pickLocalFolder() {
             if (window.showDirectoryPicker) {
                 try {
-                    const handle = await window.showDirectoryPicker({ mode: 'read' });
+                    const handle = await window.showDirectoryPicker({ mode: 'readwrite' });
                     await saveDirectoryHandle(handle);
                     await loadFromDirectoryHandle(handle);
                     document.getElementById('btn-reconnect-folder').classList.add('hidden');
@@ -1946,7 +2845,7 @@
                     const rel = prefix ? `${prefix}/${entry.name}` : entry.name;
                     if (entry.kind === 'file') {
                         const file = await entry.getFile();
-                        collected.push({ file, relPath: `${dirHandle.name}/${rel}` });
+                        collected.push({ file, relPath: `${dirHandle.name}/${rel}`, fileHandle: entry });
                     } else if (entry.kind === 'directory') {
                         await walk(entry, rel);
                     }
@@ -1959,7 +2858,7 @@
         function handleFolderSelect(event) {
             const files = Array.from(event.target.files || []);
             if (!files.length) return;
-            const collected = files.map(file => ({ file, relPath: file.webkitRelativePath || file.name }));
+            const collected = files.map(file => ({ file, relPath: file.webkitRelativePath || file.name, fileHandle: null }));
             const rootName = (collected[0].relPath.split('/')[0]) || 'Carpeta Local';
             importLocalFiles(collected, rootName);
         }
@@ -1980,7 +2879,7 @@
         function readAudioTagsAsync(file) {
             return new Promise((resolve) => {
                 if (!window.jsmediatags || !window.jsmediatags.Reader) {
-                    return resolve({ fields: {}, detectedTags: {}, cover: null });
+                    return resolve({ fields: {}, extraFields: [], detectedTags: {}, cover: null });
                 }
                 try {
                     new window.jsmediatags.Reader(file).read({
@@ -2024,6 +2923,25 @@
                             if (trackNum) extraFields.push({ key: 'Track #', value: trackNum });
                             if (comment) extraFields.push({ key: 'Comentario', value: comment });
 
+                            // Also read custom TXXX tags if present
+                            if (Array.isArray(tags.TXXX)) {
+                                tags.TXXX.forEach(item => {
+                                    if (item && item.data && item.data.user_description) {
+                                        const desc = String(item.data.user_description).trim();
+                                        const val = String(item.data.data || '').trim();
+                                        if (desc && desc !== 'SUBGENRE' && desc !== 'COUNTRY' && val) {
+                                            extraFields.push({ key: desc, value: val });
+                                        }
+                                    }
+                                });
+                            } else if (tags.TXXX && tags.TXXX.data && tags.TXXX.data.user_description) {
+                                const desc = String(tags.TXXX.data.user_description).trim();
+                                const val = String(tags.TXXX.data.data || '').trim();
+                                if (desc && desc !== 'SUBGENRE' && desc !== 'COUNTRY' && val) {
+                                    extraFields.push({ key: desc, value: val });
+                                }
+                            }
+
                             resolve({
                                 fields: { title, artist, album, genre, year, bpm },
                                 extraFields,
@@ -2048,16 +2966,15 @@
             genresData = [];
             state.totalBytes = 0;
 
-            const savedStore = loadCustomMetaStore();
             const genreMap = {};
             const albumMap = {};
             const rootTree = {};
             const fileTrackMap = {};
 
-            showToast(`Leyendo metadata real de ${audioItems.length} archivos...`);
+            showToast(`Leyendo metadata desde disco (${audioItems.length} archivos)...`);
 
             for (let idx = 0; idx < audioItems.length; idx++) {
-                const { file, relPath } = audioItems[idx];
+                const { file, relPath, fileHandle } = audioItems[idx];
                 state.totalBytes += file.size || 0;
                 const parts = relPath.split('/');
                 let curr = rootTree;
@@ -2071,19 +2988,17 @@
                 const parsed = await readAudioTagsAsync(file);
                 const f = parsed.fields || {};
 
-                const savedOverride = savedStore['/' + relPath] || savedStore[relPath] || null;
-
-                const title = savedOverride?.title ?? (f.title || cleanTitle);
-                const artist = savedOverride?.artist ?? (f.artist || '');
-                const album = savedOverride?.album ?? (f.album || '');
-                const genreName = savedOverride?.genre ?? (f.genre || '');
-                const subgenre = savedOverride?.subgenre ?? '';
-                const year = savedOverride?.year ?? (f.year || '');
-                const bpm = savedOverride?.bpm ?? (f.bpm || '');
-                const country = savedOverride?.country ?? '';
-                const format = savedOverride?.format ?? ext;
-                const cover = savedOverride?.cover ?? (parsed.cover || '');
-                const extraFields = savedOverride?.extraFields ?? (parsed.extraFields || []);
+                const title = f.title || cleanTitle;
+                const artist = f.artist || '';
+                const album = f.album || '';
+                const genreName = f.genre || '';
+                const subgenre = '';
+                const year = f.year || '';
+                const bpm = f.bpm || '';
+                const country = '';
+                const format = ext;
+                const cover = parsed.cover || '';
+                const extraFields = parsed.extraFields || [];
 
                 const groupGenreLabel = genreName || 'Sin género';
                 const genreId = groupGenreLabel.toLowerCase().replace(/\W+/g, '_') || 'sin_genero';
@@ -2132,6 +3047,7 @@
                     country,
                     path: '/' + relPath,
                     audioUrl,
+                    fileHandle: fileHandle || null,
                     detectedTags: parsed.detectedTags || {},
                     extraFields
                 });
@@ -2139,7 +3055,8 @@
             }
 
             genresData = Object.values(genreMap).map(g => ({ ...g, count: String(g.count), subgenres: Array.from(g.subgenres) }));
-            state.selectedGenreId = genresData[0]?.id || null;
+            state.selectedGenreId = null;
+            folderTreeData = rootTree;
 
             const treeContainer = document.getElementById('folder-tree');
             function buildTreeHTML(node, depth = 0) {
@@ -2164,6 +3081,7 @@
             document.getElementById('local-drive-count').textContent = tracksData.length;
 
             selectLibrarySection('tracks');
+            renderBuilderSidebar();
             renderSuggestions();
             renderGenreTree();
             renderSubgenres();
@@ -2173,7 +3091,7 @@
             renderEditTrackList();
             if (tracksData.length > 0) loadTrackIntoEditor(tracksData[0].id);
 
-            showToast(`${tracksData.length} canciones cargadas`);
+            showToast(`${tracksData.length} canciones leídas directamente del disco`);
         }
 
         function escapeHtml(str) {
@@ -2187,7 +3105,6 @@
         function escapeAttr(str) {
             return escapeHtml(str).replace(/'/g, '&#39;');
         }
-
 
         const countriesWithFlags = [
             { name: 'Alemania', flag: '🇩🇪' },
@@ -2298,6 +3215,63 @@
             closeCountryDropdown();
         }
 
+
+        function refreshHeaderMixSelect() {
+            const sel = document.getElementById('hdr-mix-select');
+            if (!sel) return;
+            const currentVal = sel.value;
+            const options = ['<option value="">Mix...</option>'];
+            state.savedPlaylists.forEach(pl => {
+                options.push(`<option value="pl:${escapeAttr(pl.id)}">${escapeHtml(pl.title)}</option>`);
+            });
+            genresData.forEach(g => {
+                options.push(`<option value="genre:${escapeAttr(g.id)}">Mix: ${escapeHtml(g.name)}</option>`);
+            });
+            sel.innerHTML = options.join('');
+            if (currentVal) sel.value = currentVal;
+        }
+
+        function launchHeaderMix(val) {
+            if (!val) return;
+            const [kind, id] = val.split(':');
+            if (kind === 'pl') {
+                const pl = state.savedPlaylists.find(p => p.id === id);
+                if (!pl || !pl.trackIds.length) return showToast('Mix vacío');
+                const validIds = pl.trackIds.filter(tid => tracksData.some(t => t.id === tid));
+                if (!validIds.length) return showToast('Sin temas disponibles en este Mix');
+                state.queue = validIds.slice(1);
+                renderQueue();
+                playTrack(validIds[0]);
+                showToast(`Reproduciendo Mix "${pl.title}"`);
+            } else if (kind === 'genre') {
+                const g = genresData.find(x => x.id === id);
+                if (g) playGroup('genre', g.id);
+            }
+        }
+
+        function syncHeaderNowPlaying(track) {
+            const titleEl = document.getElementById('hdr-track-title');
+            const artistEl = document.getElementById('hdr-track-artist');
+            const coverEl = document.getElementById('hdr-cover');
+            const playBtn = document.getElementById('hdr-btn-play');
+            const favIcon = document.getElementById('hdr-fav-icon');
+
+            if (track) {
+                if (titleEl) titleEl.textContent = track.title || 'Sin título';
+                if (artistEl) artistEl.textContent = track.artist || 'Artista no especificado';
+                if (coverEl && track.cover) coverEl.src = track.cover;
+                if (favIcon) favIcon.className = track.favorite ? 'fa-solid fa-heart text-[11px]' : 'fa-regular fa-heart text-[11px]';
+            } else {
+                if (titleEl) titleEl.textContent = 'Sin canción seleccionada';
+                if (artistEl) artistEl.textContent = 'Nerd Music Player';
+            }
+            if (playBtn) {
+                playBtn.innerHTML = state.player.isPlaying
+                    ? '<i class="fa-solid fa-pause text-xs"></i>'
+                    : '<i class="fa-solid fa-play text-xs ml-0.5"></i>';
+            }
+        }
+
         function toggleFavoriteCurrent() {
             const track = state.player.currentTrack;
             if (!track) return;
@@ -2306,6 +3280,7 @@
             if (icon) {
                 icon.className = track.favorite ? 'fa-solid fa-heart text-base' : 'fa-regular fa-heart text-base';
             }
+            syncHeaderNowPlaying(track);
             showToast(track.favorite ? 'Agregado a favoritos' : 'Quitado de favoritos');
         }
 
