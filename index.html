@@ -101,8 +101,8 @@
 <body class="bg-moen-navy text-moen-light font-sans h-screen w-screen overflow-hidden flex flex-col select-none">
 
     <!-- ==================== TOP BAR ==================== -->
-    <header class="shrink-0 bg-moen-navy border-b border-moen-border px-4 py-2.5 flex flex-wrap lg:flex-nowrap items-center justify-between gap-3">
-        <!-- Logo Lockup Moenamp (50% más grande) -->
+    <header class="shrink-0 bg-moen-navy border-b border-moen-border px-4 py-2 flex flex-wrap lg:flex-nowrap items-center justify-between gap-3">
+        <!-- Izquierda: Logo Lockup Moenamp -->
         <div class="flex items-center gap-3 shrink-0">
             <svg width="51" height="51" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" class="shrink-0">
                 <defs>
@@ -123,69 +123,74 @@
             </div>
         </div>
 
-        <!-- Centro: Selector de solapas + Buscador -->
-        <div class="flex flex-col items-center gap-1.5 shrink-0">
-            <div id="tabs-container" class="flex items-center bg-moen-surface p-0.5 rounded-lg border border-moen-border text-[11px]">
-                <button id="tab-library" onclick="switchView('library')" class="px-3 py-1 rounded-md font-semibold bg-moen-elevated text-moen-cyan transition-colors">
-                    Player
-                </button>
-                <button id="tab-builder" onclick="switchView('builder')" class="px-3 py-1 rounded-md font-medium text-moen-muted hover:text-white transition-colors">
-                    Armador
-                </button>
-                <button id="tab-stats" onclick="switchView('stats')" class="px-3 py-1 rounded-md font-medium text-moen-muted hover:text-white transition-colors">
-                    Estadísticas
-                </button>
-                <button id="tab-edit" onclick="switchView('edit')" class="px-3 py-1 rounded-md font-medium text-moen-muted hover:text-white transition-colors">
-                    Edit
-                </button>
+        <!-- Centro: Mini-reproductor resumen con botón de randomización (mismo alto h-[58px] que Solapas + Buscador) -->
+        <div class="flex-1 max-w-lg min-w-[260px] h-[58px] bg-moen-surface border border-moen-border rounded-xl px-3 flex items-center justify-between gap-2.5 shadow-sm">
+            <div class="flex items-center gap-2.5 min-w-0">
+                <img id="hdr-cover" src="https://placehold.co/44x44/1D1545/00F5D4?text=M" alt="Cover"
+                    class="w-10 h-10 rounded-lg object-cover border border-white/15 shrink-0">
+                <div class="min-w-0">
+                    <p id="hdr-track-title" class="text-xs font-bold text-white truncate leading-tight">Sin canción seleccionada</p>
+                    <p id="hdr-track-artist" class="text-[10px] text-moen-muted truncate leading-tight mt-0.5">Nerd Music Player</p>
+                </div>
             </div>
 
-            <div class="w-full relative">
-                <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-[11px] text-moen-muted pointer-events-none"></i>
-                <input type="text" id="global-search" oninput="handleSearchInput(this.value)" aria-label="Buscar"
-                    class="w-full bg-moen-surface border border-moen-border rounded-lg pl-8 pr-3 py-1 text-xs text-white focus:outline-none focus:border-moen-cyan/70 transition-colors">
+            <div class="flex items-center gap-1.5 shrink-0">
+                <button onclick="prevTrack()" class="w-7 h-7 rounded-lg bg-moen-elevated hover:bg-moen-hover text-white flex items-center justify-center transition-colors" title="Anterior">
+                    <i class="fa-solid fa-backward-step text-[11px]"></i>
+                </button>
+                <button onclick="togglePlay()" id="hdr-btn-play" class="w-8 h-8 rounded-full moen-gradient text-moen-navy flex items-center justify-center transition-transform hover:scale-105 shadow-md" title="Play / Pausa">
+                    <i class="fa-solid fa-play text-xs ml-0.5"></i>
+                </button>
+                <button onclick="nextTrack()" class="w-7 h-7 rounded-lg bg-moen-elevated hover:bg-moen-hover text-white flex items-center justify-center transition-colors" title="Siguiente">
+                    <i class="fa-solid fa-forward-step text-[11px]"></i>
+                </button>
+                <button onclick="randomizeHeaderPlayback()" id="hdr-btn-random" class="w-7 h-7 rounded-lg bg-moen-elevated hover:bg-moen-hover text-moen-cyan flex items-center justify-center transition-colors" title="Randomizar reproducción">
+                    <i class="fa-solid fa-shuffle text-[11px]"></i>
+                </button>
+                <button onclick="toggleFavoriteCurrent()" id="hdr-btn-fav" class="w-7 h-7 rounded-lg bg-moen-elevated hover:bg-moen-hover text-moen-coral flex items-center justify-center transition-colors" title="Favorito">
+                    <i id="hdr-fav-icon" class="fa-regular fa-heart text-[11px]"></i>
+                </button>
             </div>
         </div>
 
-        <!-- Derecha: Mini-reproductor persistente + Mix rápido + Tema -->
-        <div class="flex items-center gap-2.5 flex-1 max-w-xl justify-end min-w-0">
-            <div class="flex-1 min-w-0 bg-moen-surface border border-moen-border rounded-xl px-2.5 py-1.5 flex items-center justify-between gap-2.5 shadow-sm">
-                <div class="flex items-center gap-2 min-w-0">
-                    <img id="hdr-cover" src="https://placehold.co/40x40/1D1545/00F5D4?text=M" alt="Cover"
-                        class="w-9 h-9 rounded-lg object-cover border border-white/15 shrink-0">
-                    <div class="min-w-0">
-                        <p id="hdr-track-title" class="text-xs font-bold text-white truncate leading-tight">Sin canción seleccionada</p>
-                        <p id="hdr-track-artist" class="text-[10px] text-moen-muted truncate leading-tight">Nerd Music Player</p>
-                    </div>
-                </div>
-
-                <div class="flex items-center gap-1.5 shrink-0">
-                    <button onclick="prevTrack()" class="w-7 h-7 rounded-lg bg-moen-elevated hover:bg-moen-hover text-white flex items-center justify-center transition-colors" title="Anterior">
-                        <i class="fa-solid fa-backward-step text-[11px]"></i>
+        <!-- Costado Derecho: Solapas + Buscador (mismo alto h-[58px]) + Selector Dark / Clear -->
+        <div class="flex items-center gap-2.5 shrink-0">
+            <div class="h-[58px] flex flex-col justify-between">
+                <div id="tabs-container" class="flex items-center bg-moen-surface p-0.5 rounded-lg border border-moen-border text-[11px] h-[27px]">
+                    <button id="tab-library" onclick="switchView('library')" class="px-2.5 py-0.5 rounded-md font-semibold bg-moen-elevated text-moen-cyan transition-colors">
+                        Player
                     </button>
-                    <button onclick="togglePlay()" id="hdr-btn-play" class="w-8 h-8 rounded-full moen-gradient text-moen-navy flex items-center justify-center transition-transform hover:scale-105" title="Play / Pausa">
-                        <i class="fa-solid fa-play text-xs ml-0.5"></i>
+                    <button id="tab-builder" onclick="switchView('builder')" class="px-2.5 py-0.5 rounded-md font-medium text-moen-muted hover:text-white transition-colors">
+                        Armador
                     </button>
-                    <button onclick="nextTrack()" class="w-7 h-7 rounded-lg bg-moen-elevated hover:bg-moen-hover text-white flex items-center justify-center transition-colors" title="Siguiente">
-                        <i class="fa-solid fa-forward-step text-[11px]"></i>
+                    <button id="tab-stats" onclick="switchView('stats')" class="px-2.5 py-0.5 rounded-md font-medium text-moen-muted hover:text-white transition-colors">
+                        Estadísticas
                     </button>
-                    <button onclick="toggleFavoriteCurrent()" id="hdr-btn-fav" class="w-7 h-7 rounded-lg bg-moen-elevated hover:bg-moen-hover text-moen-coral flex items-center justify-center transition-colors" title="Favorito">
-                        <i id="hdr-fav-icon" class="fa-regular fa-heart text-[11px]"></i>
+                    <button id="tab-edit" onclick="switchView('edit')" class="px-2.5 py-0.5 rounded-md font-medium text-moen-muted hover:text-white transition-colors">
+                        Edit
                     </button>
                 </div>
 
-                <div class="hidden sm:flex items-center gap-1 shrink-0">
-                    <select id="hdr-mix-select" onchange="launchHeaderMix(this.value)" title="Seleccionar y reproducir Mix"
-                        class="bg-moen-elevated border border-moen-border rounded-lg px-2 py-1 text-[11px] text-white max-w-[115px] focus:outline-none focus:border-moen-cyan">
-                        <option value="">Mix...</option>
-                    </select>
+                <div class="w-full relative h-[27px]">
+                    <i class="fa-solid fa-magnifying-glass absolute left-2.5 top-1/2 -translate-y-1/2 text-[10px] text-moen-muted pointer-events-none"></i>
+                    <input type="text" id="global-search" oninput="handleSearchInput(this.value)" aria-label="Buscar"
+                        class="w-full h-full bg-moen-surface border border-moen-border rounded-lg pl-7 pr-2.5 text-xs text-white focus:outline-none focus:border-moen-cyan/70 transition-colors">
                 </div>
             </div>
 
-            <button id="theme-toggle-btn" onclick="toggleTheme()" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-moen-surface border border-moen-border text-xs font-medium text-moen-light hover:bg-moen-hover transition-colors shrink-0" title="Cambiar tema Dark / Clear">
-                <i id="theme-icon" class="fa-solid fa-sun text-moen-cyan"></i>
-                <span id="theme-label" class="hidden sm:inline">Clear</span>
-            </button>
+            <!-- Botonera segmentada Dark / Clear con ambos visibles y estado hundido -->
+            <div role="group" aria-label="Tema visual" class="inline-flex items-center bg-moen-surface p-1 rounded-xl border border-moen-border gap-1">
+                <button type="button" id="theme-btn-dark" onclick="setThemeMode('dark')"
+                    class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold flex items-center gap-1.5 transition-all">
+                    <i class="fa-solid fa-moon text-[10px]"></i>
+                    <span>Dark</span>
+                </button>
+                <button type="button" id="theme-btn-clear" onclick="setThemeMode('clear')"
+                    class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold flex items-center gap-1.5 transition-all">
+                    <i class="fa-solid fa-sun text-[10px]"></i>
+                    <span>Clear</span>
+                </button>
+            </div>
         </div>
     </header>
 
@@ -196,7 +201,7 @@
         <section id="view-library" class="w-full h-full flex flex-col lg:flex-row overflow-hidden">
 
             <!-- COLUMNA IZQUIERDA -->
-            <aside class="w-full lg:w-1/4 bg-moen-surface border-b lg:border-b-0 lg:border-r border-moen-border flex flex-col shrink-0 overflow-y-auto">
+            <aside class="w-full lg:w-1/5 bg-moen-surface border-b lg:border-b-0 lg:border-r border-moen-border flex flex-col shrink-0 overflow-y-auto">
                 <div class="px-3 pt-3 pb-2">
                     <p class="text-[11px] font-semibold text-moen-muted px-2 mb-1.5">Library</p>
                     <div id="lib-sections-nav" class="space-y-0.5 text-xs">
@@ -250,7 +255,7 @@
             </aside>
 
             <!-- COLUMNA CENTRAL -->
-            <div class="flex-1 flex flex-col overflow-hidden min-w-0 bg-moen-navy">
+            <div class="w-full lg:w-3/5 flex-1 flex flex-col overflow-hidden min-w-0 bg-moen-navy">
                 <div class="px-4 pt-3 pb-2 shrink-0">
                     <div class="stage-glow rounded-2xl border border-white/10 p-5 sm:p-6 flex flex-col md:flex-row items-center justify-between gap-6 relative overflow-hidden shadow-2xl">
                         <!-- Izquierda: Onda simétrica grande + Barra de progreso + Tiempos + Controles -->
@@ -357,7 +362,7 @@
             </div>
 
             <!-- COLUMNA DERECHA -->
-            <aside class="w-full lg:w-1/4 bg-moen-surface border-t lg:border-t-0 lg:border-l border-moen-border flex flex-col shrink-0 overflow-y-auto p-3 gap-4">
+            <aside class="w-full lg:w-1/5 bg-moen-surface border-t lg:border-t-0 lg:border-l border-moen-border flex flex-col shrink-0 overflow-y-auto p-3 gap-4">
                 <div>
                     <div class="flex items-center justify-between mb-2">
                         <h2 class="text-xs font-bold text-white flex items-center gap-2">
@@ -512,25 +517,26 @@
             </aside>
         </section>
 
-        <!-- VISTA 3: ESTADÍSTICAS (TODO EN UNA PANTALLA SIN SCROLL + ESTADOS DE USA) -->
+        <!-- VISTA 3: ESTADÍSTICAS (UNÍVOCO + USA + UK + BOTONERAS EN TREEMAP SIN FORMATO) -->
         <section id="view-stats" class="w-full h-full hidden flex-col overflow-hidden p-2.5 gap-2.5">
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-2.5 flex-1 min-h-0 overflow-hidden">
 
-                <!-- COLUMNA IZQUIERDA (8 cols): Music map arriba (50%) + Treemap abajo (50%) -->
+                <!-- COLUMNA IZQUIERDA (8 cols): Music map arriba + Treemap abajo -->
                 <div class="lg:col-span-8 flex flex-col gap-2.5 h-full min-h-0 overflow-hidden">
                     <!-- MUSIC MAP -->
                     <div class="bg-moen-surface border border-moen-border rounded-xl p-3 flex flex-col gap-1.5 flex-1 min-h-0 overflow-hidden">
                         <div class="flex flex-wrap items-center justify-between gap-1.5 shrink-0">
                             <div class="flex items-center gap-2">
                                 <h3 class="text-xs font-bold uppercase tracking-wider text-white">Music map</h3>
-                                <div class="flex items-center bg-moen-navy p-0.5 rounded-md border border-moen-border text-[10px]">
+                                <div class="flex items-center bg-moen-navy p-0.5 rounded-md border border-moen-border text-[10px] gap-0.5">
                                     <button id="map-scope-world" onclick="setStatsMapScope('world')" class="px-2 py-0.5 rounded font-semibold bg-moen-elevated text-moen-cyan transition-colors">Mundo</button>
-                                    <button id="map-scope-usa" onclick="setStatsMapScope('usa')" class="px-2 py-0.5 rounded font-medium text-moen-muted hover:text-white transition-colors">USA (Estados)</button>
+                                    <button id="map-scope-usa" onclick="setStatsMapScope('usa')" class="px-2 py-0.5 rounded font-medium text-moen-muted hover:text-white transition-colors">USA</button>
+                                    <button id="map-scope-uk" onclick="setStatsMapScope('uk')" class="px-2 py-0.5 rounded font-medium text-moen-muted hover:text-white transition-colors">UK</button>
                                 </div>
                             </div>
                             <div id="stats-map-filters" class="flex flex-wrap items-center gap-1"></div>
                         </div>
-                        <div id="stats-us-states-bar" class="flex flex-wrap items-center gap-1 shrink-0 text-[10px]"></div>
+                        <div id="stats-subregion-bar" class="flex flex-wrap items-center gap-1 shrink-0 text-[10px]"></div>
                         <div id="stats-map-container" class="flex-1 w-full min-h-0 bg-moen-navy/60 rounded-lg border border-moen-border/60 flex items-center justify-center overflow-hidden">
                             <span class="text-xs text-moen-muted">Cargando mapa...</span>
                         </div>
@@ -539,35 +545,30 @@
                     <!-- TREEMAP -->
                     <div class="bg-moen-surface border border-moen-border rounded-xl p-3 flex flex-col gap-1.5 flex-1 min-h-0 overflow-hidden">
                         <div class="flex flex-wrap items-center justify-between gap-1.5 shrink-0">
-                            <h3 class="text-xs font-bold uppercase tracking-wider text-white">Treemap</h3>
-                            <div class="flex items-center gap-1.5">
-                                <select id="treemap-metric" onchange="renderTreemap()" class="bg-moen-elevated border border-moen-border rounded-lg px-2 py-0.5 text-[11px] text-white">
-                                    <option value="plays">Por Reproducciones</option>
-                                    <option value="tracks">Por Cantidad de Tracks</option>
-                                </select>
-                                <select id="treemap-groupby" onchange="renderTreemap()" class="bg-moen-elevated border border-moen-border rounded-lg px-2 py-0.5 text-[11px] text-white">
-                                    <option value="genre">Agrupar: Género</option>
-                                    <option value="country">Agrupar: País</option>
-                                    <option value="usState">Agrupar: Estado (USA)</option>
-                                    <option value="artist">Agrupar: Artista</option>
-                                    <option value="format">Agrupar: Formato</option>
-                                    <option value="decade">Agrupar: Década</option>
-                                </select>
-                                <button onclick="resetTreemapFilters()" title="Resetear filtros" aria-label="Resetear filtros"
-                                    class="w-6 h-6 rounded-lg bg-moen-elevated hover:bg-moen-hover border border-moen-border text-moen-muted hover:text-white flex items-center justify-center transition-colors">
-                                    <i class="fa-solid fa-rotate-left text-[11px]"></i>
-                                </button>
+                            <div class="flex items-center gap-2">
+                                <h3 class="text-xs font-bold uppercase tracking-wider text-white">Treemap</h3>
+                                <!-- Botonera "Por" (Reproducciones / Tracks) -->
+                                <div id="tm-metric-buttons" class="inline-flex items-center bg-moen-navy p-0.5 rounded-lg border border-moen-border text-[10px] gap-0.5">
+                                    <button type="button" onclick="setTreemapMetric('plays')" data-tm-metric="plays" class="px-2 py-0.5 rounded-md font-bold bg-moen-cyan text-moen-navy transition-colors">Por Reproducciones</button>
+                                    <button type="button" onclick="setTreemapMetric('tracks')" data-tm-metric="tracks" class="px-2 py-0.5 rounded-md font-medium text-moen-muted hover:text-white transition-colors">Por Tracks</button>
+                                </div>
                             </div>
+                            <button onclick="resetTreemapFilters()" title="Resetear filtros" aria-label="Resetear filtros"
+                                class="px-2 py-0.5 rounded-lg bg-moen-elevated hover:bg-moen-hover border border-moen-border text-[10px] text-moen-muted hover:text-white flex items-center gap-1 transition-colors">
+                                <i class="fa-solid fa-rotate-left text-[10px]"></i>
+                                <span>Reset</span>
+                            </button>
                         </div>
 
+                        <!-- 3 Bloques: 1. Género | 2. Agrupar por (reemplaza Formato) | 3. Década -->
                         <div class="grid grid-cols-1 md:grid-cols-3 gap-1.5 shrink-0">
                             <div class="bg-moen-navy/60 border border-moen-border rounded-lg px-2 py-1">
                                 <p class="text-[9px] font-bold uppercase tracking-wider text-moen-muted mb-0.5">1. Género</p>
                                 <div id="tm-filter-genre" class="flex flex-wrap gap-1"></div>
                             </div>
                             <div class="bg-moen-navy/60 border border-moen-border rounded-lg px-2 py-1">
-                                <p class="text-[9px] font-bold uppercase tracking-wider text-moen-muted mb-0.5">2. Formato</p>
-                                <div id="tm-filter-format" class="flex flex-wrap gap-1"></div>
+                                <p class="text-[9px] font-bold uppercase tracking-wider text-moen-muted mb-0.5">2. Agrupar por</p>
+                                <div id="tm-groupby-buttons" class="flex flex-wrap gap-1"></div>
                             </div>
                             <div class="bg-moen-navy/60 border border-moen-border rounded-lg px-2 py-1">
                                 <p class="text-[9px] font-bold uppercase tracking-wider text-moen-muted mb-0.5">3. Década</p>
@@ -584,7 +585,7 @@
                     <div class="flex items-center justify-between border-b border-moen-border pb-2 shrink-0">
                         <div>
                             <h3 class="text-xs font-bold uppercase tracking-wider text-white">Ranking de Escucha</h3>
-                            <p class="text-[10px] text-moen-muted">Historial persistente en vivo</p>
+                            <p class="text-[10px] text-moen-muted">Filtrado en sincronía con el mapa</p>
                         </div>
                         <span id="stats-total-plays-badge" class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-moen-elevated text-moen-cyan">0 plays</span>
                     </div>
@@ -808,8 +809,10 @@
             builderTracks: [],
             statsMapGenre: 'ALL',
             statsMapScope: 'world',
-            statsUsState: 'ALL',
-            treemapFilters: { genre: [], format: [], decade: [] },
+            statsSubregion: 'ALL',
+            treemapMetric: 'plays',
+            treemapGroupBy: 'genre',
+            treemapFilters: { genre: [], decade: [] },
             rankingMode: 'most',
             rankingEntity: 'tracks',
             editingTrackId: null,
@@ -972,24 +975,30 @@
             ctx.restore();
         }
 
-        function toggleTheme() {
+        function setThemeMode(mode) {
             const htmlEl = document.documentElement;
-            const isDark = htmlEl.classList.toggle('dark');
+            const isDark = mode === 'dark';
+            if (isDark) htmlEl.classList.add('dark');
+            else htmlEl.classList.remove('dark');
             localStorage.setItem('moenamp_theme', isDark ? 'dark' : 'clear');
             updateThemeButton(isDark);
         }
 
         function updateThemeButton(isDark) {
-            const icon = document.getElementById('theme-icon');
-            const label = document.getElementById('theme-label');
-            if (!icon || !label) return;
-            if (isDark) {
-                icon.className = 'fa-solid fa-sun text-moen-cyan';
-                label.textContent = 'Clear';
-            } else {
-                icon.className = 'fa-solid fa-moon text-moen-violet';
-                label.textContent = 'Dark';
-            }
+            const btnDark = document.getElementById('theme-btn-dark');
+            const btnClear = document.getElementById('theme-btn-clear');
+            if (!btnDark || !btnClear) return;
+
+            const pressedDark = 'px-2.5 py-1.5 rounded-lg text-[11px] font-bold flex items-center gap-1.5 transition-all bg-moen-elevated text-moen-cyan shadow-inner ring-1 ring-moen-cyan/50 translate-y-[1px]';
+            const unpressedDark = 'px-2.5 py-1.5 rounded-lg text-[11px] font-semibold flex items-center gap-1.5 transition-all text-moen-muted hover:text-white';
+
+            const pressedClear = 'px-2.5 py-1.5 rounded-lg text-[11px] font-bold flex items-center gap-1.5 transition-all bg-moen-elevated text-moen-violet shadow-inner ring-1 ring-moen-violet/45 translate-y-[1px]';
+            const unpressedClear = 'px-2.5 py-1.5 rounded-lg text-[11px] font-semibold flex items-center gap-1.5 transition-all text-moen-muted hover:text-white';
+
+            btnDark.className = isDark ? pressedDark : unpressedDark;
+            btnDark.setAttribute('aria-pressed', isDark ? 'true' : 'false');
+            btnClear.className = !isDark ? pressedClear : unpressedClear;
+            btnClear.setAttribute('aria-pressed', !isDark ? 'true' : 'false');
         }
 
         (function initTheme() {
@@ -1461,7 +1470,7 @@
             else icon.className = 'fa-solid fa-volume-high text-[11px] text-moen-muted';
         }
 
-        function toggleShuffle() { state.player.shuffle = !state.player.shuffle; document.getElementById('btn-shuffle').classList.toggle('text-moen-cyan', state.player.shuffle); showToast(state.player.shuffle ? 'Shuffle on' : 'Shuffle off'); }
+        function toggleShuffle() { state.player.shuffle = !state.player.shuffle; document.getElementById('btn-shuffle').classList.toggle('text-moen-cyan', state.player.shuffle); syncHeaderNowPlaying(state.player.currentTrack); showToast(state.player.shuffle ? 'Shuffle on' : 'Shuffle off'); }
         function toggleRepeat() { state.player.repeat = !state.player.repeat; document.getElementById('btn-repeat').classList.toggle('text-moen-cyan', state.player.repeat); showToast(state.player.repeat ? 'Repeat on' : 'Repeat off'); }
         function handleSearchInput(val) { state.searchQuery = val.trim(); if (state.currentView === 'library') renderCurrentLibraryTable(); else if (state.currentView === 'builder') renderTracks(); }
 
@@ -1804,6 +1813,7 @@
         // ==================== ESTADÍSTICAS ====================
         let worldTopoCache = null;
         let usStatesTopoCache = null;
+        let ukSubunitsTopoCache = null;
 
         const US_STATES_LIST = [
             'Alabama', 'Alaska', 'Arizona', 'Arkansas', 'California', 'Colorado', 'Connecticut',
@@ -1841,11 +1851,23 @@
             'new jersey': 'New Jersey', 'maryland': 'Maryland', 'baltimore': 'Maryland', 'wisconsin': 'Wisconsin', 'hawaii': 'Hawaii'
         };
 
+        const UK_REGIONS_LIST = ['England', 'Scotland', 'Wales', 'Northern Ireland'];
+
+        const UK_SUBGENRE_HINTS = {
+            'england': 'England', 'inglaterra': 'England', 'london': 'England', 'londres': 'England',
+            'manchester': 'England', 'madchester': 'England', 'liverpool': 'England', 'merseybeat': 'England',
+            'birmingham': 'England', 'bristol': 'England', 'trip hop': 'England', 'sheffield': 'England',
+            'leeds': 'England', 'newcastle': 'England', 'brighton': 'England', 'britpop': 'England',
+            'uk garage': 'England', 'grime': 'England', 'dubstep': 'England', 'drum and bass': 'England', 'dnb': 'England',
+            'scotland': 'Scotland', 'escocia': 'Scotland', 'glasgow': 'Scotland', 'edinburgh': 'Scotland', 'celtic': 'Scotland',
+            'wales': 'Wales', 'gales': 'Wales', 'cardiff': 'Wales', 'swansea': 'Wales',
+            'northern ireland': 'Northern Ireland', 'irlanda del norte': 'Northern Ireland', 'belfast': 'Northern Ireland', 'derry': 'Northern Ireland'
+        };
+
         function detectUsStateForTrack(t) {
             if (!t) return '';
             const normCountry = normalizeCountryForMap(t.country);
             const rawText = `${t.subgenre || ''} ${t.genre || ''} ${(t.extraFields || []).map(f => f.key + ' ' + f.value).join(' ')}`.toLowerCase();
-
             for (const st of US_STATES_LIST) {
                 if (rawText.includes(st.toLowerCase())) return st;
             }
@@ -1860,49 +1882,119 @@
             return '';
         }
 
-        function renderStatsView() {
+        function detectUkRegionForTrack(t) {
+            if (!t) return '';
+            const rawCountry = (t.country || '').replace(/[\u{1F1E6}-\u{1F1FF}]/gu, '').trim().toLowerCase();
+            if (rawCountry === 'escocia' || rawCountry === 'scotland') return 'Scotland';
+            if (rawCountry === 'gales' || rawCountry === 'wales') return 'Wales';
+            if (rawCountry === 'irlanda del norte' || rawCountry === 'northern ireland') return 'Northern Ireland';
+            if (rawCountry === 'inglaterra' || rawCountry === 'england') return 'England';
+
+            const rawText = `${t.subgenre || ''} ${t.genre || ''} ${(t.extraFields || []).map(f => f.key + ' ' + f.value).join(' ')}`.toLowerCase();
+            for (const reg of UK_REGIONS_LIST) {
+                if (rawText.includes(reg.toLowerCase())) return reg;
+            }
+            for (const [hint, regName] of Object.entries(UK_SUBGENRE_HINTS)) {
+                if (rawText.includes(hint)) return regName;
+            }
+            return '';
+        }
+
+        function isTrackInUsa(t) {
+            return normalizeCountryForMap(t.country) === 'United States of America' || Boolean(detectUsStateForTrack(t));
+        }
+
+        function isTrackInUk(t) {
+            return normalizeCountryForMap(t.country) === 'United Kingdom' || Boolean(detectUkRegionForTrack(t));
+        }
+
+        // Unívoco: todos los filtros (Mundo/USA/UK, subregión, género del mapa, género del treemap, década) se aplican juntos en Mapa, Treemap y Ranking
+        function getUnifiedStatsTracks() {
+            const f = state.treemapFilters;
+            return tracksData.filter(t => {
+                if (state.statsMapScope === 'usa' && !isTrackInUsa(t)) return false;
+                if (state.statsMapScope === 'uk' && !isTrackInUk(t)) return false;
+
+                if (state.statsSubregion !== 'ALL') {
+                    if (state.statsMapScope === 'usa' && detectUsStateForTrack(t) !== state.statsSubregion) return false;
+                    if (state.statsMapScope === 'uk' && detectUkRegionForTrack(t) !== state.statsSubregion) return false;
+                }
+
+                if (state.statsMapGenre !== 'ALL' && t.genre !== state.statsMapGenre) return false;
+                if (f.genre.length > 0 && !f.genre.includes(t.genre)) return false;
+                if (f.decade.length > 0 && !f.decade.includes(getDecadeLabel(Number(t.year) || 2000))) return false;
+                return true;
+            });
+        }
+
+        function refreshAllStatsComponents() {
             renderStatsMapFilters();
-            renderUsStatesFilterBar();
+            renderSubregionFilterBar();
+            renderTreemapMetricButtons();
+            renderTreemapGroupByButtons();
             renderTreemapFilterButtons();
             renderStatsRanking();
             renderTreemap();
             renderWorldMap();
         }
 
+        function renderStatsView() {
+            refreshAllStatsComponents();
+        }
+
         function setStatsMapScope(scope) {
             state.statsMapScope = scope;
-            document.getElementById('map-scope-world').className = scope === 'world'
-                ? 'px-2 py-0.5 rounded font-semibold bg-moen-elevated text-moen-cyan transition-colors'
-                : 'px-2 py-0.5 rounded font-medium text-moen-muted hover:text-white transition-colors';
-            document.getElementById('map-scope-usa').className = scope === 'usa'
-                ? 'px-2 py-0.5 rounded font-semibold bg-moen-elevated text-moen-cyan transition-colors'
-                : 'px-2 py-0.5 rounded font-medium text-moen-muted hover:text-white transition-colors';
-            renderWorldMap();
+            state.statsSubregion = 'ALL';
+            ['world', 'usa', 'uk'].forEach(sc => {
+                const btn = document.getElementById(`map-scope-${sc}`);
+                if (!btn) return;
+                btn.className = sc === scope
+                    ? 'px-2 py-0.5 rounded font-semibold bg-moen-elevated text-moen-cyan transition-colors'
+                    : 'px-2 py-0.5 rounded font-medium text-moen-muted hover:text-white transition-colors';
+            });
+            if (scope === 'usa' && state.treemapGroupBy === 'ukRegion') state.treemapGroupBy = 'usState';
+            if (scope === 'uk' && state.treemapGroupBy === 'usState') state.treemapGroupBy = 'ukRegion';
+            if (scope === 'world' && (state.treemapGroupBy === 'usState' || state.treemapGroupBy === 'ukRegion')) state.treemapGroupBy = 'country';
+            refreshAllStatsComponents();
         }
 
-        function renderUsStatesFilterBar() {
-            const bar = document.getElementById('stats-us-states-bar');
+        function renderSubregionFilterBar() {
+            const bar = document.getElementById('stats-subregion-bar');
             if (!bar) return;
-            const detectedStates = [...new Set(tracksData.map(t => detectUsStateForTrack(t)).filter(Boolean))].sort();
-            if (!detectedStates.length) {
-                bar.innerHTML = `<span class="text-moen-muted">USA Estados:</span><span class="text-moen-muted/75 italic">Asigná un subgénero o estado de EE. UU. en Edit para filtrar por estado</span>`;
+
+            if (state.statsMapScope === 'world') {
+                bar.innerHTML = `<span class="text-moen-muted">Alcance:</span><span class="text-moen-cyan font-semibold">Mundo completo</span><span class="text-moen-muted/75">• Elegí USA o UK arriba para filtrar por estados/regiones</span>`;
                 return;
             }
-            const chips = ['ALL', ...detectedStates].map(st => {
-                const active = state.statsUsState === st;
-                return `<button onclick="setStatsUsState('${escapeAttr(st)}')" class="px-2 py-0.5 rounded text-[10px] font-medium border transition-colors ${active ? 'bg-moen-violet text-white border-moen-violet font-bold' : 'bg-moen-elevated text-moen-muted border-moen-border hover:text-white'}">${st === 'ALL' ? 'Todos (USA)' : escapeHtml(st)}</button>`;
-            }).join('');
-            bar.innerHTML = `<span class="text-moen-cyan font-semibold mr-1">Estados USA:</span>${chips}`;
+
+            if (state.statsMapScope === 'usa') {
+                const detectedStates = [...new Set(tracksData.filter(isTrackInUsa).map(t => detectUsStateForTrack(t)).filter(Boolean))].sort();
+                if (!detectedStates.length) {
+                    bar.innerHTML = `<span class="text-moen-cyan font-semibold">USA:</span><span class="text-moen-muted/75 italic">Sin estados detectados aún en subgénero/tags</span>`;
+                    return;
+                }
+                const chips = ['ALL', ...detectedStates].map(st => {
+                    const active = state.statsSubregion === st;
+                    return `<button onclick="setStatsSubregion('${escapeAttr(st)}')" class="px-2 py-0.5 rounded text-[10px] font-medium border transition-colors ${active ? 'bg-moen-violet text-white border-moen-violet font-bold' : 'bg-moen-elevated text-moen-muted border-moen-border hover:text-white'}">${st === 'ALL' ? 'Todos (USA)' : escapeHtml(st)}</button>`;
+                }).join('');
+                bar.innerHTML = `<span class="text-moen-cyan font-semibold mr-1">Estados USA:</span>${chips}`;
+                return;
+            }
+
+            if (state.statsMapScope === 'uk') {
+                const detectedUk = [...new Set(tracksData.filter(isTrackInUk).map(t => detectUkRegionForTrack(t)).filter(Boolean))].sort();
+                const listToShow = detectedUk.length ? detectedUk : UK_REGIONS_LIST;
+                const chips = ['ALL', ...listToShow].map(reg => {
+                    const active = state.statsSubregion === reg;
+                    return `<button onclick="setStatsSubregion('${escapeAttr(reg)}')" class="px-2 py-0.5 rounded text-[10px] font-medium border transition-colors ${active ? 'bg-moen-violet text-white border-moen-violet font-bold' : 'bg-moen-elevated text-moen-muted border-moen-border hover:text-white'}">${reg === 'ALL' ? 'Todo UK' : escapeHtml(reg)}</button>`;
+                }).join('');
+                bar.innerHTML = `<span class="text-moen-cyan font-semibold mr-1">Regiones UK:</span>${chips}`;
+            }
         }
 
-        function setStatsUsState(st) {
-            state.statsUsState = st;
-            if (st !== 'ALL' && state.statsMapScope !== 'usa') {
-                setStatsMapScope('usa');
-            }
-            renderUsStatesFilterBar();
-            renderTreemap();
-            renderWorldMap();
+        function setStatsSubregion(val) {
+            state.statsSubregion = val;
+            refreshAllStatsComponents();
         }
 
         function setRankingMode(mode) {
@@ -1927,22 +2019,28 @@
         }
 
         function renderStatsRanking() {
-            const totalPlays = Object.values(state.playStats).reduce((a, b) => a + b, 0);
+            const unified = getUnifiedStatsTracks();
+            const unifiedIds = new Set(unified.map(t => t.id));
+            const totalPlays = unified.reduce((acc, t) => acc + getTrackPlays(t.id), 0);
             document.getElementById('stats-total-plays-badge').textContent = `${totalPlays} plays`;
 
             let items = [];
             if (state.rankingEntity === 'tracks') {
-                items = tracksData.map(t => ({ label: t.title, sub: t.artist, plays: getTrackPlays(t.id) }));
+                items = unified.map(t => ({ label: t.title, sub: t.artist || 'Sin artista', plays: getTrackPlays(t.id) }));
             } else if (state.rankingEntity === 'playlists') {
-                items = state.savedPlaylists.map(pl => ({
-                    label: pl.title,
-                    sub: `${pl.trackIds.length} tracks`,
-                    plays: pl.trackIds.reduce((acc, id) => acc + getTrackPlays(id), 0)
-                }));
+                items = state.savedPlaylists.map(pl => {
+                    const matchingIds = pl.trackIds.filter(id => unifiedIds.has(id));
+                    return {
+                        label: pl.title,
+                        sub: `${matchingIds.length} tracks filtrados`,
+                        plays: matchingIds.reduce((acc, id) => acc + getTrackPlays(id), 0)
+                    };
+                });
             } else {
-                items = genresData.map(g => {
-                    const gTracks = tracksData.filter(t => t.genre.toLowerCase() === g.name.toLowerCase());
-                    return { label: g.name, sub: `${gTracks.length} tracks`, plays: gTracks.reduce((acc, t) => acc + getTrackPlays(t.id), 0) };
+                const genreNames = [...new Set(unified.map(t => t.genre || 'Sin género'))];
+                items = genreNames.map(gName => {
+                    const gTracks = unified.filter(t => (t.genre || 'Sin género') === gName);
+                    return { label: gName, sub: `${gTracks.length} tracks`, plays: gTracks.reduce((acc, t) => acc + getTrackPlays(t.id), 0) };
                 });
             }
 
@@ -1950,7 +2048,7 @@
             const top = items.slice(0, 12);
             const maxPlays = Math.max(1, ...top.map(i => i.plays));
 
-            document.getElementById('stats-ranking-list').innerHTML = top.map((item, idx) => {
+            document.getElementById('stats-ranking-list').innerHTML = top.length ? top.map((item, idx) => {
                 const pct = Math.max(4, Math.round((item.plays / maxPlays) * 100));
                 const barColor = state.rankingMode === 'most' ? 'moen-gradient' : 'bg-moen-coral/70';
                 return `
@@ -1965,7 +2063,7 @@
                         </div>
                     </div>
                 `;
-            }).join('');
+            }).join('') : `<p class="text-xs text-moen-muted text-center py-6">Sin resultados para este filtro</p>`;
         }
 
         function renderStatsMapFilters() {
@@ -1976,16 +2074,9 @@
             }).join('');
         }
 
-        function setStatsMapGenre(genre) { state.statsMapGenre = genre; renderStatsMapFilters(); renderWorldMap(); }
-
-        function getTreemapFilteredTracks() {
-            const f = state.treemapFilters;
-            return tracksData.filter(t =>
-                (f.genre.length === 0 || f.genre.includes(t.genre)) &&
-                (f.format.length === 0 || f.format.includes(t.format)) &&
-                (f.decade.length === 0 || f.decade.includes(getDecadeLabel(Number(t.year) || 2000))) &&
-                (state.statsUsState === 'ALL' || detectUsStateForTrack(t) === state.statsUsState)
-            );
+        function setStatsMapGenre(genre) {
+            state.statsMapGenre = genre;
+            refreshAllStatsComponents();
         }
 
         function normalizeCountryForMap(raw) {
@@ -1998,6 +2089,9 @@
                 'Reino Unido': 'United Kingdom',
                 'UK': 'United Kingdom',
                 'Inglaterra': 'United Kingdom',
+                'Escocia': 'United Kingdom',
+                'Gales': 'United Kingdom',
+                'Irlanda del Norte': 'United Kingdom',
                 'Alemania': 'Germany',
                 'Francia': 'France',
                 'España': 'Spain',
@@ -2028,8 +2122,7 @@
 
         function renderWorldMap() {
             const c = document.getElementById('stats-map-container');
-            const baseTracks = getTreemapFilteredTracks();
-            const filtered = state.statsMapGenre === 'ALL' ? baseTracks : baseTracks.filter(t => t.genre === state.statsMapGenre);
+            const filtered = getUnifiedStatsTracks();
 
             if (state.statsMapScope === 'usa') {
                 const stateCounts = {};
@@ -2061,7 +2154,7 @@
                         .style('cursor', 'pointer')
                         .on('click', (e, d) => {
                             if (stateCounts[d.properties.name]) {
-                                setStatsUsState(state.statsUsState === d.properties.name ? 'ALL' : d.properties.name);
+                                setStatsSubregion(state.statsSubregion === d.properties.name ? 'ALL' : d.properties.name);
                             }
                         })
                         .on('mousemove', (e, d) => {
@@ -2077,6 +2170,78 @@
                 fetch('https://cdn.jsdelivr.net/npm/us-atlas@3/states-10m.json')
                     .then(r => r.json()).then(us => { usStatesTopoCache = us; drawUsa(us); })
                     .catch(() => { c.innerHTML = '<span class="text-xs text-moen-muted">Mapa de estados USA no disponible</span>'; });
+                return;
+            }
+
+            if (state.statsMapScope === 'uk') {
+                const regionCounts = {};
+                filtered.forEach(t => {
+                    const reg = detectUkRegionForTrack(t) || 'England';
+                    regionCounts[reg] = (regionCounts[reg] || 0) + 1;
+                });
+
+                const drawUk = (ukTopo) => {
+                    c.innerHTML = '';
+                    const w = Math.max(460, c.clientWidth || 640);
+                    const h = Math.max(170, c.clientHeight || 200);
+                    const objKey = Object.keys(ukTopo.objects)[0];
+                    const subunits = topojson.feature(ukTopo, ukTopo.objects[objKey]);
+                    const projection = d3.geoMercator().fitExtent([[12, 8], [w - 12, h - 8]], subunits);
+                    const path = d3.geoPath().projection(projection);
+                    const maxVal = Math.max(1, ...Object.values(regionCounts));
+                    const scale = d3.scaleLinear().domain([0, maxVal]).range(['#1D1545', '#00F5D4']);
+                    const tip = document.getElementById('bi-tooltip');
+
+                    d3.select(c).append('svg')
+                        .attr('width', '100%')
+                        .attr('height', '100%')
+                        .attr('preserveAspectRatio', 'xMidYMid meet')
+                        .attr('viewBox', `0 0 ${w} ${h}`)
+                        .selectAll('path').data(subunits.features).enter().append('path')
+                        .attr('d', path)
+                        .attr('fill', d => {
+                            const name = d.properties.name || d.properties.NAME || d.id || '';
+                            return regionCounts[name] ? scale(regionCounts[name]) : '#1D1545';
+                        })
+                        .attr('stroke', '#0F0926').attr('stroke-width', 0.8)
+                        .style('cursor', 'pointer')
+                        .on('click', (e, d) => {
+                            const name = d.properties.name || d.properties.NAME || d.id || '';
+                            if (UK_REGIONS_LIST.includes(name)) {
+                                setStatsSubregion(state.statsSubregion === name ? 'ALL' : name);
+                            }
+                        })
+                        .on('mousemove', (e, d) => {
+                            const name = d.properties.name || d.properties.NAME || d.id || 'UK';
+                            tip.innerHTML = `<strong>${name} (UK)</strong><br>${regionCounts[name] || 0} tracks`;
+                            tip.style.left = (e.clientX + 10) + 'px';
+                            tip.style.top = (e.clientY - 26) + 'px';
+                            tip.style.opacity = 1;
+                        })
+                        .on('mouseleave', () => { tip.style.opacity = 0; });
+                };
+
+                if (ukSubunitsTopoCache) return drawUk(ukSubunitsTopoCache);
+                fetch('https://raw.githubusercontent.com/deldersveld/topojson/master/countries/united-kingdom/uk-countries.json')
+                    .then(r => r.json()).then(uk => { ukSubunitsTopoCache = uk; drawUk(uk); })
+                    .catch(() => {
+                        // Fallback: render UK highlighted from world-atlas zoomed in
+                        if (worldTopoCache) {
+                            const countries = topojson.feature(worldTopoCache, worldTopoCache.objects.countries);
+                            const ukFeat = countries.features.filter(f => f.properties.name === 'United Kingdom');
+                            if (ukFeat.length) {
+                                c.innerHTML = '';
+                                const w = Math.max(460, c.clientWidth || 640);
+                                const h = Math.max(170, c.clientHeight || 200);
+                                const proj = d3.geoMercator().fitExtent([[20, 10], [w - 20, h - 10]], { type: 'FeatureCollection', features: ukFeat });
+                                const p = d3.geoPath().projection(proj);
+                                d3.select(c).append('svg').attr('width', '100%').attr('height', '100%').attr('viewBox', `0 0 ${w} ${h}`)
+                                    .selectAll('path').data(ukFeat).enter().append('path').attr('d', p).attr('fill', '#00F5D4').attr('stroke', '#0F0926');
+                                return;
+                            }
+                        }
+                        c.innerHTML = '<span class="text-xs text-moen-muted">Mapa de UK no disponible</span>';
+                    });
                 return;
             }
 
@@ -2108,9 +2273,12 @@
                     .attr('stroke', '#0F0926').attr('stroke-width', 0.5)
                     .on('click', (e, d) => {
                         if (d.properties.name === 'United States of America') setStatsMapScope('usa');
+                        else if (d.properties.name === 'United Kingdom') setStatsMapScope('uk');
                     })
                     .on('mousemove', (e, d) => {
-                        const extraHint = d.properties.name === 'United States of America' ? '<br><span style="color:#00F5D4">Clic para ver por Estados</span>' : '';
+                        let extraHint = '';
+                        if (d.properties.name === 'United States of America') extraHint = '<br><span style="color:#00F5D4">Clic para ver USA por Estados</span>';
+                        else if (d.properties.name === 'United Kingdom') extraHint = '<br><span style="color:#00F5D4">Clic para ver UK por Regiones</span>';
                         tip.innerHTML = `<strong>${d.properties.name}</strong><br>${counts[d.properties.name] || 0} tracks${extraHint}`;
                         tip.style.left = (e.clientX + 10) + 'px';
                         tip.style.top = (e.clientY - 26) + 'px';
@@ -2125,15 +2293,54 @@
                 .catch(() => { c.innerHTML = '<span class="text-xs text-moen-muted">Mapa no disponible</span>'; });
         }
 
+        function setTreemapMetric(metric) {
+            state.treemapMetric = metric;
+            renderTreemapMetricButtons();
+            renderTreemap();
+        }
+
+        function renderTreemapMetricButtons() {
+            document.querySelectorAll('[data-tm-metric]').forEach(btn => {
+                const active = btn.dataset.tmMetric === state.treemapMetric;
+                btn.className = active
+                    ? 'px-2 py-0.5 rounded-md font-bold bg-moen-cyan text-moen-navy transition-colors'
+                    : 'px-2 py-0.5 rounded-md font-medium text-moen-muted hover:text-white transition-colors';
+            });
+        }
+
+        function setTreemapGroupBy(groupBy) {
+            state.treemapGroupBy = groupBy;
+            renderTreemapGroupByButtons();
+            renderTreemap();
+        }
+
+        function renderTreemapGroupByButtons() {
+            const container = document.getElementById('tm-groupby-buttons');
+            if (!container) return;
+            const opts = [
+                { id: 'genre', label: 'Género' },
+                { id: 'country', label: 'País' },
+                { id: 'usState', label: 'Estado USA' },
+                { id: 'ukRegion', label: 'Región UK' },
+                { id: 'artist', label: 'Artista' },
+                { id: 'decade', label: 'Década' }
+            ];
+            container.innerHTML = opts.map(o => {
+                const active = state.treemapGroupBy === o.id;
+                return `<button type="button" onclick="setTreemapGroupBy('${o.id}')" class="px-1.5 py-0.5 rounded text-[10px] font-medium border transition-colors ${active ? 'bg-moen-violet text-white border-moen-violet font-bold' : 'bg-moen-elevated text-moen-muted border-moen-border hover:text-white'}">${o.label}</button>`;
+            }).join('');
+        }
+
         function renderTreemapFilterButtons() {
             const dynamicGenres = genresData.length ? genresData.map(g => g.name) : ['Rock', 'Metal', 'Cumbia', 'Electrónica', 'Jazz & Blues'];
             const groups = {
                 genre: dynamicGenres,
-                format: ['FLAC', 'MP3', 'M4A', 'WAV', 'OGG'],
                 decade: ['1970s', '1980s', '1990s', '2000s', '2010s+']
             };
             Object.entries(groups).forEach(([key, items]) => {
-                document.getElementById(`tm-filter-${key}`).innerHTML = items.map(val => {
+                const el = document.getElementById(`tm-filter-${key}`);
+                if (!el) return;
+                el.innerHTML = items.map(val => {
                     const active = state.treemapFilters[key].includes(val);
                     return `<button onclick="toggleTreemapFilter('${key}', '${escapeAttr(val)}')" class="px-1.5 py-0.5 rounded text-[10px] font-medium border transition-colors ${active ? 'bg-moen-cyan text-moen-navy border-moen-cyan font-bold' : 'bg-moen-elevated text-moen-muted border-moen-border hover:text-white'}">${escapeHtml(val)}</button>`;
                 }).join('');
@@ -2144,20 +2351,14 @@
             const arr = state.treemapFilters[group];
             const idx = arr.indexOf(val);
             if (idx > -1) arr.splice(idx, 1); else arr.push(val);
-            renderTreemapFilterButtons();
-            renderTreemap();
-            renderWorldMap();
+            refreshAllStatsComponents();
         }
 
         function resetTreemapFilters() {
-            state.treemapFilters = { genre: [], format: [], decade: [] };
+            state.treemapFilters = { genre: [], decade: [] };
             state.statsMapGenre = 'ALL';
-            state.statsUsState = 'ALL';
-            renderStatsMapFilters();
-            renderUsStatesFilterBar();
-            renderTreemapFilterButtons();
-            renderTreemap();
-            renderWorldMap();
+            state.statsSubregion = 'ALL';
+            setStatsMapScope('world');
             showToast('Filtros reseteados');
         }
 
@@ -2172,10 +2373,10 @@
         function renderTreemap() {
             const c = document.getElementById('stats-treemap-container');
             c.innerHTML = '';
-            const metric = document.getElementById('treemap-metric').value;
-            const groupBy = document.getElementById('treemap-groupby').value;
+            const metric = state.treemapMetric;
+            const groupBy = state.treemapGroupBy;
 
-            const filtered = getTreemapFilteredTracks();
+            const filtered = getUnifiedStatsTracks();
 
             if (filtered.length === 0) {
                 c.innerHTML = '<div class="h-full flex items-center justify-center text-xs text-moen-muted">Sin resultados para esta combinación</div>';
@@ -2186,7 +2387,8 @@
             filtered.forEach(t => {
                 let key = 'Otro';
                 if (groupBy === 'decade') key = getDecadeLabel(Number(t.year) || 2000);
-                else if (groupBy === 'usState') key = detectUsStateForTrack(t) || 'Fuera de USA / Sin estado';
+                else if (groupBy === 'usState') key = detectUsStateForTrack(t) || 'Sin estado USA';
+                else if (groupBy === 'ukRegion') key = detectUkRegionForTrack(t) || 'Sin región UK';
                 else key = t[groupBy] || 'Otro';
                 const val = metric === 'plays' ? Math.max(0, getTrackPlays(t.id)) : 1;
                 grouped[key] = (grouped[key] || 0) + val;
@@ -3217,36 +3419,25 @@
 
 
         function refreshHeaderMixSelect() {
-            const sel = document.getElementById('hdr-mix-select');
-            if (!sel) return;
-            const currentVal = sel.value;
-            const options = ['<option value="">Mix...</option>'];
-            state.savedPlaylists.forEach(pl => {
-                options.push(`<option value="pl:${escapeAttr(pl.id)}">${escapeHtml(pl.title)}</option>`);
-            });
-            genresData.forEach(g => {
-                options.push(`<option value="genre:${escapeAttr(g.id)}">Mix: ${escapeHtml(g.name)}</option>`);
-            });
-            sel.innerHTML = options.join('');
-            if (currentVal) sel.value = currentVal;
+            // Kept as no-op for backward compatibility
         }
 
-        function launchHeaderMix(val) {
-            if (!val) return;
-            const [kind, id] = val.split(':');
-            if (kind === 'pl') {
-                const pl = state.savedPlaylists.find(p => p.id === id);
-                if (!pl || !pl.trackIds.length) return showToast('Mix vacío');
-                const validIds = pl.trackIds.filter(tid => tracksData.some(t => t.id === tid));
-                if (!validIds.length) return showToast('Sin temas disponibles en este Mix');
-                state.queue = validIds.slice(1);
-                renderQueue();
-                playTrack(validIds[0]);
-                showToast(`Reproduciendo Mix "${pl.title}"`);
-            } else if (kind === 'genre') {
-                const g = genresData.find(x => x.id === id);
-                if (g) playGroup('genre', g.id);
+        function randomizeHeaderPlayback() {
+            if (!tracksData.length) return showToast('Cargá tu carpeta de música primero');
+            state.player.shuffle = true;
+            const mainShuffleBtn = document.getElementById('btn-shuffle');
+            if (mainShuffleBtn) mainShuffleBtn.classList.add('text-moen-cyan');
+
+            const list = getVisibleLibraryTracks();
+            const pool = list.length > 0 ? [...list] : [...tracksData];
+            for (let i = pool.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [pool[i], pool[j]] = [pool[j], pool[i]];
             }
+            state.queue = pool.slice(1, 25).map(t => t.id);
+            renderQueue();
+            playTrack(pool[0].id);
+            showToast('Modo aleatorio activado');
         }
 
         function syncHeaderNowPlaying(track) {
@@ -3269,6 +3460,13 @@
                 playBtn.innerHTML = state.player.isPlaying
                     ? '<i class="fa-solid fa-pause text-xs"></i>'
                     : '<i class="fa-solid fa-play text-xs ml-0.5"></i>';
+            }
+            const hdrRandBtn = document.getElementById('hdr-btn-random');
+            if (hdrRandBtn) {
+                hdrRandBtn.classList.toggle('bg-moen-cyan', state.player.shuffle);
+                hdrRandBtn.classList.toggle('text-moen-navy', state.player.shuffle);
+                hdrRandBtn.classList.toggle('bg-moen-elevated', !state.player.shuffle);
+                hdrRandBtn.classList.toggle('text-moen-cyan', !state.player.shuffle);
             }
         }
 
