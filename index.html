@@ -166,7 +166,7 @@
         <section id="view-library" class="w-full h-full flex flex-col lg:flex-row overflow-hidden">
 
             <!-- COLUMNA IZQUIERDA -->
-            <aside class="w-full lg:w-56 bg-moen-surface border-b lg:border-b-0 lg:border-r border-moen-border flex flex-col shrink-0 overflow-y-auto">
+            <aside class="w-full lg:w-1/4 bg-moen-surface border-b lg:border-b-0 lg:border-r border-moen-border flex flex-col shrink-0 overflow-y-auto">
                 <div class="px-3 pt-3 pb-2">
                     <p class="text-[11px] font-semibold text-moen-muted px-2 mb-1.5">Library</p>
                     <div id="lib-sections-nav" class="space-y-0.5 text-xs">
@@ -225,32 +225,9 @@
                     <div class="stage-glow rounded-2xl border border-white/10 p-5 sm:p-6 flex flex-col md:flex-row items-center justify-between gap-6 relative overflow-hidden shadow-2xl">
                         <!-- Izquierda: Onda simétrica grande + Barra de progreso + Tiempos + Controles -->
                         <div class="flex-1 w-full flex flex-col justify-between gap-4 min-w-0">
-                            <!-- Onda simétrica grande degradado violeta -> cyan -->
-                            <div id="stage-waveform" class="flex items-center justify-between gap-[3px] sm:gap-1 h-20 sm:h-24 w-full px-1">
-                                <span class="wave-bar flex-1 max-w-[4px] h-3 rounded-full bg-gradient-to-t from-moen-violet to-indigo-400" style="animation-delay:0.05s"></span>
-                                <span class="wave-bar flex-1 max-w-[4px] h-6 rounded-full bg-gradient-to-t from-moen-violet to-indigo-400" style="animation-delay:0.12s"></span>
-                                <span class="wave-bar flex-1 max-w-[4px] h-10 rounded-full bg-gradient-to-t from-moen-violet to-blue-400" style="animation-delay:0.20s"></span>
-                                <span class="wave-bar flex-1 max-w-[4px] h-7 rounded-full bg-gradient-to-t from-moen-violet to-blue-400" style="animation-delay:0.28s"></span>
-                                <span class="wave-bar flex-1 max-w-[4px] h-14 rounded-full bg-gradient-to-t from-moen-violet to-sky-400" style="animation-delay:0.15s"></span>
-                                <span class="wave-bar flex-1 max-w-[4px] h-18 rounded-full bg-gradient-to-t from-indigo-500 to-sky-400" style="animation-delay:0.22s"></span>
-                                <span class="wave-bar flex-1 max-w-[4px] h-11 rounded-full bg-gradient-to-t from-indigo-500 to-sky-400" style="animation-delay:0.32s"></span>
-                                <span class="wave-bar flex-1 max-w-[4px] h-8 rounded-full bg-gradient-to-t from-blue-500 to-cyan-300" style="animation-delay:0.18s"></span>
-                                <span class="wave-bar flex-1 max-w-[4px] h-16 rounded-full bg-gradient-to-t from-blue-500 to-moen-cyan" style="animation-delay:0.08s"></span>
-                                <span class="wave-bar flex-1 max-w-[4px] h-20 rounded-full bg-gradient-to-t from-blue-500 to-moen-cyan" style="animation-delay:0.25s"></span>
-                                <span class="wave-bar flex-1 max-w-[4px] h-24 rounded-full bg-gradient-to-t from-indigo-500 to-moen-cyan" style="animation-delay:0.35s"></span>
-                                <span class="wave-bar flex-1 max-w-[4px] h-16 rounded-full bg-gradient-to-t from-blue-500 to-moen-cyan" style="animation-delay:0.14s"></span>
-                                <span class="wave-bar flex-1 max-w-[4px] h-9 rounded-full bg-gradient-to-t from-blue-500 to-cyan-300" style="animation-delay:0.29s"></span>
-                                <span class="wave-bar flex-1 max-w-[4px] h-12 rounded-full bg-gradient-to-t from-sky-500 to-moen-cyan" style="animation-delay:0.19s"></span>
-                                <span class="wave-bar flex-1 max-w-[4px] h-20 rounded-full bg-gradient-to-t from-sky-500 to-moen-cyan" style="animation-delay:0.09s"></span>
-                                <span class="wave-bar flex-1 max-w-[4px] h-24 rounded-full bg-gradient-to-t from-teal-400 to-moen-cyan" style="animation-delay:0.27s"></span>
-                                <span class="wave-bar flex-1 max-w-[4px] h-18 rounded-full bg-gradient-to-t from-teal-400 to-moen-cyan" style="animation-delay:0.37s"></span>
-                                <span class="wave-bar flex-1 max-w-[4px] h-12 rounded-full bg-gradient-to-t from-teal-400 to-moen-cyan" style="animation-delay:0.16s"></span>
-                                <span class="wave-bar flex-1 max-w-[4px] h-7 rounded-full bg-gradient-to-t from-teal-400 to-moen-cyan" style="animation-delay:0.24s"></span>
-                                <span class="wave-bar flex-1 max-w-[4px] h-11 rounded-full bg-gradient-to-t from-teal-400 to-moen-cyan" style="animation-delay:0.31s"></span>
-                                <span class="wave-bar flex-1 max-w-[4px] h-15 rounded-full bg-gradient-to-t from-teal-400 to-moen-cyan" style="animation-delay:0.11s"></span>
-                                <span class="wave-bar flex-1 max-w-[4px] h-9 rounded-full bg-gradient-to-t from-teal-400 to-moen-cyan" style="animation-delay:0.21s"></span>
-                                <span class="wave-bar flex-1 max-w-[4px] h-5 rounded-full bg-gradient-to-t from-teal-400 to-moen-cyan" style="animation-delay:0.33s"></span>
-                                <span class="wave-bar flex-1 max-w-[4px] h-3 rounded-full bg-gradient-to-t from-teal-400 to-moen-cyan" style="animation-delay:0.40s"></span>
+                            <!-- Biómetro / Vúmetro real reactivo a la música -->
+                            <div class="w-full h-20 sm:h-24 rounded-xl bg-black/25 border border-white/10 px-2 py-1.5 flex items-center justify-center relative overflow-hidden">
+                                <canvas id="biometer-canvas" class="w-full h-full block"></canvas>
                             </div>
 
                             <!-- Barra de progreso + tiempos -->
@@ -349,7 +326,7 @@
             </div>
 
             <!-- COLUMNA DERECHA -->
-            <aside class="w-full lg:w-72 bg-moen-surface border-t lg:border-t-0 lg:border-l border-moen-border flex flex-col shrink-0 overflow-y-auto p-3 gap-4">
+            <aside class="w-full lg:w-1/4 bg-moen-surface border-t lg:border-t-0 lg:border-l border-moen-border flex flex-col shrink-0 overflow-y-auto p-3 gap-4">
                 <div>
                     <div class="flex items-center justify-between mb-2">
                         <h2 class="text-xs font-bold text-white flex items-center gap-2">
@@ -736,6 +713,8 @@
             selectedArtist: null,
             selectedAlbumId: null,
             selectedTrackIds: [],
+            selectedArtists: [],
+            selectedAlbumIds: [],
             builderTracks: [],
             statsMapGenre: 'ALL',
             treemapFilters: { genre: [], format: [], decade: [] },
@@ -774,6 +753,113 @@
         audioEngine.addEventListener('ended', () => {
             nextTrack();
         });
+
+        let audioCtx = null;
+        let analyserNode = null;
+        let freqDataArray = null;
+        let timeDataArray = null;
+        let biometerAnimId = null;
+        let smoothedLevels = new Array(36).fill(0.06);
+
+        function initWebAudioBiometer() {
+            if (audioCtx) {
+                if (audioCtx.state === 'suspended') {
+                    audioCtx.resume().catch(() => {});
+                }
+                return;
+            }
+            const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+            if (!AudioContextClass) return;
+            try {
+                audioCtx = new AudioContextClass();
+                const srcNode = audioCtx.createMediaElementSource(audioEngine);
+                analyserNode = audioCtx.createAnalyser();
+                analyserNode.fftSize = 256;
+                analyserNode.smoothingTimeConstant = 0.82;
+                srcNode.connect(analyserNode);
+                analyserNode.connect(audioCtx.destination);
+                freqDataArray = new Uint8Array(analyserNode.frequencyBinCount);
+                timeDataArray = new Uint8Array(analyserNode.fftSize);
+            } catch (e) {
+                console.warn('Web Audio biometer init failed:', e);
+            }
+        }
+
+        function drawBiometerFrame() {
+            biometerAnimId = requestAnimationFrame(drawBiometerFrame);
+            const canvas = document.getElementById('biometer-canvas');
+            if (!canvas) return;
+
+            const dpr = window.devicePixelRatio || 1;
+            const rect = canvas.getBoundingClientRect();
+            const w = Math.max(120, Math.floor(rect.width));
+            const h = Math.max(40, Math.floor(rect.height));
+            if (canvas.width !== w * dpr || canvas.height !== h * dpr) {
+                canvas.width = w * dpr;
+                canvas.height = h * dpr;
+            }
+
+            const ctx = canvas.getContext('2d');
+            ctx.save();
+            ctx.scale(dpr, dpr);
+            ctx.clearRect(0, 0, w, h);
+
+            const isRealPlaying = state.player.isPlaying && Boolean(state.player.currentTrack?.audioUrl) && !audioEngine.paused;
+            let rmsLevel = 0;
+
+            if (isRealPlaying && analyserNode && freqDataArray && timeDataArray) {
+                analyserNode.getByteFrequencyData(freqDataArray);
+                analyserNode.getByteTimeDomainData(timeDataArray);
+
+                let sumSq = 0;
+                for (let i = 0; i < timeDataArray.length; i++) {
+                    const norm = (timeDataArray[i] - 128) / 128;
+                    sumSq += norm * norm;
+                }
+                rmsLevel = Math.min(1, Math.sqrt(sumSq / timeDataArray.length) * 2.6);
+            }
+
+            const barCount = smoothedLevels.length;
+            const gap = 3;
+            const barW = Math.max(3, (w - gap * (barCount - 1)) / barCount);
+
+            const grad = ctx.createLinearGradient(0, h, w, 0);
+            grad.addColorStop(0, '#7B2CBF');
+            grad.addColorStop(0.55, '#3B82F6');
+            grad.addColorStop(1, '#00F5D4');
+
+            for (let i = 0; i < barCount; i++) {
+                let target = 0.05;
+                if (isRealPlaying && analyserNode && freqDataArray) {
+                    const binIdx = Math.min(freqDataArray.length - 1, Math.floor((i / barCount) * (freqDataArray.length * 0.7)));
+                    const freqNorm = freqDataArray[binIdx] / 255;
+                    target = Math.max(0.06, Math.min(1, freqNorm * 0.85 + rmsLevel * 0.35));
+                }
+                smoothedLevels[i] += (target - smoothedLevels[i]) * (isRealPlaying ? 0.28 : 0.12);
+
+                const barH = Math.max(4, smoothedLevels[i] * (h - 14));
+                const x = i * (barW + gap);
+                const y = (h - barH) / 2;
+
+                ctx.fillStyle = grad;
+                ctx.beginPath();
+                if (ctx.roundRect) {
+                    ctx.roundRect(x, y, barW, barH, barW / 2);
+                } else {
+                    ctx.rect(x, y, barW, barH);
+                }
+                ctx.fill();
+            }
+
+            // Indicador de nivel (VU peak bar en la parte superior)
+            const vuW = Math.max(6, rmsLevel * (w - 16));
+            ctx.fillStyle = 'rgba(255,255,255,0.12)';
+            ctx.fillRect(8, 3, w - 16, 3);
+            ctx.fillStyle = rmsLevel > 0.75 ? '#FF385C' : '#00F5D4';
+            ctx.fillRect(8, 3, vuW, 3);
+
+            ctx.restore();
+        }
 
         function toggleTheme() {
             const htmlEl = document.documentElement;
@@ -831,6 +917,7 @@
             renderEditTrackList();
 
             checkSavedFolderHandle();
+            drawBiometerFrame();
         };
 
         function switchView(view) {
@@ -1034,6 +1121,7 @@
             recordPlay(trackId);
             state.player.currentTrack = track;
             state.player.isPlaying = true;
+            initWebAudioBiometer();
             if (track.audioUrl) {
                 audioEngine.src = track.audioUrl;
                 audioEngine.volume = state.player.volume / 100;
@@ -1054,6 +1142,7 @@
             const track = state.player.currentTrack;
             state.player.isPlaying = !state.player.isPlaying;
             if (track && track.audioUrl) {
+                initWebAudioBiometer();
                 if (state.player.isPlaying) {
                     audioEngine.play().catch(() => {});
                 } else {
@@ -1138,19 +1227,66 @@
             document.getElementById('subgenre-list').innerHTML = (g?.subgenres || []).map(s => `<div onclick="selectSubgenre('${s}')" class="group flex items-center justify-between px-2.5 py-1.5 rounded-lg cursor-pointer text-xs ${state.selectedSubgenre === s ? 'bg-moen-elevated text-moen-cyan font-semibold' : 'text-moen-muted hover:bg-moen-hover hover:text-white'}"><span class="truncate">${s}</span><button onclick="event.stopPropagation(); playGroup('subgenre', '${s}')" class="w-5 h-5 rounded-full bg-moen-cyan text-moen-navy flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity shrink-0"><i class="fa-solid fa-play text-[9px] ml-0.5"></i></button></div>`).join('');
         }
         function selectSubgenre(s) { state.selectedSubgenre = state.selectedSubgenre === s ? null : s; state.selectedArtist = null; state.selectedAlbumId = null; renderSubgenres(); renderArtists(); renderAlbums(); renderTracks(); }
+        function toggleArtistSelection(artistName, event) {
+            if (event) event.stopPropagation();
+            const idx = state.selectedArtists.indexOf(artistName);
+            if (idx > -1) state.selectedArtists.splice(idx, 1);
+            else state.selectedArtists.push(artistName);
+            renderArtists();
+        }
+
         function renderArtists() {
             const g = genresData.find(x => x.id === state.selectedGenreId);
             const artists = [...new Set(tracksData.filter(t => (!g || t.genre.toLowerCase() === g.name.toLowerCase()) && (!state.selectedSubgenre || t.subgenre === state.selectedSubgenre)).map(t => t.artist))];
             document.getElementById('artist-count').textContent = artists.length;
-            document.getElementById('artist-list').innerHTML = artists.map(a => `<div onclick="selectArtist('${a}')" class="group flex items-center justify-between px-2.5 py-1.5 rounded-lg cursor-pointer text-xs ${state.selectedArtist === a ? 'bg-moen-elevated text-moen-coral font-semibold' : 'text-moen-muted hover:bg-moen-hover hover:text-white'}"><span class="truncate">${a}</span><button onclick="event.stopPropagation(); playGroup('artist', '${a}')" class="w-5 h-5 rounded-full bg-moen-cyan text-moen-navy flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity shrink-0"><i class="fa-solid fa-play text-[9px] ml-0.5"></i></button></div>`).join('');
+            document.getElementById('artist-list').innerHTML = artists.map(a => {
+                const isSelected = state.selectedArtists.includes(a);
+                const isFocused = state.selectedArtist === a;
+                return `<div draggable="true" ondragstart="handleArtistDragStart(event, '${escapeAttr(a)}')" onclick="selectArtist('${escapeAttr(a)}')" class="group flex items-center justify-between px-2.5 py-1.5 rounded-lg cursor-pointer text-xs ${isSelected ? 'bg-moen-cyan/20 text-moen-cyan font-semibold' : (isFocused ? 'bg-moen-elevated text-moen-coral font-semibold' : 'text-moen-muted hover:bg-moen-hover hover:text-white')}">
+                    <span class="flex items-center gap-2 min-w-0">
+                        <input type="checkbox" ${isSelected ? 'checked' : ''} onclick="toggleArtistSelection('${escapeAttr(a)}', event)" class="accent-moen-cyan shrink-0">
+                        <span class="truncate">${escapeHtml(a || 'Sin artista')}</span>
+                    </span>
+                    <button onclick="event.stopPropagation(); playGroup('artist', '${escapeAttr(a)}')" class="w-5 h-5 rounded-full bg-moen-cyan text-moen-navy flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity shrink-0"><i class="fa-solid fa-play text-[9px] ml-0.5"></i></button>
+                </div>`;
+            }).join('');
         }
-        function selectArtist(a) { state.selectedArtist = state.selectedArtist === a ? null : a; state.selectedAlbumId = null; renderArtists(); renderAlbums(); renderTracks(); }
+
+        function selectArtist(a) {
+            state.selectedArtist = state.selectedArtist === a ? null : a;
+            state.selectedAlbumId = null;
+            renderArtists();
+            renderAlbums();
+            renderTracks();
+        }
+
+        function toggleAlbumSelection(albumId, event) {
+            if (event) event.stopPropagation();
+            const idx = state.selectedAlbumIds.indexOf(albumId);
+            if (idx > -1) state.selectedAlbumIds.splice(idx, 1);
+            else state.selectedAlbumIds.push(albumId);
+            renderAlbums();
+        }
+
         function renderAlbums() {
             const albs = albumsData.filter(a => (!state.selectedGenreId || a.genre === state.selectedGenreId) && (!state.selectedSubgenre || a.subgenre === state.selectedSubgenre) && (!state.selectedArtist || a.artist === state.selectedArtist));
             document.getElementById('album-count').textContent = albs.length;
-            document.getElementById('album-list').innerHTML = albs.map(a => `<div draggable="true" ondragstart="handleAlbumDragStart(event,'${a.id}')" onclick="selectAlbum('${a.id}')" class="group flex items-center justify-between p-1.5 rounded-lg cursor-pointer ${state.selectedAlbumId === a.id ? 'bg-moen-elevated' : 'hover:bg-moen-hover'}"><div class="flex items-center gap-2 min-w-0"><img src="${a.cover}" class="w-8 h-8 rounded object-cover shrink-0"><div class="min-w-0"><p class="text-xs font-semibold truncate">${a.title}</p><p class="text-[10px] text-moen-muted truncate">${a.artist}</p></div></div><button onclick="event.stopPropagation(); playGroup('album', '${a.id}')" class="w-5 h-5 rounded-full bg-moen-cyan text-moen-navy flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity shrink-0"><i class="fa-solid fa-play text-[9px] ml-0.5"></i></button></div>`).join('');
+            document.getElementById('album-list').innerHTML = albs.map(a => {
+                const isSelected = state.selectedAlbumIds.includes(a.id);
+                const isFocused = state.selectedAlbumId === a.id;
+                return `<div draggable="true" ondragstart="handleAlbumDragStart(event,'${a.id}')" onclick="selectAlbum('${a.id}')" class="group flex items-center justify-between p-1.5 rounded-lg cursor-pointer ${isSelected ? 'bg-moen-cyan/20' : (isFocused ? 'bg-moen-elevated' : 'hover:bg-moen-hover')}">
+                    <div class="flex items-center gap-2 min-w-0">
+                        <input type="checkbox" ${isSelected ? 'checked' : ''} onclick="toggleAlbumSelection('${a.id}', event)" class="accent-moen-cyan shrink-0">
+                        <img src="${a.cover}" class="w-8 h-8 rounded object-cover shrink-0">
+                        <div class="min-w-0"><p class="text-xs font-semibold truncate">${escapeHtml(a.title)}</p><p class="text-[10px] text-moen-muted truncate">${escapeHtml(a.artist || 'Sin artista')}</p></div>
+                    </div>
+                    <button onclick="event.stopPropagation(); playGroup('album', '${a.id}')" class="w-5 h-5 rounded-full bg-moen-cyan text-moen-navy flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity shrink-0"><i class="fa-solid fa-play text-[9px] ml-0.5"></i></button>
+                </div>`;
+            }).join('');
         }
+
         function selectAlbum(id) { state.selectedAlbumId = state.selectedAlbumId === id ? null : id; renderAlbums(); renderTracks(); }
+
         function getFilteredBuilderTracks() {
             const g = genresData.find(x => x.id === state.selectedGenreId);
             return tracksData.filter(t => {
@@ -1158,6 +1294,7 @@
                 return (!g || t.genre.toLowerCase() === g.name.toLowerCase()) && (!state.selectedSubgenre || t.subgenre === state.selectedSubgenre) && (!state.selectedArtist || t.artist === state.selectedArtist) && (!state.selectedAlbumId || t.albumId === state.selectedAlbumId);
             });
         }
+
         function renderTracks() {
             const tracks = getFilteredBuilderTracks();
             document.getElementById('visualizer-count').textContent = `${tracks.length} tracks`;
@@ -1170,23 +1307,62 @@
                             <i class="fa-solid fa-play text-[9px] ml-0.5"></i>
                         </button>
                         <div class="min-w-0">
-                            <p class="text-xs font-semibold truncate">${t.title}</p>
-                            <p class="text-[10px] text-moen-muted truncate">${t.artist} • ${t.format}</p>
+                            <p class="text-xs font-semibold truncate">${escapeHtml(t.title)}</p>
+                            <p class="text-[10px] text-moen-muted truncate">${escapeHtml(t.artist || 'Sin artista')} • ${escapeHtml(t.format)}</p>
                         </div>
                     </div>
                     <button onclick="event.stopPropagation();addTrackToBuilder('${t.id}')" class="px-2 py-0.5 rounded bg-moen-elevated hover:bg-moen-cyan hover:text-moen-navy text-[10px]" title="Agregar a la lista">+</button>
                 </div>`;
             }).join('');
         }
+
         function toggleSel(id) { const i = state.selectedTrackIds.indexOf(id); if (i > -1) state.selectedTrackIds.splice(i, 1); else state.selectedTrackIds.push(id); renderTracks(); updateSelBtn(); }
         function toggleSelectAllTracks() { const all = getFilteredBuilderTracks().map(t => t.id); state.selectedTrackIds = state.selectedTrackIds.length === all.length ? [] : all; renderTracks(); updateSelBtn(); }
         function updateSelBtn() { const b = document.getElementById('btn-add-selected'); if (state.selectedTrackIds.length) { b.classList.remove('hidden'); document.getElementById('btn-add-selected-text').textContent = `Agregar (${state.selectedTrackIds.length})`; } else b.classList.add('hidden'); }
         function addSelectedToBuilder() { state.selectedTrackIds.forEach(id => addTrackToBuilder(id, false)); state.selectedTrackIds = []; renderTracks(); updateSelBtn(); showToast('Agregadas'); }
-        function handleTrackDragStart(e, id) { e.dataTransfer.setData('text/plain', JSON.stringify({ type: 'tracks', ids: state.selectedTrackIds.includes(id) ? state.selectedTrackIds : [id] })); }
-        function handleAlbumDragStart(e, id) { e.dataTransfer.setData('text/plain', JSON.stringify({ type: 'album', albumId: id })); }
+
+        function handleTrackDragStart(e, id) {
+            const ids = state.selectedTrackIds.includes(id) ? state.selectedTrackIds : [id];
+            e.dataTransfer.setData('text/plain', JSON.stringify({ type: 'tracks', ids }));
+        }
+
+        function handleArtistDragStart(e, artistName) {
+            const artists = state.selectedArtists.includes(artistName) ? state.selectedArtists : [artistName];
+            e.dataTransfer.setData('text/plain', JSON.stringify({ type: 'artists', artists }));
+        }
+
+        function handleAlbumDragStart(e, id) {
+            const albumIds = state.selectedAlbumIds.includes(id) ? state.selectedAlbumIds : [id];
+            e.dataTransfer.setData('text/plain', JSON.stringify({ type: 'albums', albumIds }));
+        }
+
         function handleDragOver(e) { e.preventDefault(); document.getElementById('playlist-dropzone').classList.add('drag-over'); }
         function handleDragLeave() { document.getElementById('playlist-dropzone').classList.remove('drag-over'); }
-        function handleDrop(e) { e.preventDefault(); handleDragLeave(); const d = JSON.parse(e.dataTransfer.getData('text/plain')); if (d.type === 'tracks') d.ids.forEach(id => addTrackToBuilder(id, false)); else if (d.type === 'album') tracksData.filter(t => t.albumId === d.albumId).forEach(t => addTrackToBuilder(t.id, false)); showToast('Agregado a la lista'); }
+
+        function handleDrop(e) {
+            e.preventDefault();
+            handleDragLeave();
+            let d = null;
+            try { d = JSON.parse(e.dataTransfer.getData('text/plain')); } catch { return; }
+            if (!d) return;
+
+            let addedCount = 0;
+            const beforeLen = state.builderTracks.length;
+
+            if (d.type === 'tracks' && Array.isArray(d.ids)) {
+                d.ids.forEach(id => addTrackToBuilder(id, false));
+            } else if (d.type === 'album' && d.albumId) {
+                tracksData.filter(t => t.albumId === d.albumId).forEach(t => addTrackToBuilder(t.id, false));
+            } else if (d.type === 'albums' && Array.isArray(d.albumIds)) {
+                tracksData.filter(t => d.albumIds.includes(t.albumId)).forEach(t => addTrackToBuilder(t.id, false));
+            } else if (d.type === 'artists' && Array.isArray(d.artists)) {
+                tracksData.filter(t => d.artists.includes(t.artist)).forEach(t => addTrackToBuilder(t.id, false));
+            }
+
+            addedCount = state.builderTracks.length - beforeLen;
+            showToast(addedCount > 0 ? `${addedCount} tema(s) agregado(s) a la lista` : 'Sin temas nuevos para agregar');
+        }
+
         function addTrackToBuilder(id, notify = true) { if (!state.builderTracks.includes(id)) { state.builderTracks.push(id); renderBuilder(); if (notify) showToast('Agregado'); } }
         function removeTrackFromBuilder(id) { state.builderTracks = state.builderTracks.filter(x => x !== id); renderBuilder(); }
         function renderBuilder() {
@@ -1542,6 +1718,86 @@
             renderCustomFieldsEditor();
         }
 
+        function getCombinedTagsForTrack(t) {
+            const list = [];
+            const seen = new Set();
+
+            // Campos principales no vacíos
+            const coreMap = [
+                ['Título', t.title],
+                ['Artista', t.artist],
+                ['Álbum', t.album],
+                ['Género', t.genre],
+                ['Subgénero', t.subgenre],
+                ['Año', t.year],
+                ['BPM', t.bpm],
+                ['País', t.country],
+                ['Formato', t.format]
+            ];
+            coreMap.forEach(([k, v]) => {
+                if (v !== undefined && v !== null && String(v).trim() !== '') {
+                    const keyLow = k.toLowerCase();
+                    if (!seen.has(keyLow)) {
+                        seen.add(keyLow);
+                        list.push({ source: 'core', key: k, value: String(v) });
+                    }
+                }
+            });
+
+            // Tags detectados del archivo
+            Object.entries(t.detectedTags || {}).forEach(([k, v]) => {
+                if (v !== undefined && v !== null && String(v).trim() !== '') {
+                    const keyLow = k.toLowerCase();
+                    if (!seen.has(keyLow)) {
+                        seen.add(keyLow);
+                        list.push({ source: 'detected', key: k, value: String(v) });
+                    }
+                }
+            });
+
+            // Campos personalizados del usuario (siempre visibles junto a los demás tags)
+            (t.extraFields || []).forEach((f, idx) => {
+                if (f && f.key && String(f.key).trim() !== '') {
+                    list.push({ source: 'custom', idx, key: String(f.key).trim(), value: String(f.value ?? '') });
+                }
+            });
+
+            return list;
+        }
+
+        function deleteMetadataTag(source, keyOrIdx) {
+            const t = tracksData.find(x => x.id === state.editingTrackId);
+            if (!t) return;
+
+            if (source === 'core') {
+                const k = String(keyOrIdx).toLowerCase();
+                if (k === 'título' || k === 'titulo') t.title = '';
+                else if (k === 'artista') t.artist = '';
+                else if (k === 'álbum' || k === 'album') t.album = '';
+                else if (k === 'género' || k === 'genero') t.genre = '';
+                else if (k === 'subgénero' || k === 'subgenero') t.subgenre = '';
+                else if (k === 'año' || k === 'ano') t.year = '';
+                else if (k === 'bpm') t.bpm = '';
+                else if (k === 'país' || k === 'pais') t.country = '';
+                else if (k === 'formato') t.format = '';
+            } else if (source === 'detected') {
+                if (t.detectedTags) delete t.detectedTags[keyOrIdx];
+            } else if (source === 'custom') {
+                const idx = Number(keyOrIdx);
+                if (Array.isArray(t.extraFields) && idx >= 0 && idx < t.extraFields.length) {
+                    t.extraFields.splice(idx, 1);
+                }
+            }
+
+            persistCustomMetaForTrack(t);
+            loadTrackIntoEditor(t.id);
+            renderCurrentLibraryTable();
+            if (state.player.currentTrack && state.player.currentTrack.id === t.id) {
+                updateStageUI(t, false);
+            }
+            showToast('Tag eliminado de la metadata');
+        }
+
         function loadTrackIntoEditor(trackId) {
             state.editingTrackId = trackId;
             const t = tracksData.find(x => x.id === trackId);
@@ -1561,15 +1817,23 @@
             document.getElementById('edit-format').value = t.format || '';
 
             const detectedEl = document.getElementById('edit-detected-tags');
-            const detectedEntries = Object.entries(t.detectedTags || {});
-            if (!detectedEntries.length) {
-                detectedEl.innerHTML = `<span class="text-moen-muted">Este archivo no expuso tags extra o no contenía etiquetas embebidas legibles.</span>`;
+            const combined = getCombinedTagsForTrack(t);
+            if (!combined.length) {
+                detectedEl.innerHTML = `<span class="text-moen-muted">Sin tags en este archivo.</span>`;
             } else {
-                detectedEl.innerHTML = detectedEntries.map(([k, v]) => `
-                    <span class="px-2 py-0.5 rounded bg-moen-elevated border border-moen-border text-moen-light">
-                        <strong class="text-moen-cyan">${escapeHtml(k)}:</strong> ${escapeHtml(String(v))}
-                    </span>
-                `).join('');
+                detectedEl.innerHTML = combined.map(item => {
+                    const param = item.source === 'custom' ? item.idx : escapeAttr(item.key);
+                    const badgeStyle = item.source === 'custom'
+                        ? 'bg-moen-violet/25 border-moen-violet text-white'
+                        : 'bg-moen-elevated border-moen-border text-moen-light';
+                    return `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border ${badgeStyle}">
+                        <strong class="text-moen-cyan">${escapeHtml(item.key)}:</strong>
+                        <span>${escapeHtml(item.value)}</span>
+                        <button type="button" onclick="deleteMetadataTag('${item.source}', '${param}')" class="text-moen-muted hover:text-moen-coral ml-0.5" title="Borrar tag">
+                            <i class="fa-solid fa-xmark text-[10px]"></i>
+                        </button>
+                    </span>`;
+                }).join('');
             }
 
             currentCustomFields = Array.isArray(t.extraFields) ? t.extraFields.map(x => ({ ...x })) : [];
@@ -1593,12 +1857,11 @@
             t.extraFields = currentCustomFields.filter(f => f.key.trim() !== '').map(f => ({ key: f.key.trim(), value: f.value }));
 
             persistCustomMetaForTrack(t);
-            renderEditTrackList();
+            loadTrackIntoEditor(t.id);
             renderCurrentLibraryTable();
             if (state.player.currentTrack && state.player.currentTrack.id === t.id) updateStageUI(t, false);
             showToast('Metadata guardada');
         }
-
 
         // ==================== CARPETA LOCAL REAL (WINDOWS / MAC) ====================
         function openMoenampDB() {
