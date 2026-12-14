@@ -2026,6 +2026,205 @@
             }
 
             if (state.statsMapScope === 'uk') {
+                const detectedUk = [...new Set(tracksData.filter(isTrackInUk).map(t => detectUkRegionForTrack(t)).filter(Boolean))].sort();
+                const listToShow = detectedUk.length ? detectedUk : UK_REGIONS_LIST;
+                const chips = ['ALL', ...listToShow].map(reg => {
+                    const active = state.statsSubregion === reg;
+                    return `<button onclick="setStatsSubregion('${escapeAttr(reg)}')" class="px-2 py-0.5 rounded text-[10px] font-medium border transition-colors ${active ? 'bg-moen-violet text-white border-moen-violet font-bold' : 'bg-moen-elevated text-moen-muted border-moen-border hover:text-white'}">${reg === 'ALL' ? 'Todo UK' : escapeHtml(reg)}</button>`;
+                }).join('');
+                bar.innerHTML = `<span class="text-moen-cyan font-semibold mr-1">Regiones UK:</span>${chips}`;
+            }
+        }
+
+        function setStatsSubregion(val) {
+            state.statsSubregion = val;
+            refreshAllStatsComponents();
+        }
+
+        function setRankingMode(mode) {
+            state.rankingMode = mode;
+            document.getElementById('rank-mode-most').className = mode === 'most'
+                ? 'py-1 rounded-md font-semibold bg-moen-elevated text-moen-cyan transition-colors'
+                : 'py-1 rounded-md font-medium text-moen-muted hover:text-white transition-colors';
+            document.getElementById('rank-mode-least').className = mode === 'least'
+                ? 'py-1 rounded-md font-semibold bg-moen-elevated text-moen-cyan transition-colors'
+                : 'py-1 rounded-md font-medium text-moen-muted hover:text-white transition-colors';
+            renderStatsRanking();
+        }
+
+        function setRankingEntity(ent) {
+            state.rankingEntity = ent;
+            ['tracks', 'playlists', 'genres'].forEach(k => {
+                document.getElementById(`rank-ent-${k}`).className = k === ent
+                    ? 'py-1 rounded-md font-semibold bg-moen-violet text-white transition-colors'
+                    : 'py-1 rounded-md font-medium bg-moen-elevated text-moen-muted hover:text-white transition-colors';
+            });
+            renderStatsRanking();
+        }
+
+        function renderStatsRanking() {
+            const unified = getUnifiedStatsTracks();
+            const unifiedIds = new Set(unified.map(t => t.id));
+            const totalPlays = unified.reduce((acc, t) => acc + getTrackPlays(t.id), 0);
+            const badge = document.getElementById('stats-total-plays-badge');
+            if (badge) badge.textContent = `${totalPlays} plays`;
+
+            let items = [];
+            if (state.rankingEntity === 'tracks') {
+                items = unified.map(t => ({ label: t.title, sub: t.artist || 'Sin artista', plays: getTrackPlays(t.id) }));
+            } else if (state.rankingEntity === 'playlists') {
+                items = state.savedPlaylists.map(pl => {
+                    const matchingIds = pl.trackIds.filter(id => unifiedIds.has(id));
+                    return {
+                        label: pl.title,
+                        sub: `${matchingIds.length} tracks filtrados`,
+                        plays: matchingIds.reduce((acc, id) => acc + getTrackPlays(id), 0)
+                    };
+                });
+            } else {
+                const genreNames = [...new Set(unified.map(t => t.genre || 'Sin género'))];
+                items = genreNames.map(gName => {
+                    const gTracks = unified.filter(t => (t.genre || 'Sin género') === gName);
+                    return { label: gName, sub: `${gTracks.length} tracks`, plays: gTracks.reduce((acc, t) => acc + getTrackPlays(t.id), 0) };
+                });
+            }
+
+            items.sort((a, b) => state.rankingMode === 'most' ? b.plays - a.plays : a.plays - b.plays);
+            const top = items.slice(0, 12);
+            const maxPlays = Math.max(1, ...top.map(i => i.plays));
+
+            const listEl = document.getElementById('stats-ranking-list');
+            if (!listEl) return;
+            listEl.innerHTML = top.length ? top.map((item, idx) => {
+                const pct = Math.max(4, Math.round((item.plays / maxPlays) * 100));
+                const barColor = state.rankingMode === 'most' ? 'moen-gradient' : 'bg-moen-coral/70';
+                return `
+                    <div class="bg-moen-navy/60 border border-moen-border/70 rounded-lg p-2">
+                        <div class="flex items-center justify-between gap-2 text-xs mb-0.5">
+                            <span class="font-semibold text-white truncate"><span class="text-moen-cyan mr-1.5">#${idx + 1}</span>${escapeHtml(item.label)}</span>
+                            <span class="text-[11px] font-bold text-moen-muted tabular-nums shrink-0">${item.plays} plays</span>
+                        </div>
+                        <p class="text-[10px] text-moen-muted mb-1 truncate">${escapeHtml(item.sub)}</p>
+                        <div class="h-1 bg-moen-elevated rounded-full overflow-hidden">
+                            <div class="h-full ${barColor} rounded-full" style="width:${pct}%"></div>
+                        </div>
+                    </div>
+                `;
+            }).join('') : `<p class="text-xs text-moen-muted text-center py-6">Sin resultados para este filtro</p>`;
+        }
+
+        function renderStatsMapFilters() {
+            const el = document.getElementById('stats-map-filters');
+            if (!el) return;
+            const options = ['ALL', ...genresData.map(g => g.name)];
+            el.innerHTML = options.map(opt => {
+                const active = state.statsMapGenre === opt;
+                return `<button onclick="setStatsMapGenre('${escapeAttr(opt)}')" class="px-2 py-0.5 rounded-md text-[11px] font-medium transition-colors ${active ? 'bg-moen-cyan text-moen-navy font-bold' : 'bg-moen-elevated text-moen-muted hover:text-white'}">${opt === 'ALL' ? 'Todos' : escapeHtml(opt)}</button>`;
+            }).join('');
+        }
+
+        function setStatsMapGenre(genre) {
+            state.statsMapGenre = genre;
+            refreshAllStatsComponents();
+        }
+
+        function normalizeCountryForMap(raw) {
+            if (!raw) return '';
+            const cleaned = raw.replace(/[\u{1F1E6}-\u{1F1FF}]/gu, '').trim();
+            const mapAliases = {
+                'Estados Unidos': 'United States of America',
+                'EE.UU.': 'United States of America',
+                'USA': 'United States of America',
+                'Reino Unido': 'United Kingdom',
+                'UK': 'United Kingdom',
+                'Inglaterra': 'United Kingdom',
+                'Escocia': 'United Kingdom',
+                'Gales': 'United Kingdom',
+                'Irlanda del Norte': 'United Kingdom',
+                'Alemania': 'Germany',
+                'Francia': 'France',
+                'España': 'Spain',
+                'Italia': 'Italy',
+                'Brasil': 'Brazil',
+                'Japón': 'Japan',
+                'México': 'Mexico',
+                'Canadá': 'Canada',
+                'Bélgica': 'Belgium',
+                'Finlandia': 'Finland',
+                'Suecia': 'Sweden',
+                'Noruega': 'Norway',
+                'Países Bajos': 'Netherlands',
+                'Holanda': 'Netherlands',
+                'Suiza': 'Switzerland',
+                'Turquía': 'Turkey',
+                'Tailandia': 'Thailand',
+                'Taiwán': 'Taiwan',
+                'Tanzania': 'Tanzania',
+                'Túnez': 'Tunisia',
+                'Rusia': 'Russia',
+                'Corea del Sur': 'South Korea',
+                'Nueva Zelanda': 'New Zealand',
+                'Sudáfrica': 'South Africa'
+            };
+            return mapAliases[cleaned] || cleaned;
+        }
+
+        function renderWorldMap() {
+            const c = document.getElementById('stats-map-container');
+            if (!c) return;
+            const filtered = getUnifiedStatsTracks();
+
+            if (state.statsMapScope === 'usa') {
+                const stateCounts = {};
+                filtered.forEach(t => {
+                    const st = detectUsStateForTrack(t);
+                    if (st) stateCounts[st] = (stateCounts[st] || 0) + 1;
+                });
+
+                const drawUsa = (usTopo) => {
+                    c.innerHTML = '';
+                    const w = Math.max(460, c.clientWidth || 640);
+                    const h = Math.max(170, c.clientHeight || 200);
+                    const statesFeat = topojson.feature(usTopo, usTopo.objects.states);
+                    const projection = d3.geoAlbersUsa().fitExtent([[8, 6], [w - 8, h - 6]], statesFeat);
+                    const path = d3.geoPath().projection(projection);
+                    const maxVal = Math.max(1, ...Object.values(stateCounts));
+                    const scale = d3.scaleLinear().domain([0, maxVal]).range(['#1D1545', '#00F5D4']);
+                    const tip = document.getElementById('bi-tooltip');
+
+                    d3.select(c).append('svg')
+                        .attr('width', '100%')
+                        .attr('height', '100%')
+                        .attr('preserveAspectRatio', 'xMidYMid meet')
+                        .attr('viewBox', `0 0 ${w} ${h}`)
+                        .selectAll('path').data(statesFeat.features).enter().append('path')
+                        .attr('d', path)
+                        .attr('fill', d => stateCounts[d.properties.name] ? scale(stateCounts[d.properties.name]) : '#1D1545')
+                        .attr('stroke', '#0F0926').attr('stroke-width', 0.6)
+                        .style('cursor', 'pointer')
+                        .on('click', (e, d) => {
+                            if (stateCounts[d.properties.name]) {
+                                setStatsSubregion(state.statsSubregion === d.properties.name ? 'ALL' : d.properties.name);
+                            }
+                        })
+                        .on('mousemove', (e, d) => {
+                            if (!tip) return;
+                            tip.innerHTML = `<strong>${escapeHtml(d.properties.name)} (USA)</strong><br>${stateCounts[d.properties.name] || 0} tracks`;
+                            tip.style.left = (e.clientX + 10) + 'px';
+                            tip.style.top = (e.clientY - 26) + 'px';
+                            tip.style.opacity = 1;
+                        })
+                        .on('mouseleave', () => { if (tip) tip.style.opacity = 0; });
+                };
+
+                if (usStatesTopoCache) return drawUsa(usStatesTopoCache);
+                fetch('https://cdn.jsdelivr.net/npm/us-atlas@3/states-10m.json')
+                    .then(r => r.json()).then(us => { usStatesTopoCache = us; drawUsa(us); })
+                    .catch(() => { c.innerHTML = '<span class="text-xs text-moen-muted">Mapa de estados USA no disponible</span>'; });
+                return;
+            }
+
+            if (state.statsMapScope === 'uk') {
                 const regionCounts = {};
                 filtered.forEach(t => {
                     const reg = detectUkRegionForTrack(t) || 'England';
@@ -2099,6 +2298,7 @@
                             }
                         })
                         .on('mousemove', (e, d) => {
+                            if (!tip) return;
                             const p = d.properties || {};
                             const label = p.LAD22NM || p.LAD21NM || p.name || p.NAME || p.id || d.id || 'UK';
                             const reg = mapUkFeatureToRegion(label);
@@ -2108,7 +2308,7 @@
                             tip.style.top = (e.clientY - 26) + 'px';
                             tip.style.opacity = 1;
                         })
-                        .on('mouseleave', () => { tip.style.opacity = 0; });
+                        .on('mouseleave', () => { if (tip) tip.style.opacity = 0; });
                 };
 
                 if (ukSubunitsTopoCache) return drawDetailedUk(ukSubunitsTopoCache);
@@ -2131,7 +2331,6 @@
                                 ukSubunitsTopoCache = data;
                                 drawDetailedUk(data);
                             } else if (data && data.type === 'FeatureCollection') {
-                                // Wrap GeoJSON FeatureCollection into TopoJSON-compatible structure for drawDetailedUk
                                 const wrapped = { type: 'Topology', objects: { geo: { type: 'GeometryCollection', geometries: (data.features || []).map(f => ({ ...(f.geometry || {}), properties: f.properties || {} })) } } };
                                 ukSubunitsTopoCache = wrapped;
                                 drawDetailedUk(wrapped);
@@ -2177,15 +2376,16 @@
                         else if (d.properties.name === 'United Kingdom') setStatsMapScope('uk');
                     })
                     .on('mousemove', (e, d) => {
+                        if (!tip) return;
                         let extraHint = '';
                         if (d.properties.name === 'United States of America') extraHint = '<br><span style="color:#00F5D4">Clic para ver USA por Estados</span>';
                         else if (d.properties.name === 'United Kingdom') extraHint = '<br><span style="color:#00F5D4">Clic para ver UK por Regiones</span>';
-                        tip.innerHTML = `<strong>${d.properties.name}</strong><br>${counts[d.properties.name] || 0} tracks${extraHint}`;
+                        tip.innerHTML = `<strong>${escapeHtml(d.properties.name)}</strong><br>${counts[d.properties.name] || 0} tracks${extraHint}`;
                         tip.style.left = (e.clientX + 10) + 'px';
                         tip.style.top = (e.clientY - 26) + 'px';
                         tip.style.opacity = 1;
                     })
-                    .on('mouseleave', () => { tip.style.opacity = 0; });
+                    .on('mouseleave', () => { if (tip) tip.style.opacity = 0; });
             };
 
             if (worldTopoCache) return drawWorld(worldTopoCache);
