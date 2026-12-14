@@ -123,58 +123,58 @@
             </div>
         </div>
 
-        <!-- Centro: Mini-reproductor resumen con botón de randomización (mismo alto h-[58px] que Solapas + Buscador) -->
-        <div class="flex-1 max-w-lg min-w-[260px] h-[58px] bg-moen-surface border border-moen-border rounded-xl px-3 flex items-center justify-between gap-2.5 shadow-sm">
-            <div class="flex items-center gap-2.5 min-w-0">
-                <img id="hdr-cover" src="https://placehold.co/44x44/1D1545/00F5D4?text=M" alt="Cover"
-                    class="w-10 h-10 rounded-lg object-cover border border-white/15 shrink-0">
-                <div class="min-w-0">
-                    <p id="hdr-track-title" class="text-xs font-bold text-white truncate leading-tight">Sin canción seleccionada</p>
-                    <p id="hdr-track-artist" class="text-[10px] text-moen-muted truncate leading-tight mt-0.5">Nerd Music Player</p>
-                </div>
+        <!-- Centro: Solapas + Buscador centrados entre el mini-reproductor y la botonera Dark / Clear (mismo alto h-[58px]) -->
+        <div class="h-[58px] flex flex-col justify-between shrink-0 mx-auto">
+            <div id="tabs-container" class="flex items-center bg-moen-surface p-0.5 rounded-lg border border-moen-border text-[11px] h-[27px]">
+                <button id="tab-library" onclick="switchView('library')" class="px-2.5 py-0.5 rounded-md font-semibold bg-moen-elevated text-moen-cyan transition-colors">
+                    Player
+                </button>
+                <button id="tab-builder" onclick="switchView('builder')" class="px-2.5 py-0.5 rounded-md font-medium text-moen-muted hover:text-white transition-colors">
+                    Armador
+                </button>
+                <button id="tab-stats" onclick="switchView('stats')" class="px-2.5 py-0.5 rounded-md font-medium text-moen-muted hover:text-white transition-colors">
+                    Estadísticas
+                </button>
+                <button id="tab-edit" onclick="switchView('edit')" class="px-2.5 py-0.5 rounded-md font-medium text-moen-muted hover:text-white transition-colors">
+                    Edit
+                </button>
             </div>
 
-            <div class="flex items-center gap-1.5 shrink-0">
-                <button onclick="prevTrack()" class="w-7 h-7 rounded-lg bg-moen-elevated hover:bg-moen-hover text-white flex items-center justify-center transition-colors" title="Anterior">
-                    <i class="fa-solid fa-backward-step text-[11px]"></i>
-                </button>
-                <button onclick="togglePlay()" id="hdr-btn-play" class="w-8 h-8 rounded-full moen-gradient text-moen-navy flex items-center justify-center transition-transform hover:scale-105 shadow-md" title="Play / Pausa">
-                    <i class="fa-solid fa-play text-xs ml-0.5"></i>
-                </button>
-                <button onclick="nextTrack()" class="w-7 h-7 rounded-lg bg-moen-elevated hover:bg-moen-hover text-white flex items-center justify-center transition-colors" title="Siguiente">
-                    <i class="fa-solid fa-forward-step text-[11px]"></i>
-                </button>
-                <button onclick="randomizeHeaderPlayback()" id="hdr-btn-random" class="w-7 h-7 rounded-lg bg-moen-elevated hover:bg-moen-hover text-moen-cyan flex items-center justify-center transition-colors" title="Randomizar reproducción">
-                    <i class="fa-solid fa-shuffle text-[11px]"></i>
-                </button>
-                <button onclick="toggleFavoriteCurrent()" id="hdr-btn-fav" class="w-7 h-7 rounded-lg bg-moen-elevated hover:bg-moen-hover text-moen-coral flex items-center justify-center transition-colors" title="Favorito">
-                    <i id="hdr-fav-icon" class="fa-regular fa-heart text-[11px]"></i>
-                </button>
+            <div class="w-full relative h-[27px]">
+                <i class="fa-solid fa-magnifying-glass absolute left-2.5 top-1/2 -translate-y-1/2 text-[10px] text-moen-muted pointer-events-none"></i>
+                <input type="text" id="global-search" oninput="handleSearchInput(this.value)" aria-label="Buscar"
+                    class="w-full h-full bg-moen-surface border border-moen-border rounded-lg pl-7 pr-2.5 text-xs text-white focus:outline-none focus:border-moen-cyan/70 transition-colors">
             </div>
         </div>
 
-        <!-- Costado Derecho: Solapas + Buscador (mismo alto h-[58px]) + Selector Dark / Clear -->
+        <!-- Derecha: Mini-reproductor resumen (mismo alto h-[58px]) + Botonera Dark / Clear -->
         <div class="flex items-center gap-2.5 shrink-0">
-            <div class="h-[58px] flex flex-col justify-between">
-                <div id="tabs-container" class="flex items-center bg-moen-surface p-0.5 rounded-lg border border-moen-border text-[11px] h-[27px]">
-                    <button id="tab-library" onclick="switchView('library')" class="px-2.5 py-0.5 rounded-md font-semibold bg-moen-elevated text-moen-cyan transition-colors">
-                        Player
-                    </button>
-                    <button id="tab-builder" onclick="switchView('builder')" class="px-2.5 py-0.5 rounded-md font-medium text-moen-muted hover:text-white transition-colors">
-                        Armador
-                    </button>
-                    <button id="tab-stats" onclick="switchView('stats')" class="px-2.5 py-0.5 rounded-md font-medium text-moen-muted hover:text-white transition-colors">
-                        Estadísticas
-                    </button>
-                    <button id="tab-edit" onclick="switchView('edit')" class="px-2.5 py-0.5 rounded-md font-medium text-moen-muted hover:text-white transition-colors">
-                        Edit
-                    </button>
+            <div class="w-[330px] sm:w-[360px] h-[58px] bg-moen-surface border border-moen-border rounded-xl px-3 flex items-center justify-between gap-2 shadow-sm">
+                <div class="flex items-center gap-2 min-w-0">
+                    <img id="hdr-cover" src="https://placehold.co/44x44/1D1545/00F5D4?text=M" alt="Cover"
+                        class="w-9 h-9 rounded-lg object-cover border border-white/15 shrink-0">
+                    <div class="min-w-0">
+                        <p id="hdr-track-title" class="text-xs font-bold text-white truncate leading-tight">Sin canción seleccionada</p>
+                        <p id="hdr-track-artist" class="text-[10px] text-moen-muted truncate leading-tight mt-0.5">Nerd Music Player</p>
+                    </div>
                 </div>
 
-                <div class="w-full relative h-[27px]">
-                    <i class="fa-solid fa-magnifying-glass absolute left-2.5 top-1/2 -translate-y-1/2 text-[10px] text-moen-muted pointer-events-none"></i>
-                    <input type="text" id="global-search" oninput="handleSearchInput(this.value)" aria-label="Buscar"
-                        class="w-full h-full bg-moen-surface border border-moen-border rounded-lg pl-7 pr-2.5 text-xs text-white focus:outline-none focus:border-moen-cyan/70 transition-colors">
+                <div class="flex items-center gap-1 shrink-0">
+                    <button onclick="prevTrack()" class="w-7 h-7 rounded-lg bg-moen-elevated hover:bg-moen-hover text-white flex items-center justify-center transition-colors" title="Anterior">
+                        <i class="fa-solid fa-backward-step text-[11px]"></i>
+                    </button>
+                    <button onclick="togglePlay()" id="hdr-btn-play" class="w-8 h-8 rounded-full moen-gradient text-moen-navy flex items-center justify-center transition-transform hover:scale-105 shadow-md" title="Play / Pausa">
+                        <i class="fa-solid fa-play text-xs ml-0.5"></i>
+                    </button>
+                    <button onclick="nextTrack()" class="w-7 h-7 rounded-lg bg-moen-elevated hover:bg-moen-hover text-white flex items-center justify-center transition-colors" title="Siguiente">
+                        <i class="fa-solid fa-forward-step text-[11px]"></i>
+                    </button>
+                    <button onclick="randomizeHeaderPlayback()" id="hdr-btn-random" class="w-7 h-7 rounded-lg bg-moen-elevated hover:bg-moen-hover text-moen-cyan flex items-center justify-center transition-colors" title="Randomizar reproducción">
+                        <i class="fa-solid fa-shuffle text-[11px]"></i>
+                    </button>
+                    <button onclick="toggleFavoriteCurrent()" id="hdr-btn-fav" class="w-7 h-7 rounded-lg bg-moen-elevated hover:bg-moen-hover text-moen-coral flex items-center justify-center transition-colors" title="Favorito">
+                        <i id="hdr-fav-icon" class="fa-regular fa-heart text-[11px]"></i>
+                    </button>
                 </div>
             </div>
 
@@ -549,8 +549,8 @@
                                 <h3 class="text-xs font-bold uppercase tracking-wider text-white">Treemap</h3>
                                 <!-- Botonera "Por" (Reproducciones / Tracks) -->
                                 <div id="tm-metric-buttons" class="inline-flex items-center bg-moen-navy p-0.5 rounded-lg border border-moen-border text-[10px] gap-0.5">
-                                    <button type="button" onclick="setTreemapMetric('plays')" data-tm-metric="plays" class="px-2 py-0.5 rounded-md font-bold bg-moen-cyan text-moen-navy transition-colors">Por Reproducciones</button>
-                                    <button type="button" onclick="setTreemapMetric('tracks')" data-tm-metric="tracks" class="px-2 py-0.5 rounded-md font-medium text-moen-muted hover:text-white transition-colors">Por Tracks</button>
+                                    <button type="button" onclick="setTreemapMetric('plays')" data-tm-metric="plays" class="px-2 py-0.5 rounded-md font-medium text-moen-muted hover:text-white transition-colors">Por Reproducciones</button>
+                                    <button type="button" onclick="setTreemapMetric('tracks')" data-tm-metric="tracks" class="px-2 py-0.5 rounded-md font-bold bg-moen-cyan text-moen-navy transition-colors">Por Tracks</button>
                                 </div>
                             </div>
                             <button onclick="resetTreemapFilters()" title="Resetear filtros" aria-label="Resetear filtros"
@@ -696,11 +696,23 @@
                             <div class="relative">
                                 <input type="text" id="edit-country" autocomplete="off" placeholder="Escribir para filtrar (ej. T)..."
                                     onfocus="openCountryDropdown(this.value)"
-                                    oninput="openCountryDropdown(this.value)"
+                                    oninput="openCountryDropdown(this.value); syncRegionalTagVisibility()"
                                     onblur="setTimeout(closeCountryDropdown, 180)"
                                     class="w-full bg-moen-navy border border-moen-border rounded-lg px-3 py-1.5 text-xs text-white focus:outline-none focus:border-moen-cyan">
                             </div>
                             <div id="country-dropdown" class="hidden absolute left-0 right-0 top-full mt-1 max-h-48 overflow-y-auto bg-moen-elevated border border-moen-border rounded-lg shadow-2xl z-30 divide-y divide-moen-border/40"></div>
+                        </div>
+                        <div id="edit-us-state-wrap">
+                            <label class="text-[10px] uppercase tracking-wider text-moen-cyan font-bold block mb-1">Estado (EE. UU.)</label>
+                            <input type="text" id="edit-us-state" list="us-states-datalist" placeholder="Ej. California, Texas, New York..."
+                                class="w-full bg-moen-navy border border-moen-border rounded-lg px-3 py-1.5 text-xs text-white focus:outline-none focus:border-moen-cyan">
+                            <datalist id="us-states-datalist"></datalist>
+                        </div>
+                        <div id="edit-uk-region-wrap">
+                            <label class="text-[10px] uppercase tracking-wider text-moen-cyan font-bold block mb-1">Nación / Región (UK)</label>
+                            <input type="text" id="edit-uk-region" list="uk-regions-datalist" placeholder="Ej. England, Scotland, Wales, Northern Ireland..."
+                                class="w-full bg-moen-navy border border-moen-border rounded-lg px-3 py-1.5 text-xs text-white focus:outline-none focus:border-moen-cyan">
+                            <datalist id="uk-regions-datalist"></datalist>
                         </div>
                         <div>
                             <label class="text-[10px] uppercase tracking-wider text-moen-muted font-bold block mb-1">Formato</label>
@@ -810,7 +822,7 @@
             statsMapGenre: 'ALL',
             statsMapScope: 'world',
             statsSubregion: 'ALL',
-            treemapMetric: 'plays',
+            treemapMetric: 'tracks',
             treemapGroupBy: 'genre',
             treemapFilters: { genre: [], decade: [] },
             rankingMode: 'most',
@@ -854,7 +866,8 @@
         let freqDataArray = null;
         let timeDataArray = null;
         let biometerAnimId = null;
-        let smoothedLevels = new Array(36).fill(0.06);
+        let smoothedLevels = new Array(36).fill(0.08);
+        let smoothedVuPeak = 0.05;
 
         function initWebAudioBiometer() {
             const AudioContextClass = window.AudioContext || window.webkitAudioContext;
@@ -865,7 +878,7 @@
                     const srcNode = audioCtx.createMediaElementSource(audioEngine);
                     analyserNode = audioCtx.createAnalyser();
                     analyserNode.fftSize = 256;
-                    analyserNode.smoothingTimeConstant = 0.78;
+                    analyserNode.smoothingTimeConstant = 0.72;
                     srcNode.connect(analyserNode);
                     analyserNode.connect(audioCtx.destination);
                     freqDataArray = new Uint8Array(analyserNode.frequencyBinCount);
@@ -906,11 +919,11 @@
                 audioCtx.resume().catch(() => {});
             }
 
-            const isRealPlaying = state.player.isPlaying && Boolean(state.player.currentTrack?.audioUrl) && (!audioEngine.paused || state.player.isPlaying);
+            const isPlayingNow = Boolean(state.player.isPlaying) && (!audioEngine.paused || !trackHasAudio(state.player.currentTrack));
             let rmsLevel = 0;
-            let hasSignal = false;
+            let hasRealWebAudioSignal = false;
 
-            if (isRealPlaying && analyserNode && freqDataArray && timeDataArray) {
+            if (isPlayingNow && analyserNode && freqDataArray && timeDataArray && audioCtx && audioCtx.state === 'running') {
                 analyserNode.getByteFrequencyData(freqDataArray);
                 analyserNode.getByteTimeDomainData(timeDataArray);
 
@@ -923,8 +936,8 @@
                 for (let i = 0; i < freqDataArray.length; i++) {
                     if (freqDataArray[i] > maxFreq) maxFreq = freqDataArray[i];
                 }
-                rmsLevel = Math.min(1, Math.sqrt(sumSq / timeDataArray.length) * 3.0);
-                hasSignal = maxFreq > 2 || rmsLevel > 0.01;
+                rmsLevel = Math.min(1, Math.sqrt(sumSq / timeDataArray.length) * 3.4);
+                hasRealWebAudioSignal = maxFreq > 3 || rmsLevel > 0.015;
             }
 
             const barCount = smoothedLevels.length;
@@ -936,22 +949,29 @@
             grad.addColorStop(0.55, '#3B82F6');
             grad.addColorStop(1, '#00F5D4');
 
+            const tSec = (audioEngine.currentTime || 0) + (performance.now() / 1000) * 0.25;
+            let synthPeak = 0;
+
             for (let i = 0; i < barCount; i++) {
                 let target = 0.05;
-                if (isRealPlaying && analyserNode && freqDataArray) {
-                    if (hasSignal) {
-                        const binIdx = Math.min(freqDataArray.length - 1, Math.floor((i / barCount) * (freqDataArray.length * 0.75)));
+                if (isPlayingNow) {
+                    if (hasRealWebAudioSignal) {
+                        const binIdx = Math.min(freqDataArray.length - 1, Math.floor((i / barCount) * (freqDataArray.length * 0.72)));
                         const freqNorm = freqDataArray[binIdx] / 255;
-                        target = Math.max(0.06, Math.min(1, freqNorm * 0.9 + rmsLevel * 0.35));
+                        target = Math.max(0.08, Math.min(1, freqNorm * 0.92 + rmsLevel * 0.35));
                     } else {
-                        const tSec = audioEngine.currentTime || (performance.now() / 1000);
-                        const wave = Math.abs(Math.sin(tSec * 4.5 + i * 0.42)) * 0.45 + Math.abs(Math.cos(tSec * 2.3 - i * 0.25)) * 0.25;
-                        target = Math.max(0.08, Math.min(0.85, wave));
+                        const centerDist = Math.abs(i - (barCount - 1) / 2) / ((barCount - 1) / 2);
+                        const env = 1 - centerDist * 0.35;
+                        const w1 = Math.abs(Math.sin(tSec * 6.2 + i * 0.45));
+                        const w2 = Math.abs(Math.cos(tSec * 3.7 - i * 0.28));
+                        const beat = 0.55 + 0.45 * Math.abs(Math.sin(tSec * 4.2));
+                        target = Math.max(0.10, Math.min(0.96, (w1 * 0.6 + w2 * 0.4) * env * beat));
+                        if (target > synthPeak) synthPeak = target;
                     }
                 }
-                smoothedLevels[i] += (target - smoothedLevels[i]) * (isRealPlaying ? 0.28 : 0.12);
+                smoothedLevels[i] += (target - smoothedLevels[i]) * (isPlayingNow ? 0.32 : 0.14);
 
-                const barH = Math.max(4, smoothedLevels[i] * (h - 14));
+                const barH = Math.max(4, smoothedLevels[i] * (h - 16));
                 const x = i * (barW + gap);
                 const y = (h - barH) / 2;
 
@@ -965,14 +985,20 @@
                 ctx.fill();
             }
 
-            // Indicador de nivel (VU peak bar en la parte superior)
-            const vuW = Math.max(6, rmsLevel * (w - 16));
+            const activeVuTarget = isPlayingNow ? (hasRealWebAudioSignal ? Math.max(rmsLevel, 0.18) : synthPeak) : 0.02;
+            smoothedVuPeak += (activeVuTarget - smoothedVuPeak) * 0.25;
+            const vuW = Math.max(4, Math.min(1, smoothedVuPeak) * (w - 16));
+
             ctx.fillStyle = 'rgba(255,255,255,0.12)';
             ctx.fillRect(8, 3, w - 16, 3);
-            ctx.fillStyle = rmsLevel > 0.75 ? '#FF385C' : '#00F5D4';
+            ctx.fillStyle = smoothedVuPeak > 0.78 ? '#FF385C' : '#00F5D4';
             ctx.fillRect(8, 3, vuW, 3);
 
             ctx.restore();
+        }
+
+        function trackHasAudio(track) {
+            return Boolean(track && track.audioUrl);
         }
 
         function setThemeMode(mode) {
@@ -1022,7 +1048,6 @@
             document.getElementById('player-total-time').textContent = '00:00';
             document.getElementById('player-progress-bar').style.width = '0%';
             document.getElementById('btn-play').innerHTML = '<i class="fa-solid fa-play text-base ml-0.5"></i>';
-            document.getElementById('stage-waveform').classList.add('wave-paused');
 
             renderLibraryNav();
             renderCurrentLibraryTable();
@@ -1038,6 +1063,15 @@
             renderEditTrackList();
             refreshHeaderMixSelect();
 
+            const usDl = document.getElementById('us-states-datalist');
+            if (usDl && typeof US_STATES_LIST !== 'undefined') {
+                usDl.innerHTML = US_STATES_LIST.map(s => `<option value="${escapeAttr(s)}"></option>`).join('');
+            }
+            const ukDl = document.getElementById('uk-regions-datalist');
+            if (ukDl && typeof UK_REGIONS_LIST !== 'undefined') {
+                ukDl.innerHTML = UK_REGIONS_LIST.map(r => `<option value="${escapeAttr(r)}"></option>`).join('');
+            }
+            syncRegionalTagVisibility();
             checkSavedFolderHandle();
             drawBiometerFrame();
         };
@@ -1374,7 +1408,6 @@
             const pct = Math.min(100, Math.max(0, (state.player.progressSec / track.sec) * 100));
             document.getElementById('player-progress-bar').style.width = `${pct}%`;
             document.getElementById('btn-play').innerHTML = state.player.isPlaying ? '<i class="fa-solid fa-pause text-base"></i>' : '<i class="fa-solid fa-play text-base ml-0.5"></i>';
-            document.getElementById('stage-waveform').classList.toggle('wave-paused', !state.player.isPlaying);
             syncHeaderNowPlaying(track);
         }
 
@@ -1391,6 +1424,7 @@
         }
 
         function playTrack(trackId) {
+            if (!biometerAnimId) drawBiometerFrame();
             const track = tracksData.find(t => t.id === trackId);
             if (!track) return;
             recordPlay(trackId);
@@ -1866,6 +1900,11 @@
 
         function detectUsStateForTrack(t) {
             if (!t) return '';
+            if (t.usState && String(t.usState).trim()) {
+                const raw = String(t.usState).trim();
+                const exact = US_STATES_LIST.find(s => s.toLowerCase() === raw.toLowerCase());
+                return exact || raw;
+            }
             const normCountry = normalizeCountryForMap(t.country);
             const rawText = `${t.subgenre || ''} ${t.genre || ''} ${(t.extraFields || []).map(f => f.key + ' ' + f.value).join(' ')}`.toLowerCase();
             for (const st of US_STATES_LIST) {
@@ -1884,6 +1923,11 @@
 
         function detectUkRegionForTrack(t) {
             if (!t) return '';
+            if (t.ukRegion && String(t.ukRegion).trim()) {
+                const raw = String(t.ukRegion).trim();
+                const exact = UK_REGIONS_LIST.find(r => r.toLowerCase() === raw.toLowerCase());
+                return exact || raw;
+            }
             const rawCountry = (t.country || '').replace(/[\u{1F1E6}-\u{1F1FF}]/gu, '').trim().toLowerCase();
             if (rawCountry === 'escocia' || rawCountry === 'scotland') return 'Scotland';
             if (rawCountry === 'gales' || rawCountry === 'wales') return 'Wales';
@@ -1982,213 +2026,48 @@
             }
 
             if (state.statsMapScope === 'uk') {
-                const detectedUk = [...new Set(tracksData.filter(isTrackInUk).map(t => detectUkRegionForTrack(t)).filter(Boolean))].sort();
-                const listToShow = detectedUk.length ? detectedUk : UK_REGIONS_LIST;
-                const chips = ['ALL', ...listToShow].map(reg => {
-                    const active = state.statsSubregion === reg;
-                    return `<button onclick="setStatsSubregion('${escapeAttr(reg)}')" class="px-2 py-0.5 rounded text-[10px] font-medium border transition-colors ${active ? 'bg-moen-violet text-white border-moen-violet font-bold' : 'bg-moen-elevated text-moen-muted border-moen-border hover:text-white'}">${reg === 'ALL' ? 'Todo UK' : escapeHtml(reg)}</button>`;
-                }).join('');
-                bar.innerHTML = `<span class="text-moen-cyan font-semibold mr-1">Regiones UK:</span>${chips}`;
-            }
-        }
-
-        function setStatsSubregion(val) {
-            state.statsSubregion = val;
-            refreshAllStatsComponents();
-        }
-
-        function setRankingMode(mode) {
-            state.rankingMode = mode;
-            document.getElementById('rank-mode-most').className = mode === 'most'
-                ? 'py-1 rounded-md font-semibold bg-moen-elevated text-moen-cyan transition-colors'
-                : 'py-1 rounded-md font-medium text-moen-muted hover:text-white transition-colors';
-            document.getElementById('rank-mode-least').className = mode === 'least'
-                ? 'py-1 rounded-md font-semibold bg-moen-elevated text-moen-cyan transition-colors'
-                : 'py-1 rounded-md font-medium text-moen-muted hover:text-white transition-colors';
-            renderStatsRanking();
-        }
-
-        function setRankingEntity(ent) {
-            state.rankingEntity = ent;
-            ['tracks', 'playlists', 'genres'].forEach(k => {
-                document.getElementById(`rank-ent-${k}`).className = k === ent
-                    ? 'py-1 rounded-md font-semibold bg-moen-violet text-white transition-colors'
-                    : 'py-1 rounded-md font-medium bg-moen-elevated text-moen-muted hover:text-white transition-colors';
-            });
-            renderStatsRanking();
-        }
-
-        function renderStatsRanking() {
-            const unified = getUnifiedStatsTracks();
-            const unifiedIds = new Set(unified.map(t => t.id));
-            const totalPlays = unified.reduce((acc, t) => acc + getTrackPlays(t.id), 0);
-            document.getElementById('stats-total-plays-badge').textContent = `${totalPlays} plays`;
-
-            let items = [];
-            if (state.rankingEntity === 'tracks') {
-                items = unified.map(t => ({ label: t.title, sub: t.artist || 'Sin artista', plays: getTrackPlays(t.id) }));
-            } else if (state.rankingEntity === 'playlists') {
-                items = state.savedPlaylists.map(pl => {
-                    const matchingIds = pl.trackIds.filter(id => unifiedIds.has(id));
-                    return {
-                        label: pl.title,
-                        sub: `${matchingIds.length} tracks filtrados`,
-                        plays: matchingIds.reduce((acc, id) => acc + getTrackPlays(id), 0)
-                    };
-                });
-            } else {
-                const genreNames = [...new Set(unified.map(t => t.genre || 'Sin género'))];
-                items = genreNames.map(gName => {
-                    const gTracks = unified.filter(t => (t.genre || 'Sin género') === gName);
-                    return { label: gName, sub: `${gTracks.length} tracks`, plays: gTracks.reduce((acc, t) => acc + getTrackPlays(t.id), 0) };
-                });
-            }
-
-            items.sort((a, b) => state.rankingMode === 'most' ? b.plays - a.plays : a.plays - b.plays);
-            const top = items.slice(0, 12);
-            const maxPlays = Math.max(1, ...top.map(i => i.plays));
-
-            document.getElementById('stats-ranking-list').innerHTML = top.length ? top.map((item, idx) => {
-                const pct = Math.max(4, Math.round((item.plays / maxPlays) * 100));
-                const barColor = state.rankingMode === 'most' ? 'moen-gradient' : 'bg-moen-coral/70';
-                return `
-                    <div class="bg-moen-navy/60 border border-moen-border/70 rounded-lg p-2">
-                        <div class="flex items-center justify-between gap-2 text-xs mb-0.5">
-                            <span class="font-semibold text-white truncate"><span class="text-moen-cyan mr-1.5">#${idx + 1}</span>${escapeHtml(item.label)}</span>
-                            <span class="text-[11px] font-bold text-moen-muted tabular-nums shrink-0">${item.plays} plays</span>
-                        </div>
-                        <p class="text-[10px] text-moen-muted mb-1 truncate">${escapeHtml(item.sub)}</p>
-                        <div class="h-1 bg-moen-elevated rounded-full overflow-hidden">
-                            <div class="h-full ${barColor} rounded-full" style="width:${pct}%"></div>
-                        </div>
-                    </div>
-                `;
-            }).join('') : `<p class="text-xs text-moen-muted text-center py-6">Sin resultados para este filtro</p>`;
-        }
-
-        function renderStatsMapFilters() {
-            const options = ['ALL', ...genresData.map(g => g.name)];
-            document.getElementById('stats-map-filters').innerHTML = options.map(opt => {
-                const active = state.statsMapGenre === opt;
-                return `<button onclick="setStatsMapGenre('${escapeAttr(opt)}')" class="px-2 py-0.5 rounded-md text-[11px] font-medium transition-colors ${active ? 'bg-moen-cyan text-moen-navy font-bold' : 'bg-moen-elevated text-moen-muted hover:text-white'}">${opt === 'ALL' ? 'Todos' : escapeHtml(opt)}</button>`;
-            }).join('');
-        }
-
-        function setStatsMapGenre(genre) {
-            state.statsMapGenre = genre;
-            refreshAllStatsComponents();
-        }
-
-        function normalizeCountryForMap(raw) {
-            if (!raw) return '';
-            const cleaned = raw.replace(/[\u{1F1E6}-\u{1F1FF}]/gu, '').trim();
-            const mapAliases = {
-                'Estados Unidos': 'United States of America',
-                'EE.UU.': 'United States of America',
-                'USA': 'United States of America',
-                'Reino Unido': 'United Kingdom',
-                'UK': 'United Kingdom',
-                'Inglaterra': 'United Kingdom',
-                'Escocia': 'United Kingdom',
-                'Gales': 'United Kingdom',
-                'Irlanda del Norte': 'United Kingdom',
-                'Alemania': 'Germany',
-                'Francia': 'France',
-                'España': 'Spain',
-                'Italia': 'Italy',
-                'Brasil': 'Brazil',
-                'Japón': 'Japan',
-                'México': 'Mexico',
-                'Canadá': 'Canada',
-                'Bélgica': 'Belgium',
-                'Finlandia': 'Finland',
-                'Suecia': 'Sweden',
-                'Noruega': 'Norway',
-                'Países Bajos': 'Netherlands',
-                'Holanda': 'Netherlands',
-                'Suiza': 'Switzerland',
-                'Turquía': 'Turkey',
-                'Tailandia': 'Thailand',
-                'Taiwán': 'Taiwan',
-                'Tanzania': 'Tanzania',
-                'Túnez': 'Tunisia',
-                'Rusia': 'Russia',
-                'Corea del Sur': 'South Korea',
-                'Nueva Zelanda': 'New Zealand',
-                'Sudáfrica': 'South Africa'
-            };
-            return mapAliases[cleaned] || cleaned;
-        }
-
-        function renderWorldMap() {
-            const c = document.getElementById('stats-map-container');
-            const filtered = getUnifiedStatsTracks();
-
-            if (state.statsMapScope === 'usa') {
-                const stateCounts = {};
-                filtered.forEach(t => {
-                    const st = detectUsStateForTrack(t);
-                    if (st) stateCounts[st] = (stateCounts[st] || 0) + 1;
-                });
-
-                const drawUsa = (usTopo) => {
-                    c.innerHTML = '';
-                    const w = Math.max(460, c.clientWidth || 640);
-                    const h = Math.max(170, c.clientHeight || 200);
-                    const statesFeat = topojson.feature(usTopo, usTopo.objects.states);
-                    const projection = d3.geoAlbersUsa().fitExtent([[8, 6], [w - 8, h - 6]], statesFeat);
-                    const path = d3.geoPath().projection(projection);
-                    const maxVal = Math.max(1, ...Object.values(stateCounts));
-                    const scale = d3.scaleLinear().domain([0, maxVal]).range(['#1D1545', '#00F5D4']);
-                    const tip = document.getElementById('bi-tooltip');
-
-                    d3.select(c).append('svg')
-                        .attr('width', '100%')
-                        .attr('height', '100%')
-                        .attr('preserveAspectRatio', 'xMidYMid meet')
-                        .attr('viewBox', `0 0 ${w} ${h}`)
-                        .selectAll('path').data(statesFeat.features).enter().append('path')
-                        .attr('d', path)
-                        .attr('fill', d => stateCounts[d.properties.name] ? scale(stateCounts[d.properties.name]) : '#1D1545')
-                        .attr('stroke', '#0F0926').attr('stroke-width', 0.6)
-                        .style('cursor', 'pointer')
-                        .on('click', (e, d) => {
-                            if (stateCounts[d.properties.name]) {
-                                setStatsSubregion(state.statsSubregion === d.properties.name ? 'ALL' : d.properties.name);
-                            }
-                        })
-                        .on('mousemove', (e, d) => {
-                            tip.innerHTML = `<strong>${d.properties.name} (USA)</strong><br>${stateCounts[d.properties.name] || 0} tracks`;
-                            tip.style.left = (e.clientX + 10) + 'px';
-                            tip.style.top = (e.clientY - 26) + 'px';
-                            tip.style.opacity = 1;
-                        })
-                        .on('mouseleave', () => { tip.style.opacity = 0; });
-                };
-
-                if (usStatesTopoCache) return drawUsa(usStatesTopoCache);
-                fetch('https://cdn.jsdelivr.net/npm/us-atlas@3/states-10m.json')
-                    .then(r => r.json()).then(us => { usStatesTopoCache = us; drawUsa(us); })
-                    .catch(() => { c.innerHTML = '<span class="text-xs text-moen-muted">Mapa de estados USA no disponible</span>'; });
-                return;
-            }
-
-            if (state.statsMapScope === 'uk') {
                 const regionCounts = {};
                 filtered.forEach(t => {
                     const reg = detectUkRegionForTrack(t) || 'England';
                     regionCounts[reg] = (regionCounts[reg] || 0) + 1;
                 });
 
-                const drawUk = (ukTopo) => {
+                const mapUkFeatureToRegion = (featName) => {
+                    const low = (featName || '').toLowerCase();
+                    if (low.includes('scotland') || low.includes('glasgow') || low.includes('edinburgh') || low.includes('highland') || low.includes('aberdeen') || low.includes('fife')) return 'Scotland';
+                    if (low.includes('wales') || low.includes('cymru') || low.includes('cardiff') || low.includes('gwynedd') || low.includes('powys') || low.includes('swansea')) return 'Wales';
+                    if (low.includes('northern ireland') || low.includes('antrim') || low.includes('down') || low.includes('belfast') || low.includes('derry') || low.includes('londonderry') || low.includes('tyrone') || low.includes('armagh') || low.includes('fermanagh')) return 'Northern Ireland';
+                    if (low.includes('england') || low.includes('london') || low.includes('manchester') || low.includes('merseyside') || low.includes('yorkshire') || low.includes('cornwall') || low.includes('devon') || low.includes('kent') || low.includes('west midlands')) return 'England';
+                    if (UK_REGIONS_LIST.includes(featName)) return featName;
+                    return 'England';
+                };
+
+                const drawDetailedUk = (topoObj) => {
                     c.innerHTML = '';
                     const w = Math.max(460, c.clientWidth || 640);
                     const h = Math.max(170, c.clientHeight || 200);
-                    const objKey = Object.keys(ukTopo.objects)[0];
-                    const subunits = topojson.feature(ukTopo, ukTopo.objects[objKey]);
-                    const projection = d3.geoMercator().fitExtent([[12, 8], [w - 12, h - 8]], subunits);
+                    const objKeys = Object.keys(topoObj.objects || {});
+                    const preferredKey = objKeys.find(k => /lad|counties|regions|countries|subunits|uk/i.test(k)) || objKeys[0];
+                    const featuresColl = topojson.feature(topoObj, topoObj.objects[preferredKey]);
+                    const features = (featuresColl.features || []).filter(f => f.geometry);
+
+                    if (!features.length) {
+                        c.innerHTML = '<span class="text-xs text-moen-muted">Mapa detallado de UK no disponible</span>';
+                        return;
+                    }
+
+                    const projection = d3.geoMercator().fitExtent([[14, 8], [w - 14, h - 8]], { type: 'FeatureCollection', features });
                     const path = d3.geoPath().projection(projection);
-                    const maxVal = Math.max(1, ...Object.values(regionCounts));
+
+                    const subCounts = {};
+                    features.forEach(f => {
+                        const p = f.properties || {};
+                        const label = p.LAD22NM || p.LAD21NM || p.name || p.NAME || p.id || f.id || 'UK';
+                        const reg = mapUkFeatureToRegion(label);
+                        subCounts[label] = regionCounts[reg] || 0;
+                    });
+
+                    const maxVal = Math.max(1, ...Object.values(subCounts), ...Object.values(regionCounts));
                     const scale = d3.scaleLinear().domain([0, maxVal]).range(['#1D1545', '#00F5D4']);
                     const tip = document.getElementById('bi-tooltip');
 
@@ -2197,23 +2076,34 @@
                         .attr('height', '100%')
                         .attr('preserveAspectRatio', 'xMidYMid meet')
                         .attr('viewBox', `0 0 ${w} ${h}`)
-                        .selectAll('path').data(subunits.features).enter().append('path')
+                        .selectAll('path').data(features).enter().append('path')
                         .attr('d', path)
                         .attr('fill', d => {
-                            const name = d.properties.name || d.properties.NAME || d.id || '';
-                            return regionCounts[name] ? scale(regionCounts[name]) : '#1D1545';
+                            const p = d.properties || {};
+                            const label = p.LAD22NM || p.LAD21NM || p.name || p.NAME || p.id || d.id || 'UK';
+                            const reg = mapUkFeatureToRegion(label);
+                            const isSelectedReg = state.statsSubregion !== 'ALL' && state.statsSubregion === reg;
+                            if (isSelectedReg) return '#FF385C';
+                            const val = subCounts[label] || 0;
+                            return val > 0 ? scale(val) : '#1D1545';
                         })
-                        .attr('stroke', '#0F0926').attr('stroke-width', 0.8)
+                        .attr('stroke', '#0F0926')
+                        .attr('stroke-width', features.length > 20 ? 0.35 : 0.85)
                         .style('cursor', 'pointer')
                         .on('click', (e, d) => {
-                            const name = d.properties.name || d.properties.NAME || d.id || '';
-                            if (UK_REGIONS_LIST.includes(name)) {
-                                setStatsSubregion(state.statsSubregion === name ? 'ALL' : name);
+                            const p = d.properties || {};
+                            const label = p.LAD22NM || p.LAD21NM || p.name || p.NAME || p.id || d.id || 'UK';
+                            const reg = mapUkFeatureToRegion(label);
+                            if (reg) {
+                                setStatsSubregion(state.statsSubregion === reg ? 'ALL' : reg);
                             }
                         })
                         .on('mousemove', (e, d) => {
-                            const name = d.properties.name || d.properties.NAME || d.id || 'UK';
-                            tip.innerHTML = `<strong>${name} (UK)</strong><br>${regionCounts[name] || 0} tracks`;
+                            const p = d.properties || {};
+                            const label = p.LAD22NM || p.LAD21NM || p.name || p.NAME || p.id || d.id || 'UK';
+                            const reg = mapUkFeatureToRegion(label);
+                            const val = regionCounts[reg] || 0;
+                            tip.innerHTML = `<strong>${escapeHtml(label)}</strong><br><span style="color:#00F5D4">${escapeHtml(reg)}</span> • ${val} tracks`;
                             tip.style.left = (e.clientX + 10) + 'px';
                             tip.style.top = (e.clientY - 26) + 'px';
                             tip.style.opacity = 1;
@@ -2221,27 +2111,38 @@
                         .on('mouseleave', () => { tip.style.opacity = 0; });
                 };
 
-                if (ukSubunitsTopoCache) return drawUk(ukSubunitsTopoCache);
-                fetch('https://raw.githubusercontent.com/deldersveld/topojson/master/countries/united-kingdom/uk-countries.json')
-                    .then(r => r.json()).then(uk => { ukSubunitsTopoCache = uk; drawUk(uk); })
-                    .catch(() => {
-                        // Fallback: render UK highlighted from world-atlas zoomed in
-                        if (worldTopoCache) {
-                            const countries = topojson.feature(worldTopoCache, worldTopoCache.objects.countries);
-                            const ukFeat = countries.features.filter(f => f.properties.name === 'United Kingdom');
-                            if (ukFeat.length) {
-                                c.innerHTML = '';
-                                const w = Math.max(460, c.clientWidth || 640);
-                                const h = Math.max(170, c.clientHeight || 200);
-                                const proj = d3.geoMercator().fitExtent([[20, 10], [w - 20, h - 10]], { type: 'FeatureCollection', features: ukFeat });
-                                const p = d3.geoPath().projection(proj);
-                                d3.select(c).append('svg').attr('width', '100%').attr('height', '100%').attr('viewBox', `0 0 ${w} ${h}`)
-                                    .selectAll('path').data(ukFeat).enter().append('path').attr('d', p).attr('fill', '#00F5D4').attr('stroke', '#0F0926');
-                                return;
+                if (ukSubunitsTopoCache) return drawDetailedUk(ukSubunitsTopoCache);
+
+                const ukSources = [
+                    'https://cdn.jsdelivr.net/gh/martinjc/UK-GeoJSON@master/json/administrative/gb/lad.json',
+                    'https://raw.githubusercontent.com/deldersveld/topojson/master/countries/united-kingdom/uk-counties.json',
+                    'https://raw.githubusercontent.com/deldersveld/topojson/master/countries/united-kingdom/uk-countries.json'
+                ];
+
+                const tryUkSource = (idx) => {
+                    if (idx >= ukSources.length) {
+                        c.innerHTML = '<span class="text-xs text-moen-muted">Mapa detallado de UK no disponible</span>';
+                        return;
+                    }
+                    fetch(ukSources[idx])
+                        .then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+                        .then(data => {
+                            if (data && data.type === 'Topology') {
+                                ukSubunitsTopoCache = data;
+                                drawDetailedUk(data);
+                            } else if (data && data.type === 'FeatureCollection') {
+                                // Wrap GeoJSON FeatureCollection into TopoJSON-compatible structure for drawDetailedUk
+                                const wrapped = { type: 'Topology', objects: { geo: { type: 'GeometryCollection', geometries: (data.features || []).map(f => ({ ...(f.geometry || {}), properties: f.properties || {} })) } } };
+                                ukSubunitsTopoCache = wrapped;
+                                drawDetailedUk(wrapped);
+                            } else {
+                                tryUkSource(idx + 1);
                             }
-                        }
-                        c.innerHTML = '<span class="text-xs text-moen-muted">Mapa de UK no disponible</span>';
-                    });
+                        })
+                        .catch(() => tryUkSource(idx + 1));
+                };
+
+                tryUkSource(0);
                 return;
             }
 
@@ -2486,6 +2387,8 @@
                 ['Año', t.year],
                 ['BPM', t.bpm],
                 ['País', t.country],
+                ['Estado (USA)', t.usState || detectUsStateForTrack(t)],
+                ['Nación/Región (UK)', t.ukRegion || detectUkRegionForTrack(t)],
                 ['Formato', t.format]
             ];
             coreMap.forEach(([k, v]) => {
@@ -2531,6 +2434,8 @@
                 else if (k === 'año' || k === 'ano') t.year = '';
                 else if (k === 'bpm') t.bpm = '';
                 else if (k === 'país' || k === 'pais') t.country = '';
+                else if (k.includes('estado')) { t.usState = ''; const el = document.getElementById('edit-us-state'); if (el) el.value = ''; }
+                else if (k.includes('nación') || k.includes('nacion') || k.includes('región') || k.includes('region')) { t.ukRegion = ''; const el = document.getElementById('edit-uk-region'); if (el) el.value = ''; }
                 else if (k === 'formato') t.format = '';
             } else if (source === 'detected') {
                 if (t.detectedTags) delete t.detectedTags[keyOrIdx];
@@ -2565,6 +2470,11 @@
             document.getElementById('edit-year').value = t.year || '';
             document.getElementById('edit-bpm').value = t.bpm || '';
             document.getElementById('edit-country').value = t.country || '';
+            const usStateInput = document.getElementById('edit-us-state');
+            const ukRegionInput = document.getElementById('edit-uk-region');
+            if (usStateInput) usStateInput.value = t.usState || detectUsStateForTrack(t) || '';
+            if (ukRegionInput) ukRegionInput.value = t.ukRegion || detectUkRegionForTrack(t) || '';
+            syncRegionalTagVisibility();
             document.getElementById('edit-format').value = t.format || '';
 
             const detectedEl = document.getElementById('edit-detected-tags');
@@ -2603,6 +2513,8 @@
             t.year = document.getElementById('edit-year').value.trim();
             t.bpm = document.getElementById('edit-bpm').value.trim();
             t.country = document.getElementById('edit-country').value.trim();
+            t.usState = (document.getElementById('edit-us-state')?.value || '').trim();
+            t.ukRegion = (document.getElementById('edit-uk-region')?.value || '').trim();
             t.format = document.getElementById('edit-format').value.trim();
             const rawCoverInput = document.getElementById('edit-cover-url').value.trim();
             t.cover = rawCoverInput || 'https://placehold.co/240x240/1D1545/00F5D4?text=SIN+PORTADA';
@@ -2749,6 +2661,8 @@
 
             if (track.subgenre) pushFrame(buildID3v23TXXXFrame('SUBGENRE', track.subgenre));
             if (track.country) pushFrame(buildID3v23TXXXFrame('COUNTRY', track.country));
+            if (track.usState) pushFrame(buildID3v23TXXXFrame('US_STATE', track.usState));
+            if (track.ukRegion) pushFrame(buildID3v23TXXXFrame('UK_REGION', track.ukRegion));
 
             (track.extraFields || []).forEach(f => {
                 if (f && f.key) pushFrame(buildID3v23TXXXFrame(f.key, f.value));
@@ -2817,6 +2731,8 @@
             addComment('DATE', track.year);
             addComment('BPM', track.bpm);
             addComment('COUNTRY', track.country);
+            addComment('US_STATE', track.usState);
+            addComment('UK_REGION', track.ukRegion);
             (track.extraFields || []).forEach(f => {
                 if (f && f.key) addComment(f.key.toUpperCase().replace(/\s+/g, '_'), f.value);
             });
@@ -3087,6 +3003,8 @@
                     new window.jsmediatags.Reader(file).read({
                         onSuccess: (tagResult) => {
                             const tags = tagResult.tags || {};
+                            let parsedUsState = '';
+                            let parsedUkRegion = '';
                             let coverDataUrl = null;
                             if (tags.picture && tags.picture.data && tags.picture.format) {
                                 try {
@@ -3131,7 +3049,9 @@
                                     if (item && item.data && item.data.user_description) {
                                         const desc = String(item.data.user_description).trim();
                                         const val = String(item.data.data || '').trim();
-                                        if (desc && desc !== 'SUBGENRE' && desc !== 'COUNTRY' && val) {
+                                        if (desc === 'US_STATE' && val) parsedUsState = val;
+                                        else if (desc === 'UK_REGION' && val) parsedUkRegion = val;
+                                        else if (desc && desc !== 'SUBGENRE' && desc !== 'COUNTRY' && val) {
                                             extraFields.push({ key: desc, value: val });
                                         }
                                     }
@@ -3145,7 +3065,7 @@
                             }
 
                             resolve({
-                                fields: { title, artist, album, genre, year, bpm },
+                                fields: { title, artist, album, genre, year, bpm, usState: parsedUsState, ukRegion: parsedUkRegion },
                                 extraFields,
                                 detectedTags,
                                 cover: coverDataUrl
@@ -3198,6 +3118,8 @@
                 const year = f.year || '';
                 const bpm = f.bpm || '';
                 const country = '';
+                const usState = f.usState || '';
+                const ukRegion = f.ukRegion || '';
                 const format = ext;
                 const cover = parsed.cover || '';
                 const extraFields = parsed.extraFields || [];
@@ -3247,6 +3169,8 @@
                     year,
                     cover: cover || 'https://placehold.co/240x240/1D1545/00F5D4?text=SIN+PORTADA',
                     country,
+                    usState,
+                    ukRegion,
                     path: '/' + relPath,
                     audioUrl,
                     fileHandle: fileHandle || null,
@@ -3415,6 +3339,21 @@
         function selectCountryOption(val) {
             document.getElementById('edit-country').value = val;
             closeCountryDropdown();
+            syncRegionalTagVisibility();
+        }
+
+        function syncRegionalTagVisibility() {
+            const cVal = (document.getElementById('edit-country')?.value || '').toLowerCase();
+            const isUsa = cVal.includes('estados unidos') || cVal.includes('united states') || cVal.includes('usa') || cVal.includes('ee.uu');
+            const isUk = cVal.includes('reino unido') || cVal.includes('united kingdom') || cVal.includes('uk') || cVal.includes('inglaterra') || cVal.includes('escocia') || cVal.includes('gales') || cVal.includes('irlanda');
+            const usWrap = document.getElementById('edit-us-state-wrap');
+            const ukWrap = document.getElementById('edit-uk-region-wrap');
+            if (usWrap) {
+                usWrap.classList.toggle('opacity-50', !isUsa && !document.getElementById('edit-us-state')?.value);
+            }
+            if (ukWrap) {
+                ukWrap.classList.toggle('opacity-50', !isUk && !document.getElementById('edit-uk-region')?.value);
+            }
         }
 
 
